@@ -400,6 +400,24 @@ tr.rowok td{background:var(--good-soft);transition:background .3s}
 .ki-enc{background:var(--surface-2)!important;color:var(--fg)!important}.ki-bud{background:var(--good-soft)!important;color:var(--good)!important}.ki-per{background:var(--warn-soft)!important;color:var(--warn)!important}
 .kpis.gk{margin-top:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpis.gk .kpi:first-child{grid-column:1/-1}.kpis.gk .kpi:first-child .ki{background:var(--crit-soft);color:var(--crit)}
 .kpis.gk .kpi{display:flex;flex-direction:column;gap:4px}.kpis.gk .v b{font:inherit}
+.pcwrap .pcard{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.pcwrap .pcard h3{margin:0 0 6px;font-size:15px}
+.pcpie{width:180px;max-width:60%;display:block;margin:4px auto 8px;overflow:visible}.pcpie path{cursor:pointer;stroke:var(--surface);stroke-width:2;transition:opacity .2s}.pcpie path.dim{opacity:.35}
+.pcpie .pcv{font:800 22px var(--display);fill:var(--fg);text-anchor:middle}.pcpie .pck{font:12px var(--body);fill:var(--muted);text-anchor:middle}
+.pcleg{display:flex;flex-direction:column;gap:2px}.pcleg button{display:grid;grid-template-columns:14px 1fr auto 52px;gap:8px;align-items:center;background:none;border:0;border-radius:8px;padding:7px 6px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:40px}
+.pcleg button[aria-pressed="true"]{background:var(--accent-soft)}.pcleg i{width:14px;height:14px;border-radius:4px;display:block}.pcleg small{color:var(--muted);text-align:right}
+.pcl{width:100%;height:auto;display:block;margin-top:6px;overflow:visible}.pcl line{stroke:var(--fg);stroke-opacity:.12}.pcl path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}.pcl circle{fill:var(--accent)}
+.pcl.pct path{stroke:#c0504d}.pcl.pct circle{fill:#c0504d}.pcl .ax{font:10.5px var(--body);fill:var(--muted);text-anchor:end}.pcl .bx{font:10.5px var(--body);fill:var(--muted);text-anchor:middle}.pcl .lv{font:700 12px var(--body);fill:var(--fg);text-anchor:end}
+@media (prefers-reduced-motion:no-preference){.pcl path{stroke-dasharray:2000;stroke-dashoffset:2000;animation:pclDraw 1s ease-out forwards}}@keyframes pclDraw{to{stroke-dashoffset:0}}
+.pcl path.prev{stroke:var(--muted)!important;stroke-dasharray:4 4;stroke-width:1.8;animation:none!important}.pcl.mat path{stroke:#3b7fb6}.pcl.mat circle{fill:#3b7fb6}
+.hm{display:grid;grid-template-columns:minmax(80px,30%) repeat(7,minmax(0,1fr));gap:3px;align-items:center;margin-top:8px;font-size:12px}
+.hmj{font-size:11px;color:var(--muted);text-align:center}.hmr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:4px}
+.hmc{height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--surface-2)}
+.hmc.l1{background:#cfe5d8;color:#14201d}.hmc.l2{background:#93c6a8;color:#14201d}.hmc.l3{background:#4f9a72;color:#fff}.hmc.l4{background:#1f6b4f;color:#fff}
+.pcfil{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}.pcfil>span{font-size:13px;color:var(--muted)}
+.pcedit{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px}.pcedit textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--field,var(--line));border-radius:8px;background:var(--surface);color:var(--fg)}
+.ki-pas{background:var(--accent-soft)!important;color:var(--accent)!important}
+@media (prefers-reduced-motion:no-preference){.pcpie path{transition:opacity .2s,d .25s}}
 .fgrp{margin-top:14px}.fgh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fgrp .props{margin-top:8px;gap:8px}
 .prop.c{padding:10px 12px}.prop.c .why{margin-top:4px}.prop.c .why>summary{font-size:13.5px;padding:6px 0}
 .cqin{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.cqin input{width:84px;text-align:right}.cqin small{color:var(--muted);font-size:11.5px;max-width:84px;text-align:right;line-height:1.2}
@@ -1025,6 +1043,7 @@ const prodsActifs=()=>[...S.produits.values()].filter(p=>p.actif!==false).sort((
 /* Un fichier de réglages venu d'ailleurs ne doit pas pouvoir glisser du code dans la page */
 function cleanCfg(c){const idOk=v=>String(v??"").replace(/[^\w-]/g,"").slice(0,60),colOk=v=>/^(--[\w-]+|#[0-9a-f]{3,8}|var\(--[\w-]+\))$/i.test(String(v||""))?v:"",icoOk=v=>String(v??"").replace(/[<>"'`&]/g,"").slice(0,40);
   for(const k of ["activites","lieux","partenaires","fournisseurs","categories","saisons"])if(Array.isArray(c[k]))c[k]=c[k].filter(x=>x&&typeof x==="object").map(x=>{const o={...x};if("id" in o)o.id=idOk(o.id);for(const f of ["couleur","col"])if(f in o)o[f]=colOk(o[f]);if("icone" in o)o.icone=icoOk(o.icone);if("categorie" in o)o.categorie=idOk(o.categorie);return o});
+  if(Array.isArray(c.passCats))c.passCats=c.passCats.filter(x=>x&&typeof x==="object").slice(0,4).map(x=>({id:idOk(x.id),nom:String(x.nom||"").slice(0,40),vals:(Array.isArray(x.vals)?x.vals:[]).map(v=>String(v).slice(0,40)).filter(Boolean).slice(0,20),acts:(Array.isArray(x.acts)?x.acts:[]).map(idOk)}));
   for(const k of ["budget","fenetre","periode","z","zEss","margeEss","delai"])if(k in c&&typeof c[k]!=="number")c[k]=num(c[k],DEF_CONFIG[k]??0);
   return c}
 function cleanDoc(o){for(const k of ["parCarton","parBoite","prix","prixU","delai","securiteJours","qte","recu","t","seuil","annonce"])if(k in o&&typeof o[k]!=="number"&&o[k]!==null){const v=Number(String(o[k]).replace(",","."));if(isFinite(v))o[k]=v;else delete o[k]}return o}
@@ -1058,6 +1077,7 @@ const FLIP_IN=460,FLIP_OUT=360;
 const KI={cmd:'<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M12.5 10v-3M11 8.5h3"/>',
  enc:'<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
  bud:'<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.5 11h6M7.5 13.2h6"/>',
+ pers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.6-.2 4.6 1.4 5.2 4.6"/>',
  rup:'<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',
  per:'<circle cx="12" cy="13.5" r="7.5"/><path d="M10 3h4M12 3v3M18.2 6.8l1.4-1.4"/><path class="hand" d="M12 13.5V9"/>'};
 function kIco(k){return '<i class="ki ki-'+k+'" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+KI[k]+'</svg></i>'}
@@ -1142,6 +1162,109 @@ function terrainBar(){const act=S.activite;if(!act||act.startsWith("__"))return 
   const mine=passMine(act),snap=(terrainAll().find(x=>x.id===passId(act))||{}).qte||0,tot=passagesJour(act)-snap+mine;
   return '<div class="terr">'+(pOn?'<div class="terr-p"><span class="terr-l">Passages aujourd\'hui'+(tot!==mine?' <small>('+tot+' avec les collègues)</small>':'')+'</span><button class="terr-b" data-act="passMoins" aria-label="Un passage de moins"'+(mine?"":" disabled")+'>−</button><b class="terr-n" aria-live="polite">'+mine+'</b><button class="terr-b plus" data-act="passPlus" aria-label="Un passage de plus">+</button></div>':'')
    +(rOn?'<button class="btn small" data-act="recupOpen">Matériel récupéré</button>':'')+'</div>'}
+/* Détail facultatif des passages (genre, âge, quartier…) : le responsable stock choisit les catégories, l'équipe touche une case par catégorie */
+const PC_PRESETS=[["genre","Genre",["Homme","Femme","Non-binaire","Ne sait pas"]],["age","Âge",["Moins de 18 ans","18-25 ans","26-40 ans","41-60 ans","Plus de 60 ans"]],["quartier","Quartier",[]],["nouv","Première venue",["Oui","Non"]]];
+const PC_COL=["#1f6b4f","#e0a526","#3b7fb6","#c0504d","#8a6fb0","#5aa69b","#b07a3b","#7f8c8d","#d97ba6","#4f5d75"];
+function passCats(act){return (cfg().passCats||[]).filter(d=>d.vals.length&&(!act||!d.acts.length||d.acts.includes(act)))}
+function openPassSheet(){const act=S.activite,D=passCats(act);sheet=null;S.pcPick={};lastFocus=keepFocus();drawPassSheet(true);setTimeout(focusDialog,30)}
+function drawPassSheet(first){const D=passCats(S.activite),P=S.pcPick||{},n=S.pcN||1;
+  $("#layer").innerHTML='<div class="sheet-back'+(first?" enter":"")+'" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Compter un passage"><h2>Un passage de plus</h2><p class="note" style="margin:-4px 0 0">'+esc(actLabel(S.activite))+' · tout est facultatif, touche ce que tu sais.</p>'
+   +D.map(d=>'<div><div class="label" style="margin-top:0">'+esc(d.nom)+'</div><div class="chips">'+d.vals.map(v=>'<button class="chip" data-act="pcPick" data-id="'+esc(d.id)+'" data-v="'+esc(v)+'" aria-pressed="'+(P[d.id]===v)+'">'+esc(v)+'</button>').join("")+'</div></div>').join("")
+   +'<div class="label" style="margin:0">Combien de personnes ?</div><div class="stepper"><button data-act="pcMinus" aria-label="Moins">−</button><input id="pcN" type="number" inputmode="numeric" min="1" value="'+n+'" aria-label="Nombre de personnes"><button data-act="pcPlus" aria-label="Plus">+</button></div>'
+   +'<button class="btn primary big" data-act="pcOk">Compter '+(n>1?n+' passages':'ce passage')+'</button><button class="btn" data-act="closeLayer">Annuler</button></div></div>'}
+/* Chaque combinaison est gardée telle quelle (« genre=Femme|quartier=Noailles ») pour pouvoir croiser les catégories */
+const pcKey=p=>Object.keys(p||{}).sort().map(d=>d+"="+String(p[d]).replace(/[|=]/g," ")).join("|");
+function pcParse(k){const o={};if(k)for(const x of k.split("|")){const i=x.indexOf("=");if(i>0)o[x.slice(0,i)]=x.slice(i+1)}return o}
+async function passWrite(act,id,m,cx){S.passN[id]=m;S.passCx=S.passCx||{};S.passCx[id]=cx;const d0=new Date();d0.setHours(0,0,1,0);
+  const o={t:d0.getTime(),type:"passage",activite:act,qte:m,jour:today(),lieu:S.lieu||(principal()||{}).id};if(Object.keys(cx).length)o.cx=cx;await write("set","mouvements/"+id,o);render()}
+function passCxOf(id){const doc=terrainAll().find(x=>x.id===id)||{};return JSON.parse(JSON.stringify((S.passCx||{})[id]||doc.cx||{}))}
+async function passAdd(act,n,pick){const id=passId(act),cx=passCxOf(id),k=pcKey(pick);if(k)cx[k]=(cx[k]||0)+n;
+  const H=ls.get("passH:"+id,[]);H.push({n,k});ls.set("passH:"+id,H.slice(-200));try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}
+  await passWrite(act,id,passMine(act)+n,cx)}
+/* Petits nombres masqués (1 à 4), règle de secret statistique */
+const PCMIN=5,pcN=v=>v>0&&v<PCMIN?"moins de 5":nfr(v);
+/* Graphique en camembert interactif : on touche une part ou une ligne de la légende */
+function pcPie(key,rows,tot){const W=200,cx=100,cy=100,R=92,r=52,sel=(S.pcSel||{})[key];let a0=-Math.PI/2,h='<svg viewBox="0 0 '+W+' '+W+'" class="pcpie" role="img" aria-label="'+esc(rows.map(x=>x.l+" "+pcN(x.v)).join(", "))+'">';
+  const pt=(a,rr,dx,dy)=>(cx+dx+rr*Math.cos(a)).toFixed(2)+" "+(cy+dy+rr*Math.sin(a)).toFixed(2);
+  rows.forEach((x,i)=>{const a1=a0+x.v/tot*2*Math.PI,lg=a1-a0>Math.PI?1:0,m=(a0+a1)/2,on=sel===x.l,dx=on?6*Math.cos(m):0,dy=on?6*Math.sin(m):0;
+    h+=rows.length===1?'<circle cx="'+cx+'" cy="'+cy+'" r="'+(R+r)/2+'" style="fill:none;stroke:'+x.c+';stroke-width:'+(R-r)+'"/>':'<path data-act="pcSel" data-id="'+esc(key)+'" data-v="'+esc(x.l)+'" class="'+(sel&&!on?'dim':'')+'" d="M'+pt(a0,R,dx,dy)+' A'+R+' '+R+' 0 '+lg+' 1 '+pt(a1,R,dx,dy)+' L'+pt(a1,r,dx,dy)+' A'+r+' '+r+' 0 '+lg+' 0 '+pt(a0,r,dx,dy)+' Z" fill="'+x.c+'"><title>'+esc(x.l)+'</title></path>';a0=a1});
+  const S1=rows.find(x=>x.l===sel);h+='<text x="'+cx+'" y="'+(cy-2)+'" class="pcv">'+(S1?(S1.v<PCMIN?"&lt; 5":pcf(S1.v/tot*100)):tot<PCMIN?"&lt; 5":nfr(tot))+'</text><text x="'+cx+'" y="'+(cy+16)+'" class="pck">'+esc(S1?(S1.l.length>16?S1.l.slice(0,15)+"…":S1.l):"passages")+'</text></svg>';
+  return h+'<div class="pcleg">'+rows.map(x=>'<button data-act="pcSel" data-id="'+esc(key)+'" data-v="'+esc(x.l)+'" aria-pressed="'+(sel===x.l)+'"><i style="background:'+x.c+'"></i><span>'+esc(x.l)+'</span><b>'+(x.v<PCMIN?'&lt;5':nfr(x.v))+'</b><small>'+(x.v<PCMIN||tot<PCMIN?'':pcf(x.v/tot*100))+'</small></button>').join("")+'</div>'}
+function passCatsUI(){const L=cfg().passCats||[],A=activitesActives(),has=new Set(L.map(d=>d.id));
+  let h='<div id="pcReg" style="margin-top:14px"><h3>Détail des passages <span class="note">(facultatif)</span></h3><p class="note">Avec le compteur du téléphone, l\'équipe peut aussi noter le genre, l\'âge, le quartier… Un toucher par catégorie, rien d\'obligatoire, aucun nom. Les camemberts sont dans Stats › Passages.</p>';
+  if(!terrainOn("passages"))h+='<p class="note"><b>Coche d\'abord « compter sur le téléphone »</b> : c\'est là que l\'équipe note le détail.</p>';
+  h+='<p class="note" style="margin-top:6px"><b>Pour que personne ne soit reconnaissable :</b> 4 catégories au plus, avec des choix larges. Pas de statut sérologique, de nationalité ni de situation administrative. Dans les stats, les nombres inférieurs à 5 sont masqués.</p>';
+  h+=L.length<4?'<div class="row" style="margin-top:6px">'+PC_PRESETS.filter(p=>!has.has(p[0])).map(p=>'<button class="btn small" data-act="pcAddPre" data-v="'+p[0]+'">+ '+esc(p[1])+'</button>').join("")+'<button class="btn small" data-act="pcAddNew">+ Autre catégorie</button></div>':'<p class="note">4 catégories au maximum : retire-en une pour en ajouter une autre.</p>';
+  for(const d of L)h+='<div class="pcedit"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><input id="pcn-'+esc(d.id)+'" value="'+esc(d.nom)+'" aria-label="Nom de la catégorie" style="flex:1"><button class="btn small" data-act="pcDel" data-id="'+esc(d.id)+'">Retirer</button></div>'
+    +'<label class="note" style="display:flex;flex-direction:column;gap:4px;margin-top:6px">Les choix, un par ligne<textarea id="pcv-'+esc(d.id)+'" rows="'+Math.max(3,Math.min(8,d.vals.length+1))+'" placeholder="'+(d.id==="quartier"?"Ex. Belsunce\nNoailles\nLa Plaine":"Un choix par ligne")+'">'+esc(d.vals.join("\n"))+'</textarea></label>'
+    +'<div class="note" style="margin-top:6px">Demander pour :</div><div class="chips"><button class="chip" data-act="pcActTog" data-v="'+esc(d.id)+'|" aria-pressed="'+(!d.acts.length)+'">Toutes les activités</button>'+A.map(x=>'<button class="chip" data-act="pcActTog" data-v="'+esc(d.id+"|"+x.id)+'" aria-pressed="'+d.acts.includes(x.id)+'">'+esc(x.nom)+'</button>').join("")+'</div></div>';
+  if(L.length)h+='<button class="btn primary" data-act="pcSave" style="margin-top:10px">Enregistrer les noms et les choix</button>';
+  return h+'</div>'}
+/* Les passages en lignes « poids + valeurs » : de quoi croiser genre, âge et quartier */
+function passRecs(P){const R=[];for(const x of P){const q=num(x.qte,0);let det=0;
+  if(x.cx){for(const [k,n] of Object.entries(x.cx)){const w=num(n,0);if(w>0){R.push({w,v:pcParse(k),a:x.activite,t:x.t});det+=w}}}
+  else if(x.cat){for(const [d,o] of Object.entries(x.cat))for(const [v,n] of Object.entries(o||{}))R.push({w:num(n,0),v:{[d]:v},a:x.activite,old:1,t:x.t})}
+  if(!x.cat&&q-det>0)R.push({w:q-det,v:{},a:x.activite,t:x.t})}return R}
+/* Courbe d'évolution : semaine par semaine (ou mois par mois sur un an) */
+function pcBuckets(a,b){const n=num(S.svp||"3",3),B=[];if(n>=12){const d=new Date(a);d.setDate(1);d.setHours(0,0,0,0);while(d.getTime()<b){const s0=d.getTime();d.setMonth(d.getMonth()+1);B.push({a:s0,b:d.getTime(),l:MOIS[new Date(s0).getMonth()]})}}
+  else{const d=new Date(a);d.setHours(0,0,0,0);d.setDate(d.getDate()-(d.getDay()+6)%7);while(d.getTime()<b){const s0=d.getTime();d.setDate(d.getDate()+7);B.push({a:s0,b:d.getTime(),l:"S"+isoWeek(s0)})}}return B}
+function pcLine(B,vals,o){o=o||{};const W=360,H=150,L=34,T=14,Bt=118,all=vals.concat(o.prev||[]).filter(v=>v!=null),mx=o.pct?Math.max(10,Math.ceil(Math.max(...all,0)/10)*10):Math.max(1,...all),n=B.length,X=i=>L+(n<2?0:i/(n-1)*(W-L-8)),Y=v=>Bt-v/mx*(Bt-T);
+  let g='';for(const k of [0,mx/2,mx]){g+='<line x1="'+L+'" x2="'+W+'" y1="'+Y(k).toFixed(1)+'" y2="'+Y(k).toFixed(1)+'"/><text x="'+(L-4)+'" y="'+(Y(k)+4).toFixed(1)+'" class="ax">'+(o.pct?Math.round(k)+" %":nfr(Math.round(k)))+'</text>'}
+  const step=Math.max(1,Math.ceil(n/6));B.forEach((x,i)=>{if(i%step===0&&(i===n-1||n-1-i>=step/2)||i===n-1)g+='<text x="'+X(i).toFixed(1)+'" y="'+(H-12)+'" class="bx">'+esc(x.l)+'</text>'});
+  const path=V=>{let p='',sg=false;V.forEach((v,i)=>{if(v==null){sg=false;return}p+=(sg?' L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1);sg=true});return p};const pth=path(vals);
+  if(o.prev)g+='<path class="prev" d="'+path(o.prev)+'"/>';
+  const pts=vals.map((v,i)=>v==null?'':'<circle cx="'+X(i).toFixed(1)+'" cy="'+Y(v).toFixed(1)+'" r="'+(i===n-1?4:2.6)+'"><title>'+esc(B[i].l+" : "+(o.pct?pcf(v):nfr(v)))+(o.sub&&o.sub[i]!=null?esc(" ("+o.sub[i]+")"):"")+'</title></circle>').join("");
+  const last=vals.map((v,i)=>[v,i]).filter(x=>x[0]!=null).pop();
+  return '<svg viewBox="0 0 '+W+' '+H+'" class="pcl'+(o.pct?' pct':'')+'" role="img" aria-label="'+esc((o.lab||"")+" : "+vals.map((v,i)=>v==null?"":B[i].l+" "+(o.pct?pcf(v):nfr(v))).filter(Boolean).join(", "))+'">'+g+'<path d="'+pth+'"/>'+pts+(last?'<text x="'+Math.min(W-2,X(last[1])+0).toFixed(1)+'" y="'+(Y(last[0])-9).toFixed(1)+'" class="lv">'+(o.pct?pcf(last[0]):nfr(last[0]))+'</text>':'')+'</svg>'}
+function svPassages(){const {a,b}=periodeSV(),f=S.pcAct||"",A=activitesActives(),P=passagesEff().filter(x=>x.t>=a&&x.t<b&&num(x.qte,0)>0&&(!f||x.activite===f)),tot=sum(P.map(x=>num(x.qte,0)));
+  let h=segP()+'<div class="chips" style="margin-top:8px"><button class="chip" data-act="pcAct" data-v="" aria-pressed="'+(!f)+'">Toutes les activités</button>'+A.map(x=>'<button class="chip" data-act="pcAct" data-v="'+esc(x.id)+'" aria-pressed="'+(f===x.id)+'">'+esc(x.nom)+'</button>').join("")+'</div>';
+  if(!tot)return pan("Passages","Nombre de personnes accueillies, et leur détail si l\'équipe le note.",h+'<div class="empty" style="margin-top:12px">Aucun passage compté sur cette période.'+(S.isAdmin?'<br><button class="btn" style="margin-top:10px" data-act="goPassReg">Régler les passages</button>':'')+'</div>');
+  const D=(cfg().passCats||[]).filter(d=>d.vals.length&&(!f||!d.acts.length||d.acts.includes(f))),R=passRecs(P),sel=S.pcSel||{},F=D.filter(d=>sel[d.id]).map(d=>[d,sel[d.id]]).sort((x,y)=>(S.pcOrd||[]).indexOf(x[0].id)-(S.pcOrd||[]).indexOf(y[0].id));
+  const fOk=(r,skip)=>F.every(([d,v])=>d.id===skip||r.v[d.id]===v);
+  const nF=F.length?sum(R.filter(r=>!r.old&&fOk(r)).map(r=>r.w)):tot;
+  h+='<div class="kpis" style="margin-top:12px"><div class="kpi"><div class="v">'+kIco("pers")+pcN(nF)+'</div><div class="k">'+(F.length?'passages : '+F.map(([d,v])=>esc(d.nom.toLowerCase())+' « '+esc(v)+' »').join(" et "):'passages comptés')+'</div></div></div>';
+  if(F.length)h+='<div class="pcfil"><span>Croisement :</span>'+F.map(([d,v])=>'<button class="chip" data-act="pcSel" data-id="'+esc(d.id)+'" data-v="'+esc(v)+'" aria-pressed="true">'+esc(d.nom)+' : '+esc(v)+' ✕</button>').join("")+'</div>';
+  else if(D.length>1)h+='<p class="note" style="margin-top:8px">Pour croiser, touche une part : par exemple <b>Noailles</b> dans Quartier, et les autres camemberts ne comptent plus que les passages de Noailles. Tu peux en toucher plusieurs (Noailles puis Femme).</p>';
+  {const t1=Math.min(...P.map(p=>p.t)),d1=new Date(t1).setHours(0,0,0,0),B0=pcBuckets(a,b),B1=B0.filter(x=>x.a>=d1&&x.b<=Date.now()),B=B1.length>=2?B1:B0.filter(x=>x.b>t1),inB=(t,x)=>t>=x.a&&t<x.b;
+   const tv=B.map(x=>F.length?sum(R.filter(r=>!r.old&&fOk(r)&&inB(r.t,x)).map(r=>r.w)):sum(P.filter(p=>inB(p.t,x)).map(p=>num(p.qte,0))));
+   const tvM=F.length?tv.map(v=>v>0&&v<PCMIN?null:v):tv,msk=tvM.some((v,i)=>v===null&&tv[i]>0);
+   h+='<!--evo--><div class="pcard"><h3>Évolution du nombre de passages'+(F.length?' <span class="note">· '+F.map(([d,v])=>esc(v)).join(", ")+'</span>':'')+'</h3><p class="note" style="margin:0">'+(B.length&&num(S.svp||"3",3)>=12?'Par mois, mois en cours exclu.':'Par semaine (numéro de semaine), semaine en cours exclue.')+'</p>'+pcLine(B,tvM,{lab:"Passages"})+(msk?'<p class="note">Les semaines avec moins de 5 passages sont laissées vides.</p>':'')+'</div><!--/evo-->';
+   const last=F.length?F[F.length-1]:null;
+   if(last){const [d,v]=last,others=F.filter(([x])=>x.id!==d.id),inA=r=>!d.acts.length||d.acts.includes(r.a);
+     const pv=[],sub=[];for(const x of B){const RR=R.filter(r=>!r.old&&inA(r)&&inB(r.t,x)&&others.every(([dd,vv])=>r.v[dd.id]===vv)&&r.v[d.id]!=null),den=sum(RR.map(r=>r.w)),nu=sum(RR.filter(r=>r.v[d.id]===v).map(r=>r.w));const okp=den>=PCMIN&&(nu===0||nu>=PCMIN);pv.push(okp?nu/den*100:null);sub.push(okp?nu+" sur "+den:null)}
+     h+='<div class="pcard"><h3>Part de « '+esc(v)+' »'+(others.length?' parmi '+others.map(([x,vv])=>esc(vv)).join(", "):'')+'</h3><p class="note" style="margin:0">Parmi les passages où '+esc(d.nom.toLowerCase())+' est renseigné. Les périodes avec moins de 5 réponses, ou moins de 5 « '+esc(v)+' », sont laissées vides.</p>'+pcLine(B,pv,{pct:true,sub,lab:"Part de "+v})+'</div>'}
+   else if(D.length)h+='<p class="note" style="margin-top:8px">Touche une part (par exemple <b>Femme</b>) pour voir aussi l\'évolution de sa part au fil des semaines.</p>'}
+  /* 2. Comparaison avec l'an dernier */
+  {const t1=Math.min(...P.map(p=>p.t)),d1=new Date(t1).setHours(0,0,0,0),B0=pcBuckets(a,b),B1=B0.filter(x=>x.a>=d1&&x.b<=Date.now()),B=B1.length>=2?B1:B0.filter(x=>x.b>t1),Y1=num(S.svp||"3",3)>=12?365.25*DAY:364*DAY;
+   const PP=passagesEff().filter(x=>num(x.qte,0)>0&&(!f||x.activite===f)),RP=F.length?passRecs(PP.filter(x=>x.t>=a-Y1&&x.t<b-Y1)):null;
+   const val=(lo,hi)=>F.length?sum(RP.filter(r=>!r.old&&F.every(([d,v])=>r.v[d.id]===v)&&r.t>=lo&&r.t<hi).map(r=>r.w)):sum(PP.filter(x=>x.t>=lo&&x.t<hi).map(x=>num(x.qte,0)));
+   const cur=B.map(x=>val(x.a,x.b)),prv=B.map(x=>val(x.a-Y1,x.b-Y1)),hasP=prv.some(v=>v>0),M=v=>F.length&&v>0&&v<PCMIN?null:v;
+   const sc=sum(cur),sp=sum(prv);
+   if(hasP)h=h.replace(/<!--evo-->[\s\S]*?<!--\/evo-->/,"");
+   h+='<div class="pcard"><h3>'+(hasP?'Évolution, par rapport à l\'an dernier'+(F.length?' <span class="note">· '+F.map(([d,v])=>esc(v)).join(", ")+'</span>':''):'Par rapport à l\'an dernier')+'</h3>'+(hasP?'<p class="note" style="margin:0">'+(sp>0?(sc>=sp?'<b style="color:var(--good)">+':'<b style="color:var(--crit)">')+pcf((sc-sp)/sp*100)+'</b> sur ces '+B.length+(num(S.svp||"3",3)>=12?' mois':' semaines')+' ('+pcN(sc)+' contre '+pcN(sp)+'). ':'')+'Trait plein : cette année · pointillés : l\'an dernier, mêmes '+(num(S.svp||"3",3)>=12?'mois':'semaines')+'.</p>'+pcLine(B,cur.map(M),{prev:prv.map(M),lab:"Passages cette année"}):'<p class="note" style="margin:0">La comparaison apparaîtra quand il y aura des passages comptés un an plus tôt sur la même période.</p>')+'</div>'}
+  /* 1. Matériel par passage, semaine par semaine */
+  {const t1=Math.min(...P.map(p=>p.t)),d1=new Date(t1).setHours(0,0,0,0),B=pcBuckets(a,b).filter(x=>x.a>=d1&&x.b<=Date.now());
+   if(B.length>=2){const rr=B.map(x=>{const pp=parPassage(x.a,x.b,f||null);return pp&&pp.np>=PCMIN?Math.round(pp.u/pp.np*10)/10:null});
+     if(rr.some(v=>v!=null))h+='<div class="pcard"><h3>Matériel par passage'+(f?' <span class="note">· '+esc(actNom(f))+'</span>':'')+'</h3><p class="note" style="margin:0">Unités sorties divisées par le nombre de passages, les jours où les deux sont connus. Une baisse peut signaler un manque de matériel.</p>'+pcLine(B,rr,{lab:"Unités par passage"}).replace('class="pcl"','class="pcl mat"')+(F.length?'<p class="note">Ce chiffre ne peut pas être croisé par genre, âge ou quartier : les sorties de matériel ne sont pas notées par personne.</p>':'')+'</div>'}}
+  /* 3. Affluence par jour de la semaine, pour une catégorie */
+  {const Dh=D.filter(d=>!F.some(([x])=>x.id===d.id));if(Dh.length){const did=Dh.some(d=>d.id===S.pcHeat)?S.pcHeat:(Dh.find(d=>d.id==="quartier")||Dh[0]).id,d=Dh.find(x=>x.id===did);
+    const nW=Math.max(1,Math.round((b-a)/(7*DAY))),cells={},rowT={};
+    for(const r of R){if(r.old||!fOk(r)||(d.acts.length&&!d.acts.includes(r.a)))continue;const v=r.v[d.id];if(v==null)continue;const wd=(new Date(r.t).getDay()+6)%7;(cells[v]=cells[v]||[0,0,0,0,0,0,0])[wd]+=r.w;rowT[v]=(rowT[v]||0)+r.w}
+    const vs=d.vals.filter(v=>rowT[v]).concat(Object.keys(rowT).filter(v=>!d.vals.includes(v)));
+    let hm='';if(vs.length){const mx=Math.max(1,...vs.flatMap(v=>cells[v]));hm='<div class="hm"><span></span>'+JOURS_C.map(j=>'<span class="hmj">'+j+'</span>').join("");
+      for(const v of vs){hm+='<span class="hmr">'+esc(v)+'</span>'+cells[v].map((n,i)=>{const lv=n?Math.max(1,Math.ceil(n/mx*4)):0,hid=n>0&&n<PCMIN;return '<span class="hmc l'+(hid?1:lv)+'" title="'+esc(v+", "+JOURS_C[i]+" : "+(hid?"moins de 5":nfr(n))+" passages")+'">'+(hid?'':n?nfr(Math.round(n/nW*10)/10).replace(/,0$/,""):'')+'</span>'}).join("")}hm+='</div>'}
+    h+='<div class="pcard"><h3>Quels jours, selon '+(Dh.length>1?'':'le ')+esc(d.nom.toLowerCase())+'</h3>'+(Dh.length>1?'<div class="chips" style="margin:2px 0 6px">'+Dh.map(x=>'<button class="chip" data-act="pcHeat" data-v="'+esc(x.id)+'" aria-pressed="'+(x.id===did)+'">'+esc(x.nom)+'</button>').join("")+'</div>':'')
+     +(hm?'<p class="note" style="margin:0">Nombre moyen de passages par jour de la semaine'+(F.length?', parmi '+F.map(([x,v])=>esc(v)).join(", "):'')+'. Plus la case est foncée, plus il y a de monde. Cases vides : moins de 5 passages.</p>'+hm:'<p class="note">Rien de noté pour l\'instant.</p>')+'</div>'}}
+  if(!f&&!F.length){const byA=sumBy(P,x=>x.activite||"_tout"),aRows=Object.entries(byA).map(([k,v],i)=>({l:k==="_tout"?"Sans activité":actNom(k),v,c:PC_COL[i%PC_COL.length]})).sort((x,y)=>y.v-x.v);if(aRows.length>1)h+='<div class="pcard"><h3>Par activité</h3>'+pcPie("_act",aRows,tot)+'</div>'}
+  for(const d of D){const inA=r=>!d.acts.length||d.acts.includes(r.a),RR=R.filter(r=>inA(r)&&(F.length?!r.old&&fOk(r,d.id):true)),cnt={};let rens=0,cov=0;
+    for(const r of RR){if(r.old&&!(d.id in r.v))continue;const v=r.v[d.id];if(v!=null){cnt[v]=(cnt[v]||0)+r.w;rens+=r.w}if(!r.old)cov+=r.w}
+    if(!F.length)cov=sum(P.filter(x=>inA({a:x.activite})).map(x=>num(x.qte,0)));const nr=Math.max(0,cov-rens);
+    const rows=d.vals.map((v,i)=>({l:v,v:cnt[v]||0,c:PC_COL[i%PC_COL.length]})).concat(Object.keys(cnt).filter(v=>!d.vals.includes(v)).map((v,i)=>({l:v,v:cnt[v],c:PC_COL[(d.vals.length+i)%PC_COL.length]}))).filter(x=>x.v>0);
+    if(nr>0)rows.push({l:"Non renseigné",v:nr,c:"#c9d1cd"});
+    const T=sum(rows.map(x=>x.v)),Fo=F.filter(([x])=>x.id!==d.id);
+    h+='<div class="pcard"><h3>'+esc(d.nom)+(Fo.length?' <span class="note">· parmi '+Fo.map(([x,v])=>esc(v)).join(", ")+'</span>':'')+'</h3>'+(T&&T<PCMIN?'<p class="note">Moins de 5 passages : détail masqué pour qu\'on ne puisse reconnaître personne.</p>':T?pcPie(d.id,rows,T)+'<p class="note">Renseigné pour '+pcf(rens/Math.max(1,cov)*100)+' des passages'+(Fo.length?' concernés':'')+(d.acts.length?', en '+esc(d.acts.map(actNom).join(", ")):'')+'.</p>':'<p class="note">Rien de noté'+(Fo.length?' pour ce croisement':'')+'.</p>')+'</div>'}
+  if(!D.length)h+='<p class="note" style="margin-top:12px">Pour avoir le détail (genre, âge, quartier…), ajoute des catégories dans Réglages › Passages. C\'est facultatif.</p>';
+  return pan("Passages","Touche une part pour croiser avec les autres catégories.",'<div class="pcwrap">'+h+'</div>')}
 function openRecup(){lastFocus=keepFocus();setTimeout(focusDialog,30);
   $("#layer").innerHTML='<div class="sheet-back" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Matériel récupéré"><h2>Matériel récupéré</h2><p class="note" style="margin:0">'+esc(actLabel(S.activite))+' · ce que les personnes ont rapporté. Une estimation suffit.</p><div class="form"><label>Seringues usagées (nombre)<input id="ruS" type="number" min="0" inputmode="numeric"></label><label>Collecteurs pleins (nombre)<input id="ruC" type="number" min="0" inputmode="numeric"></label><label>Poids de DASRI (kg)<input id="ruK" type="number" min="0" step="0.1" inputmode="decimal"></label></div><button class="btn primary big" data-act="recupOk">Enregistrer</button><button class="btn" data-act="closeLayer">Annuler</button></div></div>'}
 function allMvts(){
@@ -2004,16 +2127,17 @@ function bilanComplet0(y){
      {titre:"Stock par produit",cols:[{t:"Produit",f:"s"},{t:"Catégorie",f:"s"},{t:"Unités",f:"n"},{t:"Valeur",f:"e"},{t:"Couverture (jours)",f:"n"}],rows:det}])}
 
   /* 12. Repères de réduction des risques */
-  {const fa=(c.fileActive||{})[y]||{},faP=(c.fileActive||{})[y-1]||{},ser=d=>sum(d.ms.map(m=>num(m.qte,0)*seringuesDe(S.produits.get(m.produit)||{}))),rec=yy=>sum(terrainAll().filter(x=>x.type==="recup"&&x.quoi==="seringues"&&x.t>=moisDebut(yy,0)&&x.t<moisDebut(yy+1,0)).map(x=>num(x.qte,0)));
-   const sN=ser(D),sP=P?ser(P):0,rN=rec(y),rP=aP?rec(y-1):0,np=passY(y),npP=aP?passY(y-1):0,cat=(d,k)=>d.parCat[k]||0,conso=d=>cat(d,"injection")+cat(d,"inhalation")+cat(d,"sniff");
+  {const fa=(c.fileActive||{})[y]||{},faP=(c.fileActive||{})[y-1]||{},fA=(o,d)=>{const L=Array.isArray(o.acts)&&o.acts.length?new Set(o.acts):null;if(!d||!L)return d;const ms=d.ms.filter(m=>L.has(m.activite||""));return {...d,ms,unites:sum(ms.map(m=>num(m.qte,0))),cout:sum(ms.map(m=>num(m.qte,0)*prix(S.produits.get(m.produit)||{})))}},Dp=fA(fa,D),Pp=fA(faP,P),ser=d=>sum(d.ms.map(m=>num(m.qte,0)*seringuesDe(S.produits.get(m.produit)||{}))),rec=yy=>sum(terrainAll().filter(x=>x.type==="recup"&&x.quoi==="seringues"&&x.t>=moisDebut(yy,0)&&x.t<moisDebut(yy+1,0)).map(x=>num(x.qte,0)));
+   const sN=ser(Dp),sP=Pp?ser(Pp):0,rN=rec(y),rP=aP?rec(y-1):0,np=passY(y),npP=aP?passY(y-1):0,cat=(d,k)=>d.parCat[k]||0,conso=d=>cat(d,"injection")+cat(d,"inhalation")+cat(d,"sniff");
    const L=[],li=(lab,f,vn,vp,rep)=>{if(vn===null&&vp===null)return;L.push([lab,vn===null?null:{v:vn,f},aP?(vp===null?null:{v:vp,f}):null,rep||""])},nz=(x,ok)=>ok?x:null;
    li("Seringues distribuées (kits compris, 2 par kit)","n",nz(sN,sN>0),nz(sP,sP>0),"");
    li("Seringues usagées récupérées","n",nz(rN,rN>0),nz(rP,rP>0),"");
    li("Taux de récupération des seringues","p",nz(rN/sN,sN>0&&rN>0),nz(rP/sP,sP>0&&rP>0),"Récupérées / distribuées");
    li("Seringues par personne qui s'injecte","d",nz(sN/num(fa.inj,0),num(fa.inj,0)>0&&sN>0),nz(sP/num(faP.inj,0),num(faP.inj,0)>0&&sP>0),"Cible de l'OMS pour 2030 : 300 par personne et par an");
    li("Personnes accueillies (file active)","n",nz(num(fa.tot,0),num(fa.tot,0)>0),nz(num(faP.tot,0),num(faP.tot,0)>0),"Saisi par le responsable stock");
-   li("Unités de matériel par personne accueillie","d",nz(D.unites/num(fa.tot,0),num(fa.tot,0)>0),nz(P&&P.unites/num(faP.tot,0),num(faP.tot,0)>0&&!!P),"");
-   li("Valeur du matériel par personne accueillie (€)","d",nz(D.cout/num(fa.tot,0),num(fa.tot,0)>0&&D.cout>0),nz(P&&P.cout/num(faP.tot,0),num(faP.tot,0)>0&&!!P&&P.cout>0),"");
+   li("Unités de matériel par personne accueillie","d",nz(Dp.unites/num(fa.tot,0),num(fa.tot,0)>0),nz(Pp&&Pp.unites/num(faP.tot,0),num(faP.tot,0)>0&&!!Pp),"");
+   li("Valeur du matériel par personne accueillie (€)","d",nz(Dp.cout/num(fa.tot,0),num(fa.tot,0)>0&&Dp.cout>0),nz(Pp&&Pp.cout/num(faP.tot,0),num(faP.tot,0)>0&&!!Pp&&Pp.cout>0),"");
+   if(Array.isArray(fa.acts)&&fa.acts.length)li("Personnes comptées pour","s",fa.acts.map(actNom).join(", "),null,"Les chiffres par personne ne comptent que le matériel de ces activités");
    li("Unités de matériel par passage","d",nz(D.unites/np,np>0),nz(P&&P.unites/npP,npP>0&&!!P),"");
    li("Valeur du matériel par passage (€)","d",nz(D.cout/np,np>0&&D.cout>0),nz(P&&P.cout/npP,npP>0&&!!P&&P.cout>0),"");
    li("Part de l'injection dans le matériel de consommation","p",nz(cat(D,"injection")/conso(D),conso(D)>0),nz(P&&cat(P,"injection")/conso(P),!!P&&conso(P)>0),"Injection / (injection + inhalation + sniff)");
@@ -2050,7 +2174,7 @@ async function bilanCompletPdf(B){await loadBilan();const K=window.STKBilan,doc=
   return pdfBlob(doc)}
 function bilanCompletUI(y){const fa=(cfg().fileActive||{})[y]||{};
   return '<div class="bilx"><h3>Le bilan complet de '+y+'</h3><p class="note">Douze chapitres, avec la comparaison à l\'année d\'avant quand elle existe : synthèse, catégories, activités, mois, produits, prêts et dons faits et reçus (par association), achats et budget, pertes, ruptures, stock de fin d\'année et sa valeur, repères de réduction des risques. Volontairement complet : garde ce qui sert à ton rapport d\'activité.</p>'
-   +'<div class="form" style="margin-top:8px"><label>Personnes accueillies en '+y+' (file active)<input id="baF" type="number" min="0" inputmode="numeric" value="'+esc(fa.tot||"")+'"></label><label>dont personnes qui s\'injectent<input id="baI" type="number" min="0" inputmode="numeric" value="'+esc(fa.inj||"")+'"></label><button class="btn small" data-act="baSave">Enregistrer</button></div><p class="note">Facultatif : sert aux chiffres par personne, dont les seringues par personne qui s\'injecte (cible de l\'OMS : 300 par an).</p>'
+   +'<div class="form" style="margin-top:8px"><label>Personnes accueillies en '+y+' (file active)<input id="baF" type="number" min="0" inputmode="numeric" value="'+esc(fa.tot||"")+'"></label><label>dont personnes qui s\'injectent<input id="baI" type="number" min="0" inputmode="numeric" value="'+esc(fa.inj||"")+'"></label></div><div class="label" style="margin-top:10px">Ces personnes ont été accueillies par :</div><div class="chips">'+(()=>{const sel=Array.isArray(fa.acts)?fa.acts:[];return '<button class="chip" data-act="baActs" data-v="" aria-pressed="'+(!sel.length)+'">Tout le CAARUD</button>'+cfg().activites.filter(x=>!x.archive).map(x=>'<button class="chip" data-act="baActs" data-v="'+esc(x.id)+'" aria-pressed="'+sel.includes(x.id)+'">'+esc(x.nom)+'</button>').join("")})()+'</div><p class="note" style="margin-top:4px">Les chiffres par personne (dont les seringues par personne et par an) ne comptent alors que le matériel sorti par ces activités.</p><button class="btn small" data-act="baSave" style="margin-top:8px">Enregistrer</button><p class="note">Facultatif : sert aux chiffres par personne, dont les seringues par personne qui s\'injecte (cible de l\'OMS : 300 par an).</p>'
    +'<div class="row" style="margin-top:10px"><button class="btn primary" data-act="bcPdf">PDF complet</button><button class="btn" data-act="bcXlsx">Excel, graphiques modifiables</button><button class="btn" data-act="bcDocx">Word (.docx)</button></div></div>'}
 
 /* ---------- Reprendre un historique depuis un classeur Excel : sorties, achats, stock de fin d'année, prêts et dons ---------- */
@@ -2116,7 +2240,7 @@ async function directionPdf(){
     y+=ph+4}
   doc.addPage();head("Données et sécurité");
   h2("Quelles données, et où");
-  li("Uniquement du matériel : stocks, sorties, commandes, fournisseurs.","Aucune donnée nominative sur les personnes accueillies, aucune donnée de santé.");
+  li("Surtout du matériel : stocks, sorties, commandes, fournisseurs.","Aucune donnée nominative. Détail facultatif des passages (genre, âge…) en nombres seulement, moins de 5 masqué.");
   li("Une base propre au CAARUD, que personne d'autre ne voit,","hébergée par Supabase en Europe. Chaque CAARUD a la sienne : rien n'est mis en commun.");
   li("Seuls les membres invités y accèdent.","L'équipe entre avec un code d'invitation (lien ou QR code) qui ne donne que les droits de l'équipe ; celui d'un responsable stock expire au bout de 7 jours et ne sert qu'une fois. Les accès se coupent à tout moment.");
   li("Réversible à tout moment :","sauvegarde complète et exports en tableur, en un clic. L'appli rappelle chaque mois de télécharger une sauvegarde, car l'offre gratuite n'en garde pas.");
@@ -2831,15 +2955,15 @@ function svRuptures(){const {a,b}=periodeSV(),R=ruptures(a,b),ids=Object.keys(R.
 function rupturesOuvertes(){const out=[];const byP={};for(const m of allMvts())(byP[m.produit]=byP[m.produit]||[]).push(m);
   for(const pid in byP){let open=null;for(const m of byP[pid]){if(m.type==="rupture")open=open||m;else if(open&&m.t>open.t&&(m.type==="reception"||m.type==="entree"||(m.type==="inventaire"&&m.qte>0)))open=null}if(open&&S.produits.has(pid))out.push(open)}return out}
 
-const SV_VUES=[["conso","Consommation"],["explo","Tableau croisé"],["repart","Par sous-catégorie"],["prat","Évolution des pratiques"],["coh","Cohérence des kits"],["act","Par activité"],["jours","Jours forts"],["budget","Budget"],["bprev","Budget prévisionnel"],["chg","Ce qui a changé"],["four","Fournisseurs"],["recup","Récupération"],["annee","Année / an dernier"],["meteo","Météo du stock"],["rupt","Ruptures"],["dorm","Produits dormants"],["perim","Péremptions"],["bilan","Chiffres de l\'année"]];
+const SV_VUES=[["conso","Consommation"],["explo","Tableau croisé"],["repart","Par sous-catégorie"],["prat","Évolution des pratiques"],["coh","Cohérence des kits"],["act","Par activité"],["jours","Jours forts"],["pass","Passages"],["budget","Budget"],["bprev","Budget prévisionnel"],["chg","Ce qui a changé"],["four","Fournisseurs"],["recup","Récupération"],["annee","Année / an dernier"],["meteo","Météo du stock"],["rupt","Ruptures"],["dorm","Produits dormants"],["perim","Péremptions"],["bilan","Chiffres de l\'année"]];
 const FAM_IC={"Sorties":'<path d="M4 13v6h11v-6"/><path d="M10 15V4"/><path d="M6.5 7.5 10 4l3.5 3.5"/><path d="M14 10h6m-2.5-2.5L20 10l-2.5 2.5"/>',"Stock":'<path d="M3 20h18"/><rect x="4" y="12" width="7" height="8"/><rect x="13" y="12" width="7" height="8"/><rect x="8.5" y="4" width="7" height="8"/>',"Budget":'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8"/><path d="M7 11h6M7 13.5h6"/>',"Bilan":'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 17v-3m3 3v-6m3 6v-4"/>'};
-const SV_MAIN=new Set(["conso","act","rupt","meteo","perim","budget","bilan","annee"]);
-const SV_FAM=[["Sorties",["conso","explo","repart","prat","act","jours","coh"]],["Stock",["rupt","meteo","perim","dorm","recup"]],["Budget",["budget","bprev","four"]],["Bilan",["bilan","annee","chg"]]];
+const SV_MAIN=new Set(["conso","act","pass","rupt","meteo","perim","budget","bilan","annee"]);
+const SV_FAM=[["Sorties",["conso","explo","repart","prat","act","pass","jours","coh"]],["Stock",["rupt","meteo","perim","dorm","recup"]],["Budget",["budget","bprev","four"]],["Bilan",["bilan","annee","chg"]]];
 function svNav(){const cur=S.sv||"conso",fam=SV_FAM.find(f=>f[1].includes(cur))||SV_FAM[0],L=Object.fromEntries(SV_VUES);
   return '<div class="seg svfam" role="group" aria-label="Familles de graphiques">'+SV_FAM.map(([l,ks])=>'<button data-act="sv" data-v="'+ks[0]+'" aria-pressed="'+(fam===SV_FAM.find(f=>f[0]===l))+'">'+(FAM_IC[l]?'<svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FAM_IC[l]+'</svg>':'')+'<span>'+l+'</span></button>').join("")+'</div>'
    +(()=>{const main=fam[1].filter(k=>SV_MAIN.has(k)),rest=fam[1].filter(k=>!SV_MAIN.has(k)),open=rest.length&&(ls.get("svMore",false)||rest.includes(cur)),bt=k=>'<button data-act="sv" data-v="'+esc(k)+'" aria-pressed="'+(cur===k)+'">'+L[k]+'</button>';
      return '<div class="svnav" role="group" aria-label="Graphiques : '+fam[0]+'">'+main.map(bt).join("")+(open?rest.map(bt).join(""):"")+(rest.length?'<button class="svmore" data-act="svMore" aria-expanded="'+!!open+'">'+(open?"Moins":"Plus d\'analyses ("+rest.length+")")+'</button>':"")+'</div>'})()}
-function svView(){const v=S.sv||"conso";return v==="recup"?svRecup():v==="four"?svFourn():v==="bprev"?svBprev():v==="chg"?svChg():v==="explo"?svExplo():v==="repart"?svRepart():v==="prat"?svPratiques():v==="coh"?svCoherence():v==="act"?svActivites():v==="jours"?svJours():v==="budget"?svBudget():v==="annee"?svAnnee():v==="meteo"?svMeteo():v==="rupt"?svRuptures():v==="dorm"?svDormants():v==="perim"?perimPanel(computeStats()):v==="bilan"?svBilan():null}
+function svView(){const v=S.sv||"conso";return v==="recup"?svRecup():v==="four"?svFourn():v==="bprev"?svBprev():v==="chg"?svChg():v==="explo"?svExplo():v==="repart"?svRepart():v==="prat"?svPratiques():v==="coh"?svCoherence():v==="act"?svActivites():v==="jours"?svJours():v==="pass"?svPassages():v==="budget"?svBudget():v==="annee"?svAnnee():v==="meteo"?svMeteo():v==="rupt"?svRuptures():v==="dorm"?svDormants():v==="perim"?perimPanel(computeStats()):v==="bilan"?svBilan():null}
 
 const TAB_IC={bord:'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>',cmd:'<path d="M3 5h2.2l2.2 10.2h10.2L20 8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',stats:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',prev:'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',mvt:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',inv:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',reg:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};const tabIco=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+TAB_IC[k]+'</svg>';
 function viewCoordo(st){
@@ -3225,6 +3349,7 @@ function tabReg(st){
    +(S.passImp?'<div class="narr" style="margin-top:10px">'+(S.passImp.err?'<b>Fichier non reconnu</b><p>'+esc(S.passImp.err)+'</p><button class="btn small" data-act="passImpNo">Fermer</button>':'<b>'+nfr(S.passImp.total)+' passages sur '+S.passImp.jours+' jour'+(S.passImp.jours>1?"s":"")+'</b><p>'+[...new Set(S.passImp.rows.map(r=>r.nom))].map(n=>esc(n)+" : "+nfr(S.passImp.rows.filter(r=>r.nom===n).reduce((a,r)=>a+r.n,0))).join(" · ")+'</p>'+(S.passImp.inconnues.length?'<p>Colonnes ignorées (aucune activité de ce nom) : '+esc(S.passImp.inconnues.join(", "))+'</p>':'')+(S.passImp.bad.length?'<p>Dates non comprises : '+esc(S.passImp.bad.slice(0,5).join(", "))+'</p>':'')+'<div class="row" style="margin-top:8px"><button class="btn primary" data-act="passImpOk">Enregistrer ces chiffres</button><button class="btn" data-act="passImpNo">Annuler</button></div>')+'</div>':'')
    +passMoisUI()
    +'<label class="it" style="cursor:pointer;margin-top:10px"><input type="checkbox" data-act="terrTog" data-v="passages"'+(terrainOn("passages")?" checked":"")+' style="width:22px;min-height:22px"><span style="flex:1"><b>Ou : compter sur le téléphone</b><br><span class="note">Ajoute un compteur + sous l\'activité, sur l\'écran de l\'équipe. À cocher seulement si personne d\'autre ne compte les passages.</span></span></label>'
+   +passCatsUI()
    +'<h3 style="margin-top:16px">Matériel récupéré</h3><label class="it" style="cursor:pointer"><input type="checkbox" data-act="terrTog" data-v="recup"'+(terrainOn("recup")?" checked":"")+' style="width:22px;min-height:22px"><span style="flex:1"><b>Noter le matériel récupéré</b><br><span class="note">Ajoute un bouton sur l\'écran de l\'équipe : seringues usagées, collecteurs pleins, kilos de DASRI. Donne le taux de récupération.</span></span></label></div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Activités</h2><p class="note">Ce que l\'équipe choisit à l\'étape « Où ? ». Les dates rendent une activité temporaire (festival). Une activité archivée reste dans les stats.</p><div class="list" style="margin-top:8px">'
    +c.activites.map(a=>'<div class="it"><button class="iconpick" data-act="actIcon" data-id="'+esc(a.id)+'" aria-label="Choisir une icône">'+(a.icone?actIcon(a,"aic big"):'<span class="note">+ icône</span>')+'</button><input id="an-'+esc(a.id)+'" value="'+esc(a.nom)+'" style="flex:2;min-width:150px" aria-label="Nom"><input id="ad-'+esc(a.id)+'" type="date" value="'+esc(a.debut||"")+'" style="flex:1;min-width:130px" aria-label="Début"><input id="af-'+esc(a.id)+'" type="date" value="'+esc(a.fin||"")+'" style="flex:1;min-width:130px" aria-label="Fin">'+(lieux().length>1?'<label class="row note" style="flex-wrap:nowrap;gap:6px">Servi par<select id="al-'+esc(a.id)+'" style="width:auto">'+lieux().map(l=>'<option value="'+esc(l.id)+'"'+((a.lieu||(principal()||{}).id)===l.id?" selected":"")+'>'+esc(l.nom)+'</option>').join("")+'</select></label>':'')+'<button class="btn small" data-act="actArch" data-id="'+esc(a.id)+'">'+(a.archive?"Réactiver":"Archiver")+'</button></div>').join("")
@@ -3882,9 +4007,24 @@ document.addEventListener("click",async e=>{
   case "goOnline":if(window.SKB&&window.SKB.goOnline)window.SKB.goOnline();break;
   case "goChg":S.ctab="stats";S.sv="chg";render();window.scrollTo(0,0);break;
   case "goPerim":S.ctab="stats";S.sv="perim";S.tabMore=false;render(true);window.scrollTo(0,0);break;
-  case "passPlus":case "passMoins":{const act=S.activite;if(!act||act.startsWith("__"))break;const id=passId(act),cur=passMine(act),n=Math.max(0,cur+(a==="passPlus"?1:-1));if(n===cur)break;S.passN[id]=n;
-    try{navigator.vibrate&&navigator.vibrate(8)}catch(_){}const d=new Date();d.setHours(0,0,1,0);await write("set","mouvements/"+id,{t:d.getTime(),type:"passage",activite:act,qte:n,jour:today(),lieu:S.lieu||(principal()||{}).id});render();break}
+  case "passPlus":if(S.activite&&!S.activite.startsWith("__")&&passCats(S.activite).length){S.pcN=1;openPassSheet();break}
+  case "passMoins":{const act=S.activite;if(!act||act.startsWith("__"))break;
+    if(a==="passMoins"){const id=passId(act),H=ls.get("passH:"+id,[]),last=H.pop(),cx=passCxOf(id),n1=last?last.n||1:1;if(last&&last.k&&cx[last.k]){cx[last.k]=Math.max(0,cx[last.k]-n1);if(!cx[last.k])delete cx[last.k]}
+      const nm=Math.max(0,passMine(act)-n1);if(nm===passMine(act))break;ls.set("passH:"+id,H);await passWrite(act,id,nm,cx);break}
+    await passAdd(act,1,{});break}
   case "recupOpen":openRecup();break;
+  case "pcPick":{const P=S.pcPick||(S.pcPick={});P[id]=P[id]===b.dataset.v?undefined:b.dataset.v;if(!P[id])delete P[id];const nv=document.getElementById("pcN");if(nv)S.pcN=Math.max(1,Math.round(num(nv.value,1)));drawPassSheet();break}
+  case "pcMinus":case "pcPlus":{const nv=document.getElementById("pcN");S.pcN=Math.max(1,Math.round(num(nv&&nv.value,1))+(a==="pcPlus"?1:-1));drawPassSheet();break}
+  case "pcOk":{const nv=document.getElementById("pcN"),n=Math.max(1,Math.min(200,Math.round(num(nv&&nv.value,1))));const pick={...(S.pcPick||{})};$("#layer").innerHTML="";restoreFocus();await passAdd(S.activite,n,pick);toast(n>1?n+" passages comptés":"Passage compté");break}
+  case "pcSel":{const k=id;S.pcSel=S.pcSel||{};S.pcSel[k]=S.pcSel[k]===b.dataset.v?null:b.dataset.v;S.pcOrd=(S.pcOrd||[]).filter(x=>x!==k);if(S.pcSel[k])S.pcOrd.push(k);render();break}
+  case "pcHeat":S.pcHeat=b.dataset.v;render();break;
+  case "pcAct":S.pcAct=b.dataset.v;S.pcSel={};S.pcOrd=[];render();break;
+  case "goPassReg":regVa("Passages et matériel récupéré");break;
+  case "pcAddPre":{const pr=PC_PRESETS.find(x=>x[0]===b.dataset.v),L=[...(cfg().passCats||[])];if(!pr||L.some(d=>d.id===pr[0])||L.length>=4)break;L.push({id:pr[0],nom:pr[1],vals:pr[2].slice(),acts:[]});await saveConfig({passCats:L});toast(pr[1]+" ajouté"+(pr[2].length?"":" : écris les quartiers"));break}
+  case "pcAddNew":{const L=[...(cfg().passCats||[])];if(L.length>=4)break;L.push({id:"c"+uid().slice(0,6),nom:"Nouvelle catégorie",vals:[],acts:[]});await saveConfig({passCats:L});break}
+  case "pcDel":{const L=(cfg().passCats||[]).filter(d=>d.id!==id);await saveConfig({passCats:L});toast("Catégorie retirée. Les chiffres déjà notés restent dans les stats.");break}
+  case "pcSave":{const L=(cfg().passCats||[]).map(d=>{const n=val("pcn-"+d.id),v=val("pcv-"+d.id);return {...d,nom:(n||d.nom).trim().slice(0,40),vals:[...new Set(String(v||"").split(/[\n,;]+/).map(x=>x.trim()).filter(Boolean))].slice(0,20)}});await saveConfig({passCats:L});toast("Catégories enregistrées");break}
+  case "pcActTog":{const [did,aid]=b.dataset.v.split("|"),L=(cfg().passCats||[]).map(d=>{if(d.id!==did)return d;let A2=d.acts.slice();if(!aid)A2=[];else A2=A2.includes(aid)?A2.filter(x=>x!==aid):A2.concat(aid);return {...d,acts:A2}});await saveConfig({passCats:L});break}
   case "recupOk":{const L=[["seringues",Math.round(num(val("ruS"),0))],["collecteurs",Math.round(num(val("ruC"),0))],["kg",Math.round(num(val("ruK"),0)*10)/10]].filter(x=>x[1]>0);if(!L.length){toast("Indique au moins une quantité");break}
     $("#layer").innerHTML="";const ids=[];for(const [quoi,q] of L){const i2=uid();ids.push(i2);await write("set","mouvements/"+i2,{t:Date.now(),type:"recup",quoi,qte:q,activite:S.activite,jour:today(),lieu:S.lieu||(principal()||{}).id})}
     toast("Matériel récupéré noté",async()=>{for(const i2 of ids){S.queue=S.queue.filter(o=>o.path!=="mouvements/"+i2);ls.set("queue",S.queue);await write("delete","mouvements/"+i2)}render()});render();break}
@@ -3897,7 +4037,8 @@ document.addEventListener("click",async e=>{
     try{await loadBilan();const B=bilanComplet(y),nom="stockaarud-bilan-complet-"+y;
       if(a==="bcPdf")await downloadBlob(nom+".pdf",await bilanCompletPdf(B));else if(a==="bcXlsx")await downloadBlob(nom+".xlsx",window.STKBilan.xlsx(B));else await downloadBlob(nom+".docx",window.STKBilan.docx(B))}
     catch(err){console.error(err);toast("Bilan pas créé\u202f: vérifie le réseau, puis réessaie."+errC(err))}b.disabled=false;b.classList.remove("is-busy");b.removeAttribute("aria-busy");b.removeAttribute("aria-label");b.innerHTML=t0;break}
-  case "baSave":{const y=bilanAnnee(),fa={...(cfg().fileActive||{})};fa[y]={tot:Math.max(0,Math.round(num(val("baF"),0))),inj:Math.max(0,Math.round(num(val("baI"),0)))};await saveConfig({fileActive:fa});toast("Enregistré");break}
+  case "baActs":{const y=bilanAnnee(),fa={...(cfg().fileActive||{})},o={...(fa[y]||{})},v=b.dataset.v;let L=Array.isArray(o.acts)?o.acts.slice():[];L=!v?[]:L.includes(v)?L.filter(x=>x!==v):L.concat(v);o.acts=L;fa[y]=o;await saveConfig({fileActive:fa});break}
+  case "baSave":{const y=bilanAnnee(),fa={...(cfg().fileActive||{})};fa[y]={...(fa[y]||{}),tot:Math.max(0,Math.round(num(val("baF"),0))),inj:Math.max(0,Math.round(num(val("baI"),0)))};await saveConfig({fileActive:fa});toast("Enregistré");break}
   case "histoNo":S.histoImp=null;render();break;
   case "histoOk":{const I=S.histoImp;if(!I||!I.rows)break;S.histoImp=null;const lieu=(principal()||{}).id,agg={};for(const r of I.rows){const k=r.iso+"|"+r.prod+"|"+r.act;agg[k]=agg[k]||{...r,q:0};agg[k].q+=r.q}
     const L=Object.values(agg).concat((I.pass||[]).map(r=>({...r,passage:true})));$("#layer").innerHTML='<div class="sheet-back"><div class="sheet" role="dialog" aria-modal="true" aria-label="Import"><h2>Import de l\'historique…</h2><p id="hiP" class="note" style="margin:0">0 / '+L.length+'</p></div></div>';
