@@ -479,6 +479,34 @@ details summary{cursor:pointer;font-weight:600}
  .svnav button,.subnav button{transition:transform .12s ease,background-color .2s,color .2s,box-shadow .25s}
 }
 @keyframes inR{from{opacity:0;transform:translateX(40px)}}@keyframes inL{from{opacity:0;transform:translateX(-40px)}}
+/* Indicateur glissant des boutons à choix, onglets animés (nov. 2026) */
+.seg.hasind,.toggle.hasind{position:relative;isolation:isolate}
+.seg.hasind button,.toggle.hasind button{position:relative}
+.seg.hasind button[aria-pressed="true"],.toggle.hasind button[aria-pressed="true"]{background:none;box-shadow:none}
+.segind{position:absolute;z-index:-1;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.16);pointer-events:none}
+@media (max-width:899px){
+  nav.subnav.tabbar .main button{position:relative;isolation:isolate}
+  nav.subnav.tabbar .main button[aria-pressed="true"] svg{background:none}
+  .subnav.tabbar .main button[aria-pressed="true"]::before{content:"";position:absolute;z-index:-1;top:4px;left:50%;width:54px;height:28px;margin-left:-27px;border-radius:999px;background:var(--accent-soft)}
+}
+@media (prefers-reduced-motion:no-preference){
+  .segind.go{transition:left .34s cubic-bezier(.3,1.25,.5,1),width .34s cubic-bezier(.3,1.25,.5,1),top .34s,height .34s}
+  .seg.hasind button.jp[aria-pressed="true"],.toggle.hasind button.jp[aria-pressed="true"]{animation:none}
+  #app.swap.tabchg[data-dir="r"]>*:not(.subnav):not(.tabveil){animation-name:inR}
+  #app.swap.tabchg[data-dir="l"]>*:not(.subnav):not(.tabveil){animation-name:inL}
+  #app.tabchg .subnav.tabbar .main button[aria-pressed="true"]::before{animation:pillIn .42s cubic-bezier(.2,1.3,.4,1) both}
+  #app.tabchg .subnav.tabbar .main button[aria-pressed="true"] svg{animation:icPop .42s cubic-bezier(.2,1.3,.4,1) both}
+  .subnav.tabbar .main button svg{transition:transform .15s ease}
+  .subnav.tabbar .main button:active svg{transform:scale(.86)}
+  .subnav.tabbar .more{animation:moreIn .24s cubic-bezier(.2,.9,.3,1) both;transform-origin:85% 100%}
+  .subnav.tabbar .more button{animation:fadeUp .26s cubic-bezier(.2,.8,.2,1) both}
+  .subnav.tabbar .more button:nth-child(2){animation-delay:.03s}.subnav.tabbar .more button:nth-child(3){animation-delay:.06s}.subnav.tabbar .more button:nth-child(4){animation-delay:.09s}
+  .tabveil{animation:fadeIn .2s ease both}
+  .subnav.tabbar [data-act="tabMore"][aria-expanded="true"] svg{transform:rotate(90deg)}
+}
+@keyframes pillIn{from{transform:scaleX(.35);opacity:0}}
+@keyframes icPop{0%{transform:translateY(3px) scale(.8)}60%{transform:translateY(-2px) scale(1.08)}100%{transform:none}}
+@keyframes moreIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
 @keyframes pick{0%{transform:scale(.92)}60%{transform:scale(1.04)}100%{transform:none}}
 @keyframes ripple{to{transform:scale(7);opacity:0}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -1148,7 +1176,7 @@ function draw(){
   const keepX={};document.querySelectorAll(".subnav,.tw,.svnav,.chips").forEach((el,i)=>{keepX[(el.className)+i]=el.scrollLeft});
   paintAct();
   const key=S.view+"/"+S.ctab+(S.ctab==="stats"?"/"+(S.sv||"conso"):"");if(key!==draw.last&&draw.last){const t=$(".toast");if(t)t.remove()}
-  if(key!==draw.last){draw.last=key;const a=$("#app");a.classList.remove("swap");void a.offsetWidth;a.classList.add("swap");clearTimeout(draw.t);draw.t=setTimeout(()=>a.classList.remove("swap"),600)}
+  if(key!==draw.last){draw.last=key;const a=$("#app"),nt=S.view==="coordo"?S.ctab:"",ot=draw.tab;draw.tab=nt;a.classList.remove("swap","tabchg");delete a.dataset.dir;if(nt&&ot&&nt!==ot){a.dataset.dir=CTABS.indexOf(nt)>CTABS.indexOf(ot)?"r":"l";a.classList.add("tabchg")}void a.offsetWidth;a.classList.add("swap");clearTimeout(draw.t);draw.t=setTimeout(()=>{a.classList.remove("swap","tabchg");delete a.dataset.dir},600)}
   if(S.view==="ecran"&&!coordoOK())S.view="equipe";
   document.body.classList.toggle("en-ecran",S.view==="ecran");document.body.classList.toggle("v-coordo",S.view==="coordo");
   $("#app").innerHTML=(S.view==="ecran"?viewEcran(st):S.view==="equipe"?viewEquipe(st):viewCoordo(st));
@@ -2676,13 +2704,13 @@ function svView(){const v=S.sv||"conso";return v==="recup"?svRecup():v==="four"?
 
 const TAB_IC={bord:'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>',cmd:'<path d="M3 5h2.2l2.2 10.2h10.2L20 8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',stats:'<path d="M5 20V11M10 20V5M15 20v-7M20 20V9"/>',more:'<circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/>',prev:'<path d="M4 17l5-5 4 3 7-8"/><path d="M15 7h5v5"/>',mvt:'<path d="M5 8h13l-3-3M19 16H6l3 3"/>',inv:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',reg:'<circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/>'};const tabIco=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+TAB_IC[k]+'</svg>';
 function viewCoordo(st){
-  const tabs=[["bord","Tableau de bord"],["cmd","Commandes"],["stats","Statistiques"],["prev","Prévisions"],["mvt","Mouvements"],["inv","Inventaire"],["reg","Réglages"]];
+  const tabs=[["bord","Tableau de bord"],["cmd","Commandes"],["prev","Prévisions"],["stats","Statistiques"],["mvt","Mouvements"],["inv","Inventaire"],["reg","Réglages"]];
   let h=dbBanner();
   if(!coordoOK())return h+'<div class="empty">L\'espace gestion est réservé aux responsables stock.</div>';
   if(wizardNeeded())return h+viewWizard(st);
   {const wide=(window.innerWidth||0)>=900;
    if(wide){const tb=([k,v])=>'<button data-act="ctab" data-v="'+esc(k)+'" aria-pressed="'+(S.ctab===k)+'" title="Raccourci clavier : '+(CTABS.indexOf(k)+1)+'">'+v+'</button>';h+='<nav class="subnav"><div class="main">'+tabs.map(tb).join("")+'</div></nav>'}
-   else{const lab={bord:"Tableau",cmd:"Commandes",stats:"Stats"},extra=tabs.slice(3),inX=extra.find(([k])=>k===S.ctab),open=!!S.tabMore;
+   else{const lab={bord:"Tableau",cmd:"Commandes",prev:"Prévision",stats:"Statistiques"},extra=tabs.slice(3),inX=extra.find(([k])=>k===S.ctab),open=!!S.tabMore;
     const tb=([k,v])=>'<button data-act="ctab" data-v="'+esc(k)+'" aria-pressed="'+(S.ctab===k)+'">'+tabIco(k)+'<span>'+(lab[k]||v)+'</span></button>';
     h+='<nav class="subnav tabbar" aria-label="Sections">'+(open?'<div class="more">'+extra.map(tb).join("")+'</div>':'')+'<div class="main">'+tabs.slice(0,3).map(tb).join("")
      +'<button data-act="tabMore" aria-expanded="'+open+'" aria-pressed="'+!!inX+'">'+tabIco("more")+'<span>Plus</span></button></div></nav>'
@@ -3156,7 +3184,19 @@ function importPreview(){
 }
 
 /* ---------- Raccourcis clavier (ordinateur) ---------- */
-const CTABS=["bord","cmd","stats","prev","mvt","inv","reg"];
+/* Indicateur glissant : se place sous le bouton choisi et glisse depuis l'ancien choix */
+const SEGPOS=new Map();
+function segInd(){document.querySelectorAll(".seg,.toggle").forEach(g=>{const bs=[...g.querySelectorAll(":scope>button")],on=bs.find(b=>b.getAttribute("aria-pressed")==="true");
+  let ind=g.querySelector(":scope>.segind");if(!on||!g.offsetWidth){if(ind)ind.remove();g.classList.remove("hasind");return}
+  g.classList.add("hasind");const key=bs.map(b=>(b.dataset.act||"")+":"+(b.dataset.v||b.textContent.trim())).join("|"),r={l:on.offsetLeft,t:on.offsetTop,w:on.offsetWidth,h:on.offsetHeight,rad:getComputedStyle(on).borderRadius};
+  const fresh=!ind;if(fresh){ind=document.createElement("span");ind.className="segind";ind.setAttribute("aria-hidden","true");g.appendChild(ind);g.classList.add("hasind")}
+  const set=o=>{ind.style.left=o.l+"px";ind.style.top=o.t+"px";ind.style.width=o.w+"px";ind.style.height=o.h+"px";ind.style.borderRadius=o.rad};
+  const prev=SEGPOS.get(key);SEGPOS.set(key,r);
+  if(fresh&&prev&&(prev.l!==r.l||prev.w!==r.w)){ind.classList.remove("go");set(prev);void ind.offsetWidth;ind.classList.add("go");set(r)}
+  else{if(!fresh)ind.classList.add("go");set(r)}})}
+let segRaf=0;new MutationObserver(()=>{cancelAnimationFrame(segRaf);segRaf=requestAnimationFrame(segInd)}).observe(document.body,{childList:true,subtree:true});
+addEventListener("resize",()=>{cancelAnimationFrame(segRaf);segRaf=requestAnimationFrame(segInd)});
+const CTABS=["bord","cmd","prev","stats","mvt","inv","reg"];
 document.addEventListener("keydown",e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const a=document.activeElement,typing=a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);
   if(e.key==="Enter"&&a&&/^(invU|invC|invB)$/.test(a.id)){e.preventDefault();const ok=document.querySelector('[data-act="invOk"]');if(ok)ok.click();return}
   if(e.key==="Enter"&&a&&/^(iq[CU]|lotQ|me[A-Z])-/.test(a.id)){e.preventDefault();const L=[...document.querySelectorAll("#app input[id^='"+a.id.split("-")[0]+"-']")],i=L.indexOf(a);if(L[i+1]){L[i+1].focus();L[i+1].select&&L[i+1].select()}return}
@@ -3570,7 +3610,7 @@ document.addEventListener("click",async e=>{
     const salt=uid()+uid(),hash=await sha(salt+a);await write("set","secret/coordo",{salt,hash,t:Date.now()});ls.set("coordoKey",hash);S.unlockKey=hash;S.secret={salt,hash};toast("Code de l\'espace gestion enregistré");render();break}
   case "delCode":if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer la suppression";break}await write("delete","secret/coordo");S.secret=null;toast("Code supprimé");render();break;
   case "lockDevice":try{localStorage.removeItem(NS+"coordoKey")}catch(_){}S.unlockKey=null;S.view="equipe";ls.set("view","equipe");toast("Espace gestion verrouillé sur cet appareil");render();break;
-  case "ctab":S.ctab=b.dataset.v;S.tabMore=false;if(S.ctab==="reg"){S.regGrp="";S.regQ=""}render();break;
+  case "ctab":{const ch=S.ctab!==b.dataset.v;S.ctab=b.dataset.v;S.tabMore=false;if(S.ctab==="reg"){S.regGrp="";S.regQ=""}render();if(ch)window.scrollTo(0,0);break}
   case "bilanExp":{const y=num(S.svyr,new Date().getFullYear()),D=bilanData(y),t="Matériel distribué en "+y,p=document.querySelector(".bilanp");
     openExport({titre:t,nom:"stockaarud-bilan-"+y,pdf:()=>bilanDoc(),csv:()=>tablesCsv(t,"",p?panelTables(p).filter(x=>!x.fmt||true):[]),texte:()=>t+"\n"+nfr(D.unites)+" unités distribuées en "+nfr(D.ms.length)+" sorties, "+D.refs+" références"+(D.cout>0?", coût estimé "+eur(D.cout):"")+".\n"+Object.entries(D.parCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>"- "+CATS[k]+" : "+nfr(v)+" u.").join("\n")+"\n\nEnvoyé depuis Stockaarud"});break}
   case "ecranGo":S.view="ecran";window.scrollTo(0,0);try{if(navigator.wakeLock)S.wake=await navigator.wakeLock.request("screen")}catch(err){}clearInterval(S.ecranT);S.ecranT=setInterval(()=>{if(S.view==="ecran")render();else clearInterval(S.ecranT)},30000);render();break;
