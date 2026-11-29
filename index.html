@@ -476,6 +476,38 @@ details summary{cursor:pointer;font-weight:600}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}@keyframes fadeOut{to{opacity:0}}
 @keyframes sheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes sheetDown{to{transform:translateY(40px);opacity:0}}
+
+/* ---------- Animations (courtes, coupées si le téléphone demande moins d'animations) ----------
+   Interrupteur : d'après les interrupteurs de uiverse.io (licence MIT), redessiné aux couleurs de l'appli.
+   Coche qui se dessine et roue d'attente : d'après css-loaders.com (Temani Afif) et Animista, réécrits à la main. */
+input[type=checkbox]:not(.cb){-webkit-appearance:none;appearance:none;flex:none;position:relative;width:46px!important;height:28px!important;min-height:28px!important;margin:0 10px 0 0;border-radius:999px;background:var(--line);border:2px solid var(--field,var(--line));cursor:pointer;vertical-align:middle;transition:background-color .18s,border-color .18s}
+input[type=checkbox]:not(.cb)::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--surface);box-shadow:0 1px 3px rgb(0 0 0/.3);transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+input[type=checkbox]:not(.cb):checked{background:var(--good);border-color:var(--good)}
+input[type=checkbox]:not(.cb):checked::after{transform:translateX(18px)}
+input[type=checkbox]:not(.cb):focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=checkbox]:not(.cb):disabled{opacity:.5;cursor:not-allowed}
+.tcheck{flex:none;width:26px;height:26px;border-radius:50%;background:var(--good);display:grid;place-items:center}
+.tcheck svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:0}
+.toast>span:not(.tcheck){flex:1;min-width:0}
+.toast.ok{justify-content:flex-start}
+input.cb{width:22px!important;height:22px!important;min-height:22px!important;accent-color:var(--brand-2)}.toast.ok button{margin-left:auto}
+.btn.is-busy{position:relative;color:transparent!important;pointer-events:none}
+.btn.is-busy::after{content:"";position:absolute;inset:0;margin:auto;width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-color:var(--fg) transparent var(--fg) transparent;opacity:.75}
+.btn.primary.is-busy::after{border-color:var(--accent-ink) transparent var(--accent-ink) transparent}
+.btn.is-busy .bz{position:absolute;inset:0;display:grid;place-items:center;color:var(--fg);font-size:0}
+@media (prefers-reduced-motion:no-preference){
+  .tcheck{animation:tpop .32s cubic-bezier(.3,1.5,.5,1) both}
+  .tcheck svg{stroke-dashoffset:24;animation:tdraw .3s .14s ease-out forwards}
+  .btn.is-busy::after{animation:tspin .8s linear infinite}
+  .alert,.kpi{animation:fadeUp .28s ease both}
+  .alert:nth-child(2),.kpi:nth-child(2){animation-delay:.04s}.alert:nth-child(3),.kpi:nth-child(3){animation-delay:.08s}.alert:nth-child(4),.kpi:nth-child(4){animation-delay:.12s}
+  .regtile{animation:fadeUp .26s ease both}.regtile:nth-child(2){animation-delay:.03s}.regtile:nth-child(3){animation-delay:.06s}.regtile:nth-child(4){animation-delay:.09s}.regtile:nth-child(5){animation-delay:.12s}
+  .regtile{transition:transform .12s ease-out}.regtile:active{transform:scale(.98)}
+}
+@media (prefers-reduced-motion:reduce){.btn.is-busy::after{border-color:var(--muted);border-style:dotted}}
+@keyframes tpop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+@keyframes tdraw{to{stroke-dashoffset:0}}
+@keyframes tspin{to{transform:rotate(1turn)}}
 @keyframes toastIn{from{transform:translate(-50%,16px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 @keyframes toastOut{to{transform:translate(-50%,16px);opacity:0}}
 @keyframes bump{50%{transform:scale(1.18)}}
@@ -1551,7 +1583,9 @@ function toast(msg,undo){
   let el=$(".toast");if(el)el.remove();clearTimeout(toastT);
   el=document.createElement("div");el.className="toast";
   {const err=!undo&&/^(Indique|Choisis|Écris|Pas enregistré|Nombre|Adresse|Tu as compté)/.test(msg);let lv=document.getElementById(err?"liveA":"live");if(!lv){lv=document.createElement("div");lv.id=err?"liveA":"live";lv.className="sr";lv.setAttribute("role",err?"alert":"status");document.body.appendChild(lv)}lv.textContent="";setTimeout(()=>{lv.textContent=msg},60)}
-  el.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button>Annuler</button>':"");
+  const okMsg=/^(Enregistré|Perte enregistrée|Prêt à|Don à|Transfert vers|Compté|Commande notée|\d+ commandes? notée|Inventaire enregistré|Livraison)/.test(msg);
+  if(okMsg)el.classList.add("ok");
+  el.innerHTML=(okMsg?'<span class="tcheck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'')+'<span>'+esc(msg)+'</span>'+(undo?'<button>Annuler</button>':"");
   document.body.appendChild(el);
   if(undo)el.querySelector("button").onclick=()=>{el.remove();undo();toast("Annulé")};
   toastT=setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),200)},Math.max(undo?6000:4000,String(msg).length*55));
@@ -3073,7 +3107,7 @@ function catalogue(){
   h+='<p class="note">Touche une ligne pour modifier la contenance, le fournisseur, le délai, le prix, les synonymes ou la photo. Sur ordinateur, « Modifier en tableau » permet de tout changer d\'un coup.</p>';
   h+=all.length?'<div class="tw"><table class="resp"><thead><tr><th>Produit</th><th>Catégorie</th><th class="n">Par carton</th><th>Fournisseur</th><th class="n">Délai</th><th class="n">Prix u.</th><th></th></tr></thead><tbody>'+all.map(p=>'<tr><td><div class="row" style="flex-wrap:nowrap;min-width:0">'+badge(p)+'<span style="min-width:0">'+esc(p.nom)+(p.aVerifier?' <span class="pill warn">à vérifier</span>':'')+(p.essentiel?' <span class="pill ess">essentiel</span>':'')+'</span></div></td><td>'+esc(CATS[catOf(p)])+'</td><td class="n">'+(p.parCarton>1?p.parCarton+(p.parBoite>1&&p.parBoite<p.parCarton?" ("+Math.round(p.parCarton/p.parBoite*10)/10+" × "+p.parBoite+")":""):(p.parBoite>1?"boîte de "+p.parBoite:"à l\'unité"))+'</td><td>'+esc(fournNom(p)||"—")+'</td><td class="n">'+delaiOf(p)+' j</td><td class="n">'+(p.prix?eur2(p.prix):"—")+'</td><td><button class="btn small" data-act="editProd" data-id="'+esc(p.id)+'">'+(p.actif===false?"Inactif · modifier":"Modifier")+'</button></td></tr>').join("")+'</tbody></table></div>':'<div class="empty">Aucun produit. Active ceux que tu utilises dans la base RdR ci-dessous.</div>';
   h+='<div class="row" style="margin-top:10px"><button class="btn" data-act="newProd">Ajouter une référence</button>'+(all.length?'<button class="btn" data-act="matExp">'+SHARE_ICO+'Exporter la liste</button>':'')+'<label class="btn">Mettre à jour depuis un CSV<input type="file" accept=".csv,text/csv" id="impCsv2" hidden></label></div><p class="note" style="margin-top:6px">Le CSV a les colonnes : nom ; catégorie ; unités par carton ; prix unitaire ; fournisseur ; délai. Télécharge la liste, modifie-la dans un tableur, puis importe-la : l\'appli montre les changements avant de les appliquer.</p>';
-  if(base.length)h+='<details style="margin-top:14px"'+(all.length?"":" open")+'><summary>Base RdR : '+base.length+' références à activer</summary>'+Object.keys(CATS).filter(k=>base.some(b=>b[1]===k)).map(k=>'<div class="label">'+CATS[k]+'</div><div class="chips">'+base.filter(b=>b[1]===k).map(b=>'<label class="chip" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" class="baseChk" value="'+esc(b[0])+'" style="width:18px;min-height:18px">'+esc(b[0])+'</label>').join("")+'</div>').join("")+'<button class="btn primary" style="margin-top:12px" data-act="addBase">Activer la sélection</button><p class="note">Contenance par défaut : à l\'unité. Indique ensuite combien d\'unités contient un carton.</p></details>';
+  if(base.length)h+='<details style="margin-top:14px"'+(all.length?"":" open")+'><summary>Base RdR : '+base.length+' références à activer</summary>'+Object.keys(CATS).filter(k=>base.some(b=>b[1]===k)).map(k=>'<div class="label">'+CATS[k]+'</div><div class="chips">'+base.filter(b=>b[1]===k).map(b=>'<label class="chip" style="display:inline-flex;gap:8px;align-items:center"><input type="checkbox" class="baseChk cb" value="'+esc(b[0])+'" style="width:18px;min-height:18px">'+esc(b[0])+'</label>').join("")+'</div>').join("")+'<button class="btn primary" style="margin-top:12px" data-act="addBase">Activer la sélection</button><p class="note">Contenance par défaut : à l\'unité. Indique ensuite combien d\'unités contient un carton.</p></details>';
   return h+'</div>';
 }
 function openProd(p){lastFocus=keepFocus();setTimeout(focusDialog,30);
@@ -3085,7 +3119,7 @@ function openProd(p){lastFocus=keepFocus();setTimeout(focusDialog,30);
    +'<label>Sous-catégorie <span class="note">(facultatif, ex. Aiguilles)</span><input id="fpG" list="fpGL" value="'+esc(p.groupe||"")+'" autocomplete="off"><datalist id="fpGL">'+[...new Set([...S.produits.values()].map(x=>x.groupe).filter(Boolean))].sort().map(g=>'<option value="'+esc(g)+'">').join("")+'</datalist></label>'
    +'<label>Unités par carton<input id="fpPC" type="number" min="1" value="'+esc((p.parCarton||1))+'"></label>'
    +'<label>Unités par boîte <span class="note">(vide si pas de boîtes)</span><input id="fpPB" type="number" min="1" value="'+(p.parBoite>1?p.parBoite:"")+'"></label>'
-   +'<div style="display:flex;flex-direction:column;gap:6px"><span class="note">Sortie possible en</span><div class="row" style="gap:12px">'+["unite","boite","carton"].map(k=>'<label class="row" style="gap:6px;flex-wrap:nowrap;color:var(--fg)"><input type="checkbox" id="fpM-'+esc(k)+'" style="width:20px;min-height:20px"'+(modesOf({...p,parCarton:9,parBoite:3}).includes(k)?" checked":"")+'>'+(k==="unite"?"unité":k==="boite"?"boîte":"carton")+'</label>').join("")+'</div></div>'
+   +'<div style="display:flex;flex-direction:column;gap:6px"><span class="note">Sortie possible en</span><div class="row" style="gap:12px">'+["unite","boite","carton"].map(k=>'<label class="row" style="gap:6px;flex-wrap:nowrap;color:var(--fg)"><input type="checkbox" class="cb" id="fpM-'+esc(k)+'" style="width:20px;min-height:20px"'+(modesOf({...p,parCarton:9,parBoite:3}).includes(k)?" checked":"")+'>'+(k==="unite"?"unité":k==="boite"?"boîte":"carton")+'</label>').join("")+'</div></div>'
    +'<label>Fournisseur (son délai s\'applique)<select id="fpF"><option value="">—</option>'+(cfg().fournisseurs||[]).map(f=>'<option value="'+esc(f.id)+'"'+(p.fournisseurId===f.id?" selected":"")+'>'+esc(f.nom)+' ('+num(f.delai,7)+' j)</option>').join("")+'</select></label>'
    +'<label>Stock de sécurité (jours)<input id="fpS" type="number" min="0" value="'+esc(num(p.securiteJours,7))+'"></label>'
    +'<div style="grid-column:1/-1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:8px"><label class="row" style="gap:8px;flex-wrap:nowrap;color:var(--fg);font-weight:600"><input type="checkbox" id="fpE" style="width:20px;min-height:20px"'+(p.essentiel?" checked":"")+'> Produit essentiel</label><span class="note">On accepte de surstocker un peu : marge de sécurité renforcée (réglable dans Calcul des stocks), alertes plus tôt, priorité dans les listes.</span><label>Stock minimum à garder, quoi qu\'il arrive (unités, facultatif)<input id="fpMin" type="number" min="0" inputmode="numeric" value="'+(p.stockMin>0?p.stockMin:"")+'"></label></div>'
@@ -3100,7 +3134,7 @@ function openProd(p){lastFocus=keepFocus();setTimeout(focusDialog,30);
 }
 function importPreview(){
   if(!S.importRows)return "";
-  return '<div style="margin-top:14px"><h3>Changements proposés par le catalogue</h3><p class="note">Coche ce que tu veux appliquer.</p><div class="list">'+S.importRows.map((r,i)=>'<label class="it"><input type="checkbox" class="impChk" data-i="'+esc(i)+'" checked style="width:20px;min-height:20px"><span style="flex:1"><b>'+esc(r.nom)+'</b> <span class="pill '+(r.ex?"warn":"good")+'">'+(r.ex?"modifié":"nouveau")+'</span><br><span class="note">'+esc(r.diff)+'</span></span></label>').join("")+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="impApply">Appliquer</button><button class="btn" data-act="impCancel">Ignorer</button></div></div>';
+  return '<div style="margin-top:14px"><h3>Changements proposés par le catalogue</h3><p class="note">Coche ce que tu veux appliquer.</p><div class="list">'+S.importRows.map((r,i)=>'<label class="it"><input type="checkbox" class="impChk cb" data-i="'+esc(i)+'" checked style="width:20px;min-height:20px"><span style="flex:1"><b>'+esc(r.nom)+'</b> <span class="pill '+(r.ex?"warn":"good")+'">'+(r.ex?"modifié":"nouveau")+'</span><br><span class="note">'+esc(r.diff)+'</span></span></label>').join("")+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="impApply">Appliquer</button><button class="btn" data-act="impCancel">Ignorer</button></div></div>';
 }
 
 /* ---------- Raccourcis clavier (ordinateur) ---------- */
@@ -3564,10 +3598,10 @@ document.addEventListener("click",async e=>{
     for(const n of noms){if([...S.produits.values()].some(p=>norm(p.nom)===norm(n)))continue;await write("set","produits/"+slug(n),{nom:n,categorie:"autre",groupe:"",synonymes:[],parCarton:1,unite:"both",securiteJours:7,prix:"",fournisseurId:"",actif:false,ancien:true})}
     for(let k=0;k<30&&noms.some(n=>![...S.produits.values()].some(p=>norm(p.nom)===norm(n)));k++)await new Promise(r=>setTimeout(r,100));
     S.histoImp=src.wb?histoLireWb(src.wb):histoLire(src.txt);toast(noms.length+" produit"+(noms.length>1?"s":"")+" créé"+(noms.length>1?"s":"")+" en archivé");render();break}
-  case "bcPdf":case "bcXlsx":case "bcDocx":{const y=bilanAnnee(),t0=b.innerHTML;b.disabled=true;b.textContent="Préparation…";await new Promise(r=>setTimeout(r,30));
+  case "bcPdf":case "bcXlsx":case "bcDocx":{const y=bilanAnnee(),t0=b.innerHTML;b.disabled=true;b.classList.add("is-busy");b.setAttribute("aria-busy","true");b.setAttribute("aria-label","Préparation du bilan, patiente quelques secondes");await new Promise(r=>setTimeout(r,30));
     try{await loadBilan();const B=bilanComplet(y),nom="stockaarud-bilan-complet-"+y;
       if(a==="bcPdf")await downloadBlob(nom+".pdf",await bilanCompletPdf(B));else if(a==="bcXlsx")await downloadBlob(nom+".xlsx",window.STKBilan.xlsx(B));else await downloadBlob(nom+".docx",window.STKBilan.docx(B))}
-    catch(err){console.error(err);toast("Bilan pas créé\u202f: vérifie le réseau, puis réessaie."+errC(err))}b.disabled=false;b.innerHTML=t0;break}
+    catch(err){console.error(err);toast("Bilan pas créé\u202f: vérifie le réseau, puis réessaie."+errC(err))}b.disabled=false;b.classList.remove("is-busy");b.removeAttribute("aria-busy");b.removeAttribute("aria-label");b.innerHTML=t0;break}
   case "baSave":{const y=bilanAnnee(),fa={...(cfg().fileActive||{})};fa[y]={tot:Math.max(0,Math.round(num(val("baF"),0))),inj:Math.max(0,Math.round(num(val("baI"),0)))};await saveConfig({fileActive:fa});toast("Enregistré");break}
   case "histoNo":S.histoImp=null;render();break;
   case "histoOk":{const I=S.histoImp;if(!I||!I.rows)break;S.histoImp=null;const lieu=(principal()||{}).id,agg={};for(const r of I.rows){const k=r.iso+"|"+r.prod+"|"+r.act;agg[k]=agg[k]||{...r,q:0};agg[k].q+=r.q}
