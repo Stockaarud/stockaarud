@@ -24,7 +24,14 @@
 @font-face{font-family:"Archivo";font-weight:100 900;font-stretch:62% 125%;font-display:swap;src:url(fonts/archivo.woff2) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
-:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}body.in-wiz #hdrBtn,body.in-wiz .brand .caarud{display:none}
+.totline b small{font-size:.5em;font-weight:700;color:var(--muted)}
+@media (max-width:340px){.svfam{grid-template-columns:repeat(2,minmax(0,1fr))!important;border-radius:16px}}
+@media (max-width:300px){.topin{flex-wrap:wrap!important}.brand{flex:1 1 100%}.topin>.grow{display:none}#hdrBtn{margin-left:auto}
+.btn,.hbtn{white-space:normal;max-width:100%;height:auto;text-align:center}
+.seg{flex-wrap:wrap;border-radius:16px;max-width:100%}.seg button{white-space:normal}
+.terr-p{min-width:0!important;flex-wrap:wrap}.kpis.gk{grid-template-columns:minmax(0,1fr)!important}.kpis.gk .kpi{min-width:0;overflow-wrap:anywhere}.regtile,.regtile *{min-width:0;overflow-wrap:anywhere}.pill{white-space:normal}}
+</style>
 <title>Stockaarud</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" crossorigin>
 <style>
@@ -449,7 +456,7 @@ tr.jrow{cursor:pointer}tr.jrow:hover td{background:var(--surface-2)}tr.jrow:focu
 .pvfh b{display:block;font:800 18px var(--display)}.pvfh small{display:block;color:var(--muted);font-size:13px}.pvfh svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .2s}
 .pvfh[aria-expanded="true"] svg{transform:rotate(180deg)}.pvfold:not(.closed) .pvfh{margin-bottom:10px}
 .pvfold.closed>:not(.pvfh){display:none}
-@media (max-width:899px){.cmdsave{padding:10px 0 6px;margin-bottom:28px;background:linear-gradient(to bottom,transparent,var(--bg) 35%)}
+@media (max-width:899px){.cmdsave{padding:10px 16px 10px;margin:12px -16px 28px;background:var(--surface);border-top:1px solid var(--line);box-shadow:0 -8px 16px -10px rgb(0 0 0/.22)}.cmdsave::after{content:"";position:absolute;left:0;right:0;top:100%;height:24px;background:var(--surface)}
  .svnav{flex-wrap:wrap;overflow:visible}}
 .rea{display:flex;flex-direction:column;gap:2px}.rear{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .rean{flex:1;min-width:0;display:flex;gap:10px;align-items:center}.rean>span{min-width:0;display:flex;flex-direction:column}.rean small{color:var(--muted);font-size:12.5px}.rean em{font-style:normal;color:var(--crit)}
@@ -508,7 +515,7 @@ tr.jrow{cursor:pointer}tr.jrow:hover td{background:var(--surface-2)}tr.jrow:focu
 .auto details.automore{border-bottom:0}.auto .automore>summary{justify-content:center;color:var(--accent);font-weight:700;padding:12px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px}
 .totline{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:8px 0 4px}.totline b{font:800 26px var(--display);font-variant-numeric:tabular-nums}.totline span{font-size:13px;color:var(--muted)}
 details.jfold{margin:6px 0 10px}details.jfold>summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:44px;display:flex;align-items:center;gap:6px}
-details.cmdhelp>summary{cursor:pointer;font-weight:600;color:var(--accent);min-height:44px;display:flex;align-items:center}details.cmdhelp p{margin:0 0 8px}
+details.cmdhelp>summary{cursor:pointer;font-weight:600;color:var(--accent);font-size:14px;min-height:44px;display:list-item;padding:11px 0}details.cmdhelp p{margin:0 0 8px}
 .note.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.lire{background:none;border:0;padding:4px 0;min-height:32px;color:var(--accent);font:600 13px var(--body);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 @media (max-width:899px){.svnav{position:static;margin:10px 0 2px;padding:2px 0 4px;scrollbar-width:none}.svnav::-webkit-scrollbar{display:none}.svnav button{padding:6px 12px;min-height:36px}}
 .fete{position:fixed;inset:0;z-index:60;display:grid;place-items:center;background:rgb(0 0 0/.45);padding:16px;overflow:hidden}
@@ -522,7 +529,7 @@ details.cmdhelp>summary{cursor:pointer;font-weight:600;color:var(--accent);min-h
 .wizacts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
 .wizact{display:flex;align-items:center;gap:10px;border:2px solid var(--line);background:var(--surface);color:var(--fg);border-radius:12px;padding:12px;font:600 15px var(--body);cursor:pointer;text-align:left;min-height:64px}
 .wizact[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 -3px 0 var(--brand-2)}
-.wiznav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:22px 0 10px;position:sticky;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--bg);padding:8px 0}
+.wiznav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin:22px -16px 10px;position:sticky;bottom:0;background:var(--bg);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);box-shadow:0 -8px 16px -10px rgb(0 0 0/.22)}
 .wiznav .primary{flex:1;min-height:52px;font-size:16px}
 .wiz [data-act="invRapideOk"]{display:none}
 .wizact[aria-pressed="true"]::after{content:"✓";margin-left:auto;font-weight:800;font-size:18px;color:var(--accent)}
@@ -943,8 +950,12 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 <script src="vendor/supabase.js"></script>
 <script src="config.js"></script>
 <script src="backend.js"></script>
-<script>
-/* ---------- Base RdR de départ (catalogue à activer par le coordo) ---------- */
+<script>(function(){var RX=/ ([?!:;»])/g,RL=/« /g,SK={SCRIPT:1,STYLE:1,TEXTAREA:1,INPUT:1,CODE:1,PRE:1};
+function fx(n){if(n.nodeType===3){var t=n.nodeValue;if(t.indexOf(" ")<0)return;var u=t.replace(RX,"\u00a0$1").replace(RL,"«\u00a0");if(u!==t)n.nodeValue=u;return}
+if(n.nodeType!==1||SK[n.nodeName])return;var w=document.createTreeWalker(n,4,{acceptNode:function(x){var p=x.parentNode;return p&&SK[p.nodeName]?2:1}}),x;while(x=w.nextNode()){var t=x.nodeValue,u=t.replace(RX,"\u00a0$1").replace(RL,"«\u00a0");if(u!==t)x.nodeValue=u}}
+function go(){fx(document.body);new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++)fx(a[j])}}).observe(document.body,{childList:true,subtree:true})}
+if(document.body)go();else document.addEventListener("DOMContentLoaded",go)})();</script>
+<script>/* ---------- Base RdR de départ (catalogue à activer par le coordo) ---------- */
 const MOTIFS=[["casse","Cassé / abîmé"],["peremption","Périmé"],["perte","Perdu / volé"],["autre","Autre"]];
 const motifNom=k=>(MOTIFS.find(x=>x[0]===k)||[,"Autre"])[1];
 const DEF_CATS=[["injection","Injection","--c1"],["inhalation","Inhalation","--c2"],["sniff","Sniff","--c3"],["sexualite","Santé sexuelle","--c4"],["surdose","Surdose","--crit"],["depistage","Dépistage","--c5"],["hygiene","Hygiène","--c6"],["autre","Autre","--muted"]];
@@ -1444,7 +1455,7 @@ function draw(){
   const key=S.view+"/"+S.ctab+(S.ctab==="stats"?"/"+(S.sv||"conso"):"");if(key!==draw.last&&draw.last){const t=$(".toast");if(t)t.remove()}
   if(key!==draw.last){draw.last=key;const a=$("#app"),nt=S.view==="coordo"?S.ctab:"",ot=draw.tab;draw.tab=nt;a.classList.remove("swap","tabchg");delete a.dataset.dir;if(nt&&ot&&nt!==ot){a.dataset.dir=CTABS.indexOf(nt)>CTABS.indexOf(ot)?"r":"l";a.classList.add("tabchg")}void a.offsetWidth;if(!document.documentElement.dataset.vt)a.classList.add("swap");clearTimeout(draw.t);draw.t=setTimeout(()=>{a.classList.remove("swap","tabchg");delete a.dataset.dir},600)}
   if(S.view==="ecran"&&!coordoOK())S.view="equipe";
-  document.body.classList.toggle("en-ecran",S.view==="ecran");document.body.classList.toggle("v-coordo",S.view==="coordo");
+  document.body.classList.toggle("en-ecran",S.view==="ecran");document.body.classList.toggle("v-coordo",S.view==="coordo");document.body.classList.toggle("in-wiz",S.view==="coordo"&&wizardNeeded());
   $("#app").innerHTML=(S.view==="ecran"?viewEcran(st):S.view==="equipe"?viewEquipe(st):viewCoordo(st));
   if(S.view==="coordo")axesLisibles($("#app"));
   if(S.animCharts&&Date.now()-S.animCharts<2000){S.animCharts=0;animCharts($("#app"))}
@@ -2400,9 +2411,9 @@ function fete(titre,texte){document.querySelectorAll(".fete,.toast").forEach(x=>
 function viewWizard(st){
   const s=S.wiz||1,c=cfg(),steps=["Ta structure","Tes activités","Ton matériel","Inventaire de départ","Inviter l'équipe"];
   const MOT=[["C'est parti !","1 minute"],["Bien joué, ça avance !","1 minute"],["Le plus gros est déjà prêt : il suffit de trier.","3 minutes"],["L'étape la plus longue, et la plus utile. Tu peux aussi la faire plus tard.","10 à 20 minutes"],["Dernière étape : on y est presque !","2 minutes"]][s-1];
-  let h='<div class="wiz"><p class="lab-s">'+(window.SKB&&!window.SKB.local?"Ta base est créée ✓ · ":"")+'Première installation · étape '+s+' sur 5</p><div class="wizbar">'+steps.map((t,i)=>'<span class="'+(i+1<s?"done":i+1===s?"cur":"")+'"></span>').join("")+'</div><h1 class="wizh">'+steps[s-1]+'</h1><p class="wizmot">'+esc(MOT[0])+'<span class="tps">≈ '+esc(MOT[1])+'</span></p>';
+  let h='<div class="wiz"><p class="lab-s">'+(window.SKB&&!window.SKB.local?"Ta base est créée ✓ · ":"")+'Première installation · étape\u00a0'+s+'\u00a0sur\u00a05</p><div class="wizbar">'+steps.map((t,i)=>'<span class="'+(i+1<s?"done":i+1===s?"cur":"")+'"></span>').join("")+'</div><h1 class="wizh">'+steps[s-1]+'</h1><p class="wizmot">'+esc(MOT[0])+'<span class="tps">≈ '+esc(MOT[1])+'</span></p>';
   if(s===1){const L=c.lieux.filter(l=>!l.archive);
-    h+='<label class="wizl">Nom de ta structure<input id="wzS" value="'+esc(c.nomStructure||"")+'" autocomplete="organization" aria-describedby="wzS-h"></label><p class="note wzhelp" id="wzS-h">Par exemple : CAARUD Centre-ville. Il figure en tête des bons de commande.</p><label class="wizl">Nom du stock principal<input id="wzN" value="'+esc(c.nomStock&&c.nomStock!=="Stock principal"?c.nomStock:"")+'" aria-describedby="wzN-h"></label><p class="note wzhelp" id="wzN-h">L\'endroit où tu ranges le matériel. Par exemple : garage, réserve, local.</p>'
+    h+='<label class="wizl">Nom de ta structure<input id="wzS" value="'+esc(c.nomStructure||"")+'" autocomplete="organization" aria-describedby="wzS-h"></label><p class="note wzhelp" id="wzS-h">Par exemple : CAARUD Centre-ville. Il figure en tête des bons de commande.</p><label class="wizl">Nom du stock principal<input id="wzN" value="'+esc(c.nomStock||"Stock principal")+'" aria-describedby="wzN-h"></label><p class="note wzhelp" id="wzN-h">L\'endroit où tu ranges le matériel. Par exemple : garage, réserve, local.</p>'
      +'<p class="note" style="margin-top:6px">Tu stockes aussi ailleurs, dans un local ou une antenne qui se réapprovisionne au stock principal ? Ajoute ces stocks intermédiaires. Sinon, laisse vide : un seul stock suffit dans la plupart des CAARUD.</p>'
      +L.filter(l=>!l.principal).map(l=>'<div class="row" style="margin-top:8px"><input id="wzL-'+esc(l.id)+'" value="'+esc(l.nom)+'" style="flex:1" aria-label="Stock intermédiaire"><button class="btn small danger" data-act="wzDelLieu" data-id="'+esc(l.id)+'">Retirer</button></div>').join("")
      +'<button class="btn small" style="margin-top:8px" data-act="wzAddLieu">Ajouter un stock intermédiaire</button>'}
@@ -3471,7 +3482,7 @@ const zSel=(id,v)=>{const o=[[1.28,90],[1.65,95],[2.05,98],[2.33,99]],has=o.some
 /* Ouvrir les Réglages directement sur une rubrique */
 function regVa(k){S.view="coordo";S.ctab="reg";S.regSel=k;S.regQ="";{const g=regG(k);S.regGrp=g>=0?String(g):""}const o=new Set(ls.get("regOpen",[]));o.add(k);ls.set("regOpen",[...o]);window.scrollTo(0,0);render(true);setTimeout(()=>{const t=[...document.querySelectorAll("#app h2")].find(x=>x.textContent.trim()===k);t&&t.scrollIntoView({block:"start",behavior:"smooth"})},120)}
 const REG_IC=['<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 13.6c2.4.1 4 1.7 4.7 4.4"/>','<path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5 9-4.5V8.5"/><path d="M12 13v7.5"/>','<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/>'];
-function regSearchBox(){return '<div class="search regsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="regQ" type="search" autocomplete="off" placeholder="Chercher un réglage : fournisseur, code, kit…" value="'+esc(S.regQ||"")+'" aria-label="Chercher un réglage"></div>'}
+function regSearchBox(){return '<div class="search regsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="regQ" type="search" autocomplete="off" placeholder="Chercher un réglage" value="'+esc(S.regQ||"")+'" aria-label="Chercher un réglage"></div>'}
 function regHelps(t){for(const el of [...t.content.children].filter(x=>x.classList&&x.classList.contains("panel"))){const h2=el.querySelector(":scope > h2");if(!h2)continue;const N=[...el.querySelectorAll(":scope > p.note")].filter((n,i)=>(i===0&&n===el.querySelector(":scope > p.note")&&n.textContent.length>90)||n.textContent.length>200);if(!N.length)continue;
   N.forEach(n=>n.classList.add("regintro"));const q=document.createElement("button");q.className="qhelp";q.dataset.act="regHelp";q.setAttribute("aria-label","Explications");q.setAttribute("aria-expanded","false");q.textContent="?";h2.appendChild(q)}}
 function foldPanels(html){
@@ -3691,7 +3702,7 @@ function tabStatsIn(){
   const delta=ptot>0&&first<=statBuckets(st.period,1)[0].a+7*DAY?(tot-ptot)/ptot*100:null;
   const titre=st.focus?D.name(st.focus):(vis.length===shown.length?(st.group==="produit"?"Tous les produits":"Toutes les catégories"):vis.length+" sélectionné"+(vis.length>1?"s":""));
   h+='<div class="panel" style="margin-top:12px"><h2>Consommation · '+esc(titre)+(ACT_SCOPE.length?' · '+esc(ACT_SCOPE.map(actNom).join(" + ")):'')+'</h2><p class="note">Sorties vers les activités, prêts et dons exclus, '+(st.period==="3"?"par semaine":"par mois")+(st.measure==="e"?", au prix unitaire du catalogue":"")+'.</p>'
-   +'<p class="totline"><b>'+fmtV(tot)+'</b><span>sur les '+(st.period==="3"?"13 dernières semaines":st.period+" derniers mois")+', du '+dateFr(D.B[0].a,{day:"numeric",month:"short",year:"numeric"})+' à aujourd\'hui'+(delta!=null?' · <span class="delta '+(delta>0?"up":"down")+'">'+pcs(delta)+'</span> vs période précédente':"")+'</span></p>'
+   +'<p class="totline"><b>'+fmtV(tot)+(st.measure==="e"?'':'<small>\u00a0unités</small>')+'</b><span>sur les '+(st.period==="3"?"13 dernières semaines":st.period+" derniers mois")+', du '+dateFr(D.B[0].a,{day:"numeric",month:"short",year:"numeric"})+' à aujourd\'hui'+(delta!=null?' · <span class="delta '+(delta>0?"up":"down")+'">'+pcs(delta)+'</span> vs période précédente':"")+'</span></p>'
    +'<div class="stwrap" id="stWrap">'+lineChart(D,vis)+'<div class="tip" id="stTip" hidden></div></div>'
    +'<div class="lg">'+shown.map(k=>'<button data-act="st-toggle" data-id="'+esc(k)+'" aria-pressed="'+(st.focus?k===st.focus:!st.hidden.has(k))+'"><i style="background:'+(!st.focus&&!st.hidden.size&&vis.length>3&&D.keys.indexOf(k)>=4?"var(--muted)":D.color(k,D.keys.indexOf(k)))+'"></i>'+esc(D.name(k))+'</button>').join("")
    +(st.focus||st.hidden.size?'<button data-act="st-all" aria-pressed="true">Tout afficher</button>':"")+'</div>'
@@ -4272,7 +4283,7 @@ document.addEventListener("click",async e=>{
   case "wzTog":{const n=b.dataset.v;if(S.wizOff.has(n))S.wizOff.delete(n);else S.wizOff.add(n);render();break}
   case "wzCat":{const [k,on]=b.dataset.v.split(":");for(const x of STARTER)if(catOf({categorie:x[1]})===k){if(on==="1")S.wizOff.delete(x[0]);else S.wizOff.add(x[0])}render();break}
   case "wzNext":{const s=S.wiz||1,c=cfg();
-    if(s===1){const nom=val("wzN").trim();if(!nom){fieldErr("wzN","Donne un nom au stock principal : celui de l\'endroit où tu ranges le matériel.");break}
+    if(s===1){const nom=val("wzN").trim()||"Stock principal";
       const L=(c.lieux&&c.lieux.length?c.lieux:[{id:"principal",nom,principal:true}]).map(l=>{const e=document.getElementById("wzL-"+l.id);return l.principal?{...l,nom}:e?{...l,nom:e.value.trim()||l.nom}:l});
       await saveConfig({nomStructure:val("wzS").trim(),nomStock:nom,lieux:L})}
     if(s===2&&!c.activites.filter(x=>!x.archive).length){fieldErr(document.querySelector(".wizact"),"Choisis au moins une activité");break}
