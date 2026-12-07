@@ -76,7 +76,7 @@ svg[data-ck]{touch-action:pan-y}
 .jscale{display:flex;align-items:center;gap:4px;margin:6px 0 0 40px;font-size:12px;color:var(--muted)}.jscale i{display:inline-block;width:18px;height:12px;border-radius:3px;background:var(--c1)}.jscale span{margin:0 4px}
 .expg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.expg .btn{justify-content:center;display:inline-flex;align-items:center;gap:6px}.expg .btn.primary{grid-column:1/-1}
 @media (max-width:380px){.expg{grid-template-columns:1fr}}
-@media (min-width:1100px){.wrap,.topin{max-width:1240px}.svnav{flex-wrap:wrap;overflow:visible}.cbar{padding-left:max(16px,calc((100% - 1240px)/2 + 16px));padding-right:max(16px,calc((100% - 1240px)/2 + 16px))}
+@media (min-width:1100px){.wrap,.topin{max-width:1240px}body:not(.v-coordo):not(.en-ecran) .wrap,body:not(.v-coordo):not(.en-ecran) .topin{max-width:900px}.svnav{flex-wrap:wrap;overflow:visible}.cbar{padding-left:max(16px,calc((100% - 1240px)/2 + 16px));padding-right:max(16px,calc((100% - 1240px)/2 + 16px))}
   .bgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 16px;align-items:start}.bcol{min-width:0}}
 .xctl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:flex-end;margin-top:8px}.xctl label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
 .xt table{width:auto;min-width:min(100%,520px)}.xt table td{white-space:nowrap}.xt table th{white-space:normal;max-width:6.5em;vertical-align:bottom;line-height:1.2}.xt table td:first-child,.xt table th:first-child{max-width:none;white-space:normal;min-width:12em}.xt tr.xtot td{border-top:2px solid var(--fg)}
@@ -704,7 +704,7 @@ input.cb{width:22px!important;height:22px!important;min-height:22px!important;ac
 .brand .caarud{font-size:14.5px}
 .alert{flex-wrap:wrap;align-items:center}.alert>span{flex:1 1 220px;min-width:0}.alert .btn.small{flex:none;margin-left:auto}
 .alert.crit .btn.small{background:var(--crit);border-color:var(--crit);color:var(--bg)}
-.kpis.bk{display:flex;flex-wrap:wrap}.kpis.bk>.kpi{flex:1 1 150px}.kpis.bk>.kpi.bud{flex-basis:100%}@media (min-width:700px){.kpis.bk>.kpi.bud{flex:3 1 380px}}
+.kpis.bk{display:flex;flex-wrap:wrap}.kpis.bk>.kpi{flex:1 1 150px}.kpis.bk>.kpi.bud{flex-basis:100%;order:2}@media (min-width:700px){.kpis.bk>.kpi{flex:1 1 170px}.kpis.bk>.kpi.bud{flex:2 1 300px;order:0}}
 .hbtn{white-space:nowrap}
 @media (max-width:480px){.brand .caarud::before{display:none}.brand .caarud{padding:3px 6px 3px 9px}.hbtn{padding:8px 10px}}
 .kpi.kl{position:relative;padding-right:34px}.kpi.kl::after{content:"";position:absolute;right:16px;top:50%;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:translateY(-50%) rotate(-45deg)}
@@ -3080,7 +3080,7 @@ function alertsList(st){
   for(const p of prodsActifs()){
     const s=st[p.id],d=s.delai;if(!s.vu)continue;
     if(s.nextOrder!=null){if(s.moy>0&&s.suggere>0&&(s.nextOrder<=7||s.etat==="crit"))out.push([s.etat==="crit"?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(s.etat==="crit"?"le stock risque de manquer avant la livraison de la prochaine commande ("+(s.nextOrder===0?"aujourd'hui":fmtDay(s.nextOrder).replace(/\.$/,""))+", "+esc(fournNom(p))+"). Une commande exceptionnelle est conseillée.":'commande '+(s.nextOrder===0?"d'aujourd'hui":"du "+fmtDay(s.nextOrder).replace(/\.$/,""))+' ('+esc(fournNom(p))+') : '+esc(fmtQ(p,s.suggere).replace(/\.$/,''))+' '+pourJ(s)+'.'),s.etat==="crit"?{a:"ctab",v:"prev",l:"Tester dans Prévisions"}:{a:"alCmd",id:p.id,l:"Voir la commande"}])}
-    else if(s.moy>0&&s.position<=s.pc)out.push([s.autonomie<d?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(isFinite(s.autonomie)?(s.stock<=0?"épuisé":Math.floor(s.autonomie)+" jour"+(Math.floor(s.autonomie)>1?"s":"")+" d'autonomie"):"")+', '+(s.sub?'réassort en '+s.delai+' j.':'livraison en '+d+' j. Commande proposée '+pourJ(s)+'\u202f:'),s.sub?null:{a:"alCmd",id:p.id,l:"Voir la commande : "+fmtQ(p,s.suggere)}]);
+    else if(s.moy>0&&s.position<=s.pc)out.push([s.autonomie<d?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(isFinite(s.autonomie)?(s.stock<=0?"épuisé":Math.floor(s.autonomie)+" jour"+(Math.floor(s.autonomie)>1?"s":"")+" d'autonomie"):"")+', '+(s.sub?'réassort en '+s.delai+' j.':'livraison en '+d+' j. Commande proposée '+pourJ(s)+'.'),s.sub?null:{a:"alCmd",id:p.id,l:"Voir la commande : "+fmtQ(p,s.suggere)}]);
     else if(!s.sub&&s.moy===0&&s.stock<=0&&S.mvts.some(m=>m.produit===p.id))out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock vide.']);
     const wk=s.moy*14;if(s.moy>0&&s.s14>1.8*wk&&s.s14>=2*(p.parCarton||1))out.push(["warn",'<b>'+esc(p.nom)+'</b> : sorties ×'+(s.s14/wk).toFixed(1)+' sur 2 semaines par rapport à la moyenne.']);
     if(s.perime&&s.perime<now+120*DAY){const rk=perimRisques({[p.id]:s}).filter(x=>x.p.id===p.id&&x.risque>0);const q=rk.reduce((a,x)=>a+x.risque,0);
