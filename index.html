@@ -454,6 +454,7 @@ tr.jrow{cursor:pointer}tr.jrow:hover td{background:var(--surface-2)}tr.jrow:focu
 .rea{display:flex;flex-direction:column;gap:2px}.rear{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .rean{flex:1;min-width:0;display:flex;gap:10px;align-items:center}.rean>span{min-width:0;display:flex;flex-direction:column}.rean small{color:var(--muted);font-size:12.5px}.rean em{font-style:normal;color:var(--crit)}
 .rear input{width:90px;text-align:right;flex:none}.alert .reap{display:block;margin-top:4px;font-size:13.5px;opacity:.9}
+.bilx .asa{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;align-items:flex-start}
 .fgrp{margin-top:14px}.fgh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.fgrp .props{margin-top:8px;gap:8px}
 .prop.c{padding:10px 12px}.prop.c .why{margin-top:4px}.prop.c .why>summary{font-size:13.5px;padding:6px 0}
 .cqin{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}.cqin input{width:84px;text-align:right}.cqin small{color:var(--muted);font-size:11.5px;max-width:84px;text-align:right;line-height:1.2}
@@ -1315,12 +1316,12 @@ function computeStats(VL){
   const c=cfg(),M=allMvts(),now=Date.now(),win=Math.max(1,c.fenetre)*7,from=now-win*DAY,PID=(principal()||{}).id,SUB=!!(VL&&VL!==PID);
   const isOut=m=>VL?((m.type==="sortie"||m.type==="transfert")&&m.lieu===VL):m.type==="sortie";
   const st={};
-  for(const p of S.produits.values())st[p.id]={byLieu:{},daily:new Array(win).fill(0),sortiesWin:0,s14:0,lastOut:0,receptions:[],ecart:null};
+  for(const p of S.produits.values())st[p.id]={byLieu:{},daily:new Array(win).fill(0),sortiesWin:0,s14:0,lastOut:0,receptions:[],ecart:null,vu:false};
   for(const m of M){
     const s=st[m.produit];if(!s)continue;const pp=S.produits.get(m.produit);
     const L=s.byLieu;const add=(l,v)=>{L[l]=(L[l]||0)+v};
-    if(m.type==="inventaire"){L[m.lieu]=m.qte;s.ecart={t:m.t,theo:m.theorique,qte:m.qte,lieu:m.lieu}}
-    else if(m.type==="reception"||m.type==="entree"){add(m.lieu,m.qte);s.receptions.push(m)}
+    if(m.type==="inventaire"){L[m.lieu]=m.qte;s.ecart={t:m.t,theo:m.theorique,qte:m.qte,lieu:m.lieu};s.vu=true}
+    else if(m.type==="reception"||m.type==="entree"){add(m.lieu,m.qte);s.receptions.push(m);s.vu=true}
     else if(m.type==="transfert"){add(m.lieu,-m.qte);add(m.vers,m.qte)}
     else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte"){if(!m.histo)add(m.lieu,-m.qte)}
     if(isOut(m)){
@@ -2209,8 +2210,26 @@ async function bilanCompletPdf(B){await loadBilan();const K=window.STKBilan,doc=
 function bilanCompletUI(y){const fa=(cfg().fileActive||{})[y]||{};
   return '<div class="bilx"><h3>Le bilan complet de '+y+'</h3><p class="note">Douze chapitres, avec la comparaison à l\'année d\'avant quand elle existe : synthèse, catégories, activités, mois, produits, prêts et dons faits et reçus (par association), achats et budget, pertes, ruptures, stock de fin d\'année et sa valeur, repères de réduction des risques. Volontairement complet : garde ce qui sert à ton rapport d\'activité.</p>'
    +'<div class="form" style="margin-top:8px"><label>Personnes accueillies en '+y+' (file active)<input id="baF" type="number" min="0" inputmode="numeric" value="'+esc(fa.tot||"")+'"></label><label>dont personnes qui s\'injectent<input id="baI" type="number" min="0" inputmode="numeric" value="'+esc(fa.inj||"")+'"></label></div><div class="label" style="margin-top:10px">Ces personnes ont été accueillies par :</div><div class="chips">'+(()=>{const sel=Array.isArray(fa.acts)?fa.acts:[];return '<button class="chip" data-act="baActs" data-v="" aria-pressed="'+(!sel.length)+'">Tout le CAARUD</button>'+cfg().activites.filter(x=>!x.archive).map(x=>'<button class="chip" data-act="baActs" data-v="'+esc(x.id)+'" aria-pressed="'+sel.includes(x.id)+'">'+esc(x.nom)+'</button>').join("")})()+'</div><p class="note" style="margin-top:4px">Les chiffres par personne (dont les seringues par personne et par an) ne comptent alors que le matériel sorti par ces activités.</p><button class="btn small" data-act="baSave" style="margin-top:8px">Enregistrer</button><p class="note">Facultatif : sert aux chiffres par personne, dont les seringues par personne qui s\'injecte (cible de l\'OMS : 300 par an).</p>'
-   +'<div class="row" style="margin-top:10px"><button class="btn primary" data-act="bcPdf">PDF complet</button><button class="btn" data-act="bcXlsx">Excel, graphiques modifiables</button><button class="btn" data-act="bcDocx">Word (.docx)</button></div></div>'}
+   +'<div class="row" style="margin-top:10px"><button class="btn primary" data-act="bcPdf">PDF complet</button><button class="btn" data-act="bcXlsx">Excel, graphiques modifiables</button><button class="btn" data-act="bcDocx">Word (.docx)</button></div><div class="asa"><b>Pour le rapport ASA-CAARUD</b><p class="note">Un classeur avec les lignes du tableau de matériel du rapport annuel standardisé, dans le même ordre, et les chiffres sur les personnes. Les produits sont rangés d\'après leur nom : vérifie chaque ligne avant de reporter.</p><button class="btn" data-act="asaXlsx">Excel au format ASA-CAARUD</button></div></div>'}
 
+/* Lignes du tableau « matériel » du rapport ASA-CAARUD (OFDT), dans leur ordre ; correspondance par nom de produit */
+const ASA=[["Injection",[["Trousses (kits) distribuées par l'équipe",/kit.*inj|trousse|st[ée]ribox|kit\s*\+/i],["Seringues à l'unité",/seringue/i],["Aiguilles",/aiguille/i],["Cupules stériles",/cupule|st[ée]ricup|maxicup/i],["Filtres stériles",/filtre(?!.*crack)|st[ée]rifilt|toupie|coton/i],["Eau (fioles de 5 ml)",/\beau\b|ppi/i],["Tampons alcoolisés",/tampon|alcool/i],["Garrots",/garrot/i],["Sachets d'acide",/acide|ascorbique/i]]],
+ ["Inhalation",[["Kits d'inhalation",/kit.*(base|inhal|crack|pipe)/i],["Doseurs (tubes)",/doseur|tube|pipe/i],["Embouts",/embout/i],["Lames",/lame/i],["Filtres crack",/grille|filtre.*crack/i],["Crèmes cicatrisantes",/cr[èe]me|baume/i],["Feuilles d'aluminium",/alu/i]]],
+ ["Sniff",[["Carnets « roule ta paille »",/roule|paille/i],["Sérum physiologique",/s[ée]rum/i],["Autre matériel sniff",/sniff|straw/i]]],
+ ["Sexualité",[["Préservatifs féminins",/f[ée]minin|interne/i],["Préservatifs masculins",/pr[ée]servatif/i],["Gel lubrifiant",/gel|lubri/i]]],
+ ["Autres",[["Éthylotests",/[ée]thylo/i],["Bouchons d'oreilles",/bouchon/i],["Lingettes",/lingette/i],["Champs stériles",/champ/i]]]];
+function asaClasseur(y){const a=moisDebut(y,0),b=moisDebut(y+1,0),M=allMvts().filter(m=>m.t>=a&&m.t<b&&(m.type==="sortie"||m.type==="depannage")&&S.produits.has(m.produit)&&!m.aRendre);
+  const byP={};for(const m of M){const o=byP[m.produit]||(byP[m.produit]={s:0,d:0});if(m.type==="sortie")o.s+=num(m.qte,0);else o.d+=num(m.qte,0)}
+  const where=p=>{for(const [g,L] of ASA)for(const [l,re] of L)if(re.test(p.nom))return g+"|"+l;return null};
+  const line={},rest=[];for(const [id,o] of Object.entries(byP)){const p=S.produits.get(id),k=where(p);if(k){(line[k]=line[k]||{s:0,d:0,n:[]});line[k].s+=o.s;line[k].d+=o.d;line[k].n.push(p.nom)}else rest.push([p,o])}
+  const S0=t=>({t,f:"s"}),N=v=>({v:Math.round(v),f:"n"}),rows=[];
+  for(const [g,L] of ASA)for(const [l] of L){const o=line[g+"|"+l];rows.push([g,l,o?N(o.s):"",o&&o.d?N(o.d):"",o?o.n.join(", "):""])}
+  for(const [p,o] of rest)rows.push(["Non classé",p.nom,N(o.s),o.d?N(o.d):"","à reporter à la main, ou à ignorer"]);
+  const fa=(cfg().fileActive||{})[y]||{},P=passagesEff().filter(x=>x.t>=a&&x.t<b&&num(x.qte,0)>0),R=passRecs(P),prt=(dim,val)=>{const W=R.filter(r=>!r.old&&r.v[dim]!=null);const d=sum(W.map(r=>r.w));return d>=5?Math.round(sum(W.filter(r=>r.v[dim]===val).map(r=>r.w))/d*1000)/10:""};
+  const pers=[["File active (personnes différentes accueillies)",fa.tot?N(fa.tot):"","Réglé dans Stats › Bilan"],["dont personnes qui s'injectent",fa.inj?N(fa.inj):"",""],["Passages comptés dans l'année",P.length?N(sum(P.map(x=>num(x.qte,0)))):"","Contacts, tous lieux"],["Part de femmes parmi les passages renseignés (%)",prt("genre","Femme"),"Détail des passages, si noté"],["Part de premières venues (%)",prt("nouv","Oui"),"Détail des passages, si noté"]];
+  for(const ac of activitesActives()){const n=sum(P.filter(x=>x.activite===ac.id).map(x=>num(x.qte,0)));if(n)pers.push(["Passages : "+ac.nom,N(n),""])}
+  return window.STKBilan.classeur([{nom:"Matériel ASA-CAARUD",largeurs:[14,40,16,16,60],blocs:[{simple:true,cols:["Catégorie","Ligne du rapport ASA-CAARUD","Distribué "+y+" (u.)","Prêts et dons aux partenaires (u.)","Produits Stockaarud comptés dans la ligne"].map(S0),rows}]},
+   {nom:"Personnes",largeurs:[52,16,40],blocs:[{simple:true,cols:["Indicateur","Valeur "+y,"Source"].map(S0),rows:pers}]}])}
 /* ---------- Reprendre un historique depuis un classeur Excel : sorties, achats, stock de fin d'année, prêts et dons ---------- */
 function histoVide(){return {rows:[],pass:[],parAn:{},passAn:{},avecPrix:0,inconnus:[],actInc:[],bad:[],tard:0,lim:histoDebut()}}
 function histoLireWb(wb){const f=k=>{const n=wb.noms.find(x=>norm(x).startsWith(k));return n?wb.feuilles[n]:null},csv=R=>R.map(r=>r.map(x=>String(x??"").replace(/;/g,",").replace(/[\r\n]+/g," ")).join(";")).join("\n");
@@ -2401,7 +2420,7 @@ function viewWizard(st){
       for(const g of gs){h+=(g?'<div class="label" style="margin:8px 0 4px">'+esc(g)+'</div>':'')+'<div class="chips">'+a.filter(b=>b[2]===g).map(b=>{const dj=have.has(norm(b[0]));return '<button class="chip" data-act="wzTog" data-v="'+esc(b[0])+'" aria-pressed="'+(dj||!S.wizOff.has(b[0]))+'"'+(dj?' disabled title="Déjà dans ton catalogue"':'')+'>'+esc(b[0])+'</button>'}).join("")+'</div>'}
       h+='</div></details>'}
     h+='<p class="note" style="margin-top:10px">Il manque un produit ? Tu l\'ajouteras en un instant dans Réglages, ou l\'équipe le signalera.</p>'}
-  if(s===4){h+='<p>Compte le matériel une première fois : sans ce comptage, l\'appli part de zéro et toutes les alertes sont fausses. Remplis ce que tu peux, le reste se fera plus tard.</p>'+invRapide(st,ordreCat(prodsActifs()),lieux(),true)}
+  if(s===4){h+='<p>Compte le matériel une première fois. Pas besoin de tout faire aujourd\'hui : commence par une catégorie (l\'injection, par exemple). Tant qu\'un produit n\'est pas compté, l\'appli ne donne ni alerte ni commande pour lui, et le tableau de bord rappelle ce qu\'il reste à compter.</p>'+invRapide(st,ordreCat(prodsActifs()),lieux(),true)}
   if(s===5){h+='<p>C\'est presque fini. Envoie le lien à l\'équipe, avec la fiche qui explique tout en deux pages.</p>'+equipePanel(true)+alertesPanel(true)}
   const bz=S.invBusy?' disabled':'';
   h+='<div class="wiznav"'+(S.invBusy?' aria-busy="true"':'')+'>'+(s>1?'<button class="btn" data-act="wzPrev"'+bz+'>Retour</button>':'<button class="btn" data-act="wzSkip">Plus tard</button>')
@@ -3044,10 +3063,22 @@ function openReassort(lid){const st0=computeStats(),R=reassorts(st0).find(x=>x.l
    +'<div class="rea">'+R.it.map(x=>'<div class="rear"><span class="rean">'+badge(x.p)+'<span><b>'+esc(x.p.nom)+'</b><small>'+(x.s.stock<=0?"épuisé au "+esc(R.l.nom):Math.floor(x.s.autonomie)+" j d'autonomie")+' · '+esc(R.P.nom)+' : '+esc(fmtQ(x.p,x.dispo))+(x.q<x.need?' <em>(il en faudrait '+esc(fmtQ(x.p,x.need))+')</em>':'')+'</small></span></span><input type="number" min="0" inputmode="numeric" id="rq-'+esc(x.p.id)+'" value="'+x.q+'" max="'+x.dispo+'" aria-label="Quantité à monter, '+esc(x.p.nom)+'"></div>').join("")+'</div>'
    +'<button class="btn primary big" data-act="reaOk" data-id="'+esc(lid)+'">Noter le réassort</button><div class="row"><button class="btn" data-act="reaCopy" data-id="'+esc(lid)+'">Copier la liste</button><button class="btn" data-act="closeLayer">Annuler</button></div></div></div>';setTimeout(focusDialog,30)}
 function reaLines(lid){const st0=computeStats(),R=reassorts(st0).find(x=>x.l.id===lid);if(!R)return null;return {R,L:R.it.map(x=>{const el=document.getElementById("rq-"+x.p.id);return {x,q:Math.max(0,Math.min(x.dispo,Math.round(num(el&&el.value,0))))}}).filter(y=>y.q>0)}}
+/* Jours habituels d'une activité où rien n'a été noté : souvent un oubli de saisie */
+function joursMuets(){const now=new Date();now.setHours(0,0,0,0);const T0=now.getTime(),seen=new Set(),A=activitesActives();if(!A.length)return [];
+  for(const m of allMvts())if((m.type==="sortie"||m.type==="passage")&&m.activite&&m.t>=T0-70*DAY)seen.add(m.activite+"|"+jourLocal(m.t));
+  for(const x of terrainAll())if(x.type==="passage"&&x.activite&&x.jour)seen.add(x.activite+"|"+x.jour);
+  const ok=new Set(ls.get("mutOk",[])),out=[];
+  for(const a of A){const hab=[0,0,0,0,0,0,0],tot=[0,0,0,0,0,0,0];
+    for(let d=15;d<=70;d++){const t=T0-d*DAY,wd=new Date(t).getDay();tot[wd]++;if(seen.has(a.id+"|"+jourLocal(t)))hab[wd]++}
+    if(!hab.some(Boolean))continue;
+    const miss=[];for(let d=1;d<=14;d++){const t=T0-d*DAY,wd=new Date(t).getDay(),k=a.id+"|"+jourLocal(t);if(tot[wd]>=6&&hab[wd]/tot[wd]>=0.75&&!seen.has(k)&&!ok.has(k))miss.push(t)}
+    if(miss.length)out.push({a,miss:miss.sort((x,y)=>x-y)})}
+  return out}
 function alertsList(st){
-  const out=[],now=Date.now();
+  const out=[],now=Date.now(),nc=prodsActifs().filter(p=>st[p.id]&&!st[p.id].vu);
+  if(nc.length&&!(window.SKB&&window.SKB.demo))out.push(["info",'<b>'+nc.length+' produit'+(nc.length>1?'s':'')+' pas encore compté'+(nc.length>1?'s':'')+'</b> : pas d\'alerte ni de commande proposée pour '+(nc.length>1?'eux tant que tu ne les as pas comptés':'lui tant que tu ne l\'as pas compté')+' une première fois. Tu peux le faire petit à petit, une catégorie à la fois.',{a:"ctab",v:"inv",l:"Compter"}]);
   for(const p of prodsActifs()){
-    const s=st[p.id],d=s.delai;
+    const s=st[p.id],d=s.delai;if(!s.vu)continue;
     if(s.nextOrder!=null){if(s.moy>0&&s.suggere>0&&(s.nextOrder<=7||s.etat==="crit"))out.push([s.etat==="crit"?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(s.etat==="crit"?"le stock risque de manquer avant la livraison de la prochaine commande ("+(s.nextOrder===0?"aujourd'hui":fmtDay(s.nextOrder).replace(/\.$/,""))+", "+esc(fournNom(p))+"). Une commande exceptionnelle est conseillée.":'commande '+(s.nextOrder===0?"d'aujourd'hui":"du "+fmtDay(s.nextOrder).replace(/\.$/,""))+' ('+esc(fournNom(p))+') : '+esc(fmtQ(p,s.suggere).replace(/\.$/,''))+' '+pourJ(s)+'.'),s.etat==="crit"?{a:"ctab",v:"prev",l:"Tester dans Prévisions"}:{a:"alCmd",id:p.id,l:"Voir la commande"}])}
     else if(s.moy>0&&s.position<=s.pc)out.push([s.autonomie<d?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(isFinite(s.autonomie)?(s.stock<=0?"épuisé":Math.floor(s.autonomie)+" jour"+(Math.floor(s.autonomie)>1?"s":"")+" d'autonomie"):"")+', '+(s.sub?'réassort en '+s.delai+' j.':'livraison en '+d+' j. Commande proposée '+pourJ(s)+'\u202f:'),s.sub?null:{a:"alCmd",id:p.id,l:"Voir la commande : "+fmtQ(p,s.suggere)}]);
     else if(!s.sub&&s.moy===0&&s.stock<=0&&S.mvts.some(m=>m.produit===p.id))out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock vide.']);
@@ -3114,7 +3145,7 @@ function tabBord(st0){
     +(VL?'<p class="note" style="margin-top:10px">Affichage : <b>'+esc(lieuNom(VL))+'</b> ('+lieuKind(LL.find(l=>l.id===VL)).toLowerCase()+')'+(used?" : son stock, sa consommation et le réassort à prévoir depuis le stock central.":" : son stock, et ce qui en sort (activités et réassort des stocks intermédiaires).")+'</p>':'')}
   const ps=prodsActifs().filter(p=>!used||used.has(p.id));
   if(!ps.length)return top+'<div class="empty">'+(used?"Aucun matériel n\'est encore passé par ce stock.":"Aucun produit actif. Va dans Réglages pour activer le matériel depuis la base RdR, ou charge des données d\'exemple pour tester.")+'</div>';
-  const al=(VL&&VL!==(principal()||{}).id?[]:reaAlerts(st0)).concat(alertsList(st).filter(a=>!used||!/^<b>/.test(a[1])||ps.some(p=>a[1].startsWith('<b>'+esc(p.nom)+'</b>'))));
+  const al=(VL&&VL!==(principal()||{}).id?[]:reaAlerts(st0).concat(window.SKB&&window.SKB.demo?[]:joursMuets().map(J=>['info','<b>'+esc(J.a.nom)+'</b> : rien de noté '+J.miss.map(t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}).replace(".","")).join(", ")+', alors que d\'habitude il y a des saisies ce jour-là. Un oubli ? Si l\'activité n\'a pas eu lieu, ignore ce message.',{a:"mutOk",id:J.a.id,v:J.miss.map(jourLocal).join(","),l:"Ignorer"}]))).concat(alertsList(st).filter(a=>!used||!/^<b>/.test(a[1])||ps.some(p=>a[1].startsWith('<b>'+esc(p.nom)+'</b>'))));
   let h=top+(window.SKB&&window.SKB.local?'<div class="narr" style="margin-top:12px"><b>Tu utilises Stockaarud sans compte</b><p>Le stock est gardé sur cet appareil seulement. Concrètement :</p><ul style="margin:6px 0 0 18px;padding:0"><li>un seul appareil : l\'équipe ne peut pas noter depuis ses téléphones ;</li><li>si l\'appareil est perdu ou cassé, ou si l\'historique du navigateur est effacé, tout est perdu ;</li><li>la navigation privée ne garde rien.</li></ul><p style="margin-top:6px">Télécharge une sauvegarde régulièrement, et passe en ligne dès que l\'essai est concluant : tout ce que tu as saisi sera repris.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goOnline">Passer en ligne</button><button class="btn" data-act="backup">Télécharger une sauvegarde</button></div></div>':'')+(!invDejaFait()?'<div class="narr" style="margin-top:12px"><b>Pas encore compté</b><p>Le stock n\'a encore jamais été compté : l\'appli part de zéro, donc les alertes et les jours de stock ne veulent encore rien dire. Compte '+esc(nomLieuP())+' une fois, catégorie par catégorie, et ils deviendront justes.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goInv">Faire l\'inventaire de départ</button></div></div>':'')+'<div class="alerts">'+(al.length?(()=>{const lim=(window.innerWidth||0)<900&&al.length>2&&!S.alAll?2:al.length;return al.slice(0,lim).map(([k,t,x])=>'<div class="alert '+k+'"><span>'+t+'</span>'+(x?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>').join("")+((window.innerWidth||0)<900&&al.length>2?'<button class="link" data-act="alAll">'+(S.alAll?"Réduire":"Voir les "+al.length+" alertes")+'</button>':'')})():invDejaFait()?'<div class="alert info">Aucune alerte : tout est au-dessus du point de commande.</div>':'')+'</div>';
   // budget
   const y0=Date.parse(new Date().getFullYear()+"-01-01"),M=allMvts();
@@ -3236,7 +3267,7 @@ async function flipCmds(){const red=matchMedia("(prefers-reduced-motion: reduce)
     setTimeout(go,red?0:i*80)});
   await new Promise(r=>setTimeout(r,red?350:Math.min(1400,els.length*80+750)))}
 function tabCmd(st){
-  const prop=prodsActifs().filter(p=>st[p.id].suggere>0&&st[p.id].moy>0).sort((a,b)=>(st[a.id].nextOrder??0)-(st[b.id].nextOrder??0)||fournNom(a).localeCompare(fournNom(b),"fr"));
+  const prop=prodsActifs().filter(p=>st[p.id].vu&&st[p.id].suggere>0&&st[p.id].moy>0).sort((a,b)=>(st[a.id].nextOrder??0)-(st[b.id].nextOrder??0)||fournNom(a).localeCompare(fournNom(b),"fr"));
   const quand=p=>{const d=st[p.id].nextOrder;return d==null||d===0?"maintenant":fmtDay(d)};
   let h='<div class="panel" style="margin-top:12px"><h2>Commande proposée</h2><p class="note">Une quantité par produit, à ajuster, puis à enregistrer.</p><details class="cmdhelp"'+dk("cmdhelp")+'><summary>Comment les quantités sont calculées</summary><p class="note">Selon le rythme de chaque fournisseur : au besoin (dès le point de commande) ou à date fixe. Quantité proposée : de quoi tenir jusqu\'à la livraison suivante (délai du fournisseur + temps jusqu\'à la commande d\'après), plus une marge (le stock de sécurité), moins le stock et ce qui est déjà commandé, arrondie au carton. Consommation moyenne des '+cfg().fenetre+' dernières semaines. Ajuste puis enregistre ce que tu as commandé.</p></details>';
   const wideC=(window.innerWidth||0)>=900,saveAll=prop.length?'<button class="btn primary'+(wideC?'':' big')+'" style="'+(wideC?'':'width:100%;')+'margin-top:10px" data-act="commanderTout">Noter '+(prop.length>1?'les '+prop.length+' commandes':'la commande')+'</button>':'';
@@ -4052,6 +4083,8 @@ document.addEventListener("click",async e=>{
   case "fournDelai":await saveConfig({fournisseurs:(cfg().fournisseurs||[]).map(f=>f.id===id?{...f,delai:num(b.dataset.v,f.delai)}:f)});toast("Délai réglé à "+b.dataset.v+" jours");break;
   case "alAll":S.alAll=!S.alAll;render();break;
   case "mvtGo":{const k=b.dataset.v==="lot"?"lot":"mvt-entree";if(k!=="lot")S.openD[k]=true;render(true);setTimeout(()=>{const box=document.getElementById("mvtForms"),d=b.dataset.v==="lot"?box&&box.querySelector("details"):box&&box.querySelector('[data-k="mvt-entree"]');if(d){d.open=true;d.scrollIntoView({block:"start",behavior:"smooth"})}},60);break}
+  case "asaXlsx":{const y=bilanAnnee();try{await loadBilan();await downloadBlob("asa-caarud-"+y+".xlsx",asaClasseur(y))}catch(e){toast("Export impossible pour l'instant")}break}
+  case "mutOk":{const L=ls.get("mutOk",[]);for(const d of String(b.dataset.v||"").split(","))if(d)L.push(id+"|"+d);ls.set("mutOk",L.slice(-300));render();break}
   case "reaPrep":openReassort(id);break;
   case "reaCopy":{const r=reaLines(id);if(!r||!r.L.length){toast("Rien à copier");break}const t="Réassort "+r.R.l.nom+" (depuis "+r.R.P.nom+"), "+fmtDate(Date.now())+"\n"+r.L.map(y=>"- "+y.x.p.nom+" : "+fmtQ(y.x.p,y.q)).join("\n");try{await navigator.clipboard.writeText(t);toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}break}
   case "reaOk":{const r=reaLines(id);if(!r||!r.L.length){toast("Indique au moins une quantité");break}$("#layer").innerHTML="";restoreFocus();const ids=[];
