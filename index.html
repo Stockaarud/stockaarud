@@ -267,10 +267,10 @@ td.n,th.n{text-align:right}
 .lg button[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 #stSvg .ln{transition:opacity .2s}#stSvg .ln.dim{opacity:.3}#stSvg .ln.dim polyline{stroke-width:1.6}#stSvg.hling .ln{opacity:.12}#stSvg.hling .ln.hl{opacity:1}#stSvg.hling .ln.hl polyline{stroke-width:3.5}
 .curn{display:flex;align-items:center;gap:8px;margin:4px 0 0}.curn svg,.chart .curn svg{flex:none;width:26px;height:10px}.curb{flex:none;display:inline-block;width:12px;height:12px;border-radius:3px;background:color-mix(in srgb,var(--c1) 35%,transparent);border:1.5px dashed var(--c1)}
-.rank{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.rank{display:flex;flex-direction:column;gap:6px;margin-top:10px}#layer [role=dialog] h2[tabindex="-1"]:focus,#layer [role=dialog][tabindex="-1"]:focus{outline:none}
 .rank button{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) auto;gap:10px;align-items:center;background:none;border:0;padding:6px 4px;border-radius:8px;cursor:pointer;text-align:left;font:inherit;color:var(--fg)}
 .rank button:hover,.rank button[aria-pressed="true"]{background:var(--surface-2)}
-.rank .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.rank .nm{font-size:14px;line-height:1.25;overflow-wrap:anywhere}@media (max-width:600px){.rank button{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.rank .nm{grid-column:1/-1}.rank .tr{grid-column:1}}.rkmore>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--accent);font-weight:600;font-size:14px}
 .rank .tr{height:10px;background:var(--surface-2);border-radius:5px;overflow:hidden}
 .rank .tr span{display:block;height:10px;border-radius:5px}
 .rank .v{font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;white-space:nowrap}
@@ -893,7 +893,7 @@ p,.note,.alert>span,.empty{text-wrap:pretty}
 .tile,.chip,.btn,.hbtn,.actarr,.seg button,.svnav button,.subnav button,.kpi.kl,.lg button,.rank button,.brand .caarud{transition-property:transform,background-color,border-color,color,box-shadow;transition-duration:.12s,.2s,.2s,.2s,.25s;transition-timing-function:ease-out}
 .tile:active,.chip:active,.btn:active,.hbtn:active,.actarr:active,.seg button:active,.svnav button:active,.subnav button:active,.kpi.kl:active,.lg button:active,.rank button:active{transform:scale(.96)}
 .svnav button,.scopebar .chip{min-height:44px}
-.rank button{min-height:44px}
+.rank button{min-height:44px}.invtot{margin:8px 0 4px;font-size:15px}.invtot b{font:800 20px var(--display)}
 details>summary:not([class]){padding-block:10px;cursor:pointer}
 details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 .alert{border-radius:16px}.alert .btn.small{border-radius:6px}
@@ -1677,6 +1677,7 @@ function closeSheet(){const b=document.querySelector("#layer .sheet-back");sheet
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){drawSheet();return}
   b.classList.remove("enter");b.classList.add("leave");setTimeout(()=>{if(!sheet)drawSheet()},170)}
 let lastFocus=null;
+/* titre de fenêtre : focus pour les lecteurs d'écran, sans cadre visible */
 function focusDialog(){const d=document.querySelector("#layer [role=dialog]");if(!d)return;d.setAttribute("tabindex","-1");const h=d.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}else d.focus({preventScroll:true})}
 let lastFocusSel="";
 function keepFocus(){const a=document.activeElement;lastFocusSel="";try{if(a&&a.dataset&&a.dataset.act)lastFocusSel='[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+CSS.escape(a.dataset.id)+'"]':"")+(a.dataset.v?'[data-v="'+CSS.escape(a.dataset.v)+'"]':"");else if(a&&a.id)lastFocusSel="#"+CSS.escape(a.id)}catch(e){}return a}
@@ -3530,7 +3531,7 @@ function tabInvGuide(st,ps,L){
   return '<div class="panel inv" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2>Inventaire guidé</h2><span class="note">'+(S.invIdx+1)+' / '+ps.length+'</span></div>'
    +(L.length>1?'<div class="chips">'+L.map(l=>'<button class="chip" data-act="invLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.invLieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div>':"")
    +'<div class="row">'+badge(p)+'<div><h3 style="font-size:18px">'+esc(p.nom)+'</h3><div class="note">Stock théorique : '+esc(fmtQ(p,theo))+'</div></div></div>'
-   +'<div class="form invf">'+(pc?'<label>Cartons pleins ('+pc+')<input id="invC" type="number" min="0" inputmode="numeric"></label>':"")+(pb?'<label>Boîtes pleines ('+pb+')<input id="invB" type="number" min="0" inputmode="numeric"></label>':"")+'<label>'+(pc||pb?"Unités en vrac":"Unités")+'<input id="invU" type="number" min="0" inputmode="numeric"></label></div>'
+   +'<div class="form invf">'+(pc?'<label>Cartons pleins ('+pc+')<input id="invC" type="number" min="0" inputmode="numeric"></label>':"")+(pb?'<label>Boîtes pleines ('+pb+')<input id="invB" type="number" min="0" inputmode="numeric"></label>':"")+'<label>'+(pc||pb?"Unités en vrac":"Unités")+'<input id="invU" type="number" min="0" inputmode="numeric"></label></div>'+(pc||pb?'<p class="invtot" id="invTot" data-pc="'+pc+'" data-pb="'+pb+'" aria-live="polite">Total : <b>0</b> unité</p>':'')
    +'<div class="row"><button class="btn primary" data-act="invOk" data-id="'+esc(p.id)+'">Valider et suivant</button><button class="btn" data-act="invSkip">Passer</button></div></div>';
 }
 
@@ -3825,8 +3826,9 @@ function tabStatsIn(){
    +(st.focus||st.hidden.size?'<button data-act="st-all" aria-pressed="true">Tout afficher</button>':"")+'</div>'
    +'<p class="note" style="margin-top:6px">'+(hlNote(vis.length>3&&!st.focus&&!st.hidden.size))+(D.keys.length>8?' Les 8 premiers sont affichés ; le classement ci-dessous les montre tous.':"")+'</p>'+curNote(st.period==="3"?"Pointillés : semaine en cours, pas encore terminée.":null)+'</div>';
   const all=D.keys.map(k=>[k,sum(D.ser[k])]),mx=Math.max(...all.map(x=>x[1]),1),T=sum(all.map(x=>x[1]));
-  h+='<div class="panel" style="margin-top:14px"><h2>Classement</h2><p class="note">Touche une ligne pour l\'isoler dans le graphique.</p><div class="rank">'
-   +all.map(([k,v])=>{const i=D.keys.indexOf(k);return '<button data-act="st-focus" data-id="'+esc(k)+'" aria-pressed="'+(st.focus===k)+'"><span class="nm">'+esc(D.name(k))+'</span><span class="tr"><span style="width:'+Math.max(2,Math.round(v/mx*100))+'%;background:'+(i<8?D.color(k,i):"var(--muted)")+'"></span></span><span class="v">'+fmtV(v)+' <span class="note">'+pcf(v/T*100)+'</span></span></button>'}).join("")+'</div></div>';
+  const rk=([k,v])=>{const i=D.keys.indexOf(k),hl=st.focus?k===st.focus:(!st.hidden.has(k)&&(vis.length<=3||i<4));return '<button data-act="st-focus" data-id="'+esc(k)+'" aria-pressed="'+(st.focus===k)+'"><span class="nm">'+esc(D.name(k))+'</span><span class="tr"><span style="width:'+Math.max(2,Math.round(v/mx*100))+'%;background:'+(hl?D.color(k,i):"var(--muted)")+'"></span></span><span class="v">'+fmtV(v)+' <span class="note">'+pcf(v/T*100)+'</span></span></button>'};
+  h+='<div class="panel" style="margin-top:14px"><h2>Classement</h2><p class="note">En couleur : les produits mis en avant dans le graphique. Touche une ligne pour l\'isoler.</p><div class="rank">'+all.slice(0,8).map(rk).join("")+'</div>'
+   +(all.length>8?'<details class="rkmore"'+dk("rkmore")+'><summary>Voir les '+(all.length-8)+' autres</summary><div class="rank">'+all.slice(8).map(rk).join("")+'</div></details>':'')+'</div>';
   return h;
 }
 function lineChart(D,vis){
@@ -4104,6 +4106,7 @@ document.addEventListener("input",e=>{const t=e.target;if(!t)return;
   if(t.id==="matQ"&&!t.value.trim()&&!S.matList&&!S.matAV&&S.produits.size>12){S.matQ="";draw();const i=document.getElementById("matQ");if(i)i.focus();return}
   if(t.id==="matQ"&&!document.getElementById("matTbl")){S.matQ=t.value;if(S.matQ.trim()){draw();const i=document.getElementById("matQ");if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}}return}
   if(t.id==="matQ"){S.matQ=t.value;const q=norm(t.value).trim();let n=0;document.querySelectorAll("#matTbl tbody tr").forEach(r=>{const ok=(!q||r.dataset.n.includes(q))&&!(S.matAV&&!r.querySelector(".pill.warn"));r.hidden=!ok;if(ok)n++});const z=document.getElementById("matNone");if(z)z.hidden=n>0}
+  if(t.id==="invC"||t.id==="invB"||t.id==="invU"){const z=document.getElementById("invTot");if(z){const v=id=>{const e=document.getElementById(id);return e?Math.max(0,num(e.value,0)):0},n=v("invC")*num(z.dataset.pc,0)+v("invB")*num(z.dataset.pb,0)+v("invU");z.innerHTML='Total : <b>'+n.toLocaleString("fr-FR")+'</b> unité'+(n>1?'s':'')}}
   if(t.id==="wzTq"){S.wzTq=t.value;const z=document.getElementById("wzTres");if(z)z.innerHTML=wzMatchHtml(t.value);return}
   if(t.id==="wzN"){const z=document.getElementById("wzSceneN");if(z){const v=t.value.trim()||"Stock principal";const tx=v.length>16?v.slice(0,15)+"…":v;z.textContent=tx;const r=document.getElementById("wzSceneR");if(r){const w=Math.min(140,tx.length*7.6+24);r.setAttribute("width",w);r.setAttribute("x",-w/2)}}}
   if(t.id==="wzQ"&&!document.querySelector("details.wzc")){S.wzQ=t.value;if(S.wzQ.trim()){draw();const i=document.getElementById("wzQ");if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}}return}
