@@ -921,6 +921,68 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 .plusl{display:grid;gap:2px;margin-top:8px}.plusi{display:flex;align-items:center;gap:14px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}.plusi:first-child{border-top:0}.plusi>span{flex:1;min-width:0;display:grid;gap:2px}.plusi small{color:var(--muted);font-size:0.8438rem;line-height:1.35}.plusi input{flex:none}
 .regback .btn{white-space:nowrap;flex:none}
 .icsrow{gap:8px 12px;margin-top:12px;align-items:center}.icsrow .note{flex:1 1 16em;min-width:0;margin:0}
+
+/* F2 : une alerte de la semaine est une carte claire ; seul ce qui est épuisé garde le fond plein */
+.afh+.alerts .alert.crit:not(.fort),.afh+.alerts .alert.warn,.afdone .alert.crit,.afdone .alert.warn{background:var(--surface)}
+.afh+.alerts .alert.crit:not(.fort),.afdone .alert.crit{border-color:color-mix(in srgb,var(--crit) 60%,var(--line))}
+.afh+.alerts .alert.warn,.afdone .alert.warn{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.alert.crit .afait{color:var(--crit)}.alert.warn .afait{color:var(--warn)}
+.alert.crit .afait[aria-checked="true"],.alert.warn .afait[aria-checked="true"]{color:#fff}
+.alert .astat{display:block;font-size:0.75rem;font-weight:700;letter-spacing:.02em;margin-bottom:2px}
+.alert.crit .astat{color:var(--crit)}.alert.warn .astat{color:var(--warn)}
+
+/* F3 : le compteur de passages appartient à l'étape « Où ? », ce n'est pas une étape de plus */
+.terr{margin:2px 0 4px}
+.terr-p{background:none;border:0;border-top:1px dashed var(--line);border-radius:0;padding:8px 0 0;min-width:0}
+
+/* F4 : le nom du CAARUD passe sur deux lignes plutôt que d'être coupé */
+@media (max-width:520px){.brand .caarud span{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.12;overflow:hidden;text-align:left}.brand .caarud{border-radius:12px;font-size:0.8438rem}}
+/* F6 : l'équipe ne voit le stock d'un produit que s'il faut s'en soucier */
+.tile.calm .sq{display:none}
+/* F5 : la rangée de choix montre qu'elle continue */
+.chips-row{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);padding-right:28px}
+
+/* F7 : l'activité dans la fenêtre « Combien ? » est un rappel discret, pas une deuxième pastille */
+.sheet .sact{display:flex;align-items:center;gap:2px 8px;margin-top:2px}
+.sheet .sact b{border:0;background:none;padding:0;font-weight:600;color:var(--muted)}
+.sheet .sact b em{font-style:normal;color:var(--fg);font-weight:700}
+
+/* Overdrive A : carte ↔ fenêtre « Combien ? » */
+::view-transition-group(stk-m){animation-duration:.34s;animation-timing-function:cubic-bezier(.2,.85,.25,1)}
+::view-transition-old(stk-m){animation:vtMOut .12s ease-out both}
+::view-transition-new(stk-m){animation:vtMIn .12s ease-out both}
+::view-transition-image-pair(stk-m){isolation:auto}
+::view-transition-old(stk-m),::view-transition-new(stk-m){mix-blend-mode:normal}
+html[data-vt=m]::view-transition-old(root){animation:vtMOut .2s ease both}
+html[data-vt=m]::view-transition-new(root){animation:vtMIn .22s ease both}
+html[data-vt=m]::view-transition-old(page),html[data-vt=m]::view-transition-new(page){animation:none}
+@keyframes vtMOut{to{opacity:0}}@keyframes vtMIn{from{opacity:0}}
+
+/* Delight : quand une livraison a été rangée depuis la dernière visite, le réservoir se remplit sous les yeux */
+@keyframes tkMonte{from{height:var(--lv0)}}
+.tk.monte .tk-fill{animation:tkMonte 1.25s cubic-bezier(.3,.75,.2,1) var(--ad,0s) both}
+.tk-jet{position:absolute;left:50%;top:-2px;width:7px;margin-left:-3.5px;bottom:var(--lv0);border-radius:0 0 4px 4px;background:linear-gradient(color-mix(in srgb,var(--tc) 25%,transparent),var(--tc));transform-origin:top;animation:tkJet 1.25s ease-out var(--ad,0s) both;pointer-events:none}
+@keyframes tkJet{0%{transform:scaleY(0);opacity:1}28%{transform:scaleY(1);opacity:1}70%{opacity:.85}100%{transform:scaleY(1);opacity:0}}
+.tk-liv{display:inline-block;margin-left:6px;font-weight:700;color:var(--tc)}
+@media (prefers-reduced-motion:reduce){.tk.monte .tk-fill,.tk-jet{animation:none}.tk-jet{display:none}}
+/* Overdrive B : sur ordinateur et sur l'écran du stock, la surface des réservoirs ondule ; elle s'agite quand du matériel sort */
+@keyframes tkVague{to{transform:translateX(-120px)}}
+@media (min-width:900px) and (hover:hover) and (prefers-reduced-motion:no-preference){.tkw .tk-fill{border-top-color:transparent}
+.tkw .tk-fill::before,.tkw .tk-fill::after{content:"";position:absolute;left:0;top:-9px;width:calc(200% + 120px);height:10px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0/120px 10px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0/120px 10px;background:color-mix(in srgb,var(--tc) 18%,transparent);animation:tkVague 5.2s linear infinite;will-change:transform}
+.tkw .tk-fill::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E");background:var(--tc);top:-10px}
+.tkw .tk.baisse .tk-fill::before,.tkw .tk.baisse .tk-fill::after{animation-duration:1.3s}}
+@media (prefers-reduced-motion:no-preference){.ecran .tkw .tk-fill{border-top-color:transparent}
+.ecran .tkw .tk-fill::before,.ecran .tkw .tk-fill::after{content:"";position:absolute;left:0;top:-9px;width:calc(200% + 120px);height:10px;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0/120px 10px;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5V10H0Z'/%3E%3C/svg%3E") repeat-x 0 0/120px 10px;background:color-mix(in srgb,var(--tc) 18%,transparent);animation:tkVague 5.2s linear infinite;will-change:transform}
+.ecran .tkw .tk-fill::after{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 10'%3E%3Cpath d='M0 5C20 0 40 0 60 5S100 10 120 5' fill='none' stroke='black' stroke-width='2.6'/%3E%3C/svg%3E");background:var(--tc);top:-10px}
+.ecran .tkw .tk.baisse .tk-fill::before,.ecran .tkw .tk.baisse .tk-fill::after{animation-duration:1.3s}}
+.ecran .eres{margin:0 0 22px}.ecran .eres .tk-leg{display:none}
+
+/* Delight : à la livraison, le petit réservoir du produit remonte dans le message de confirmation */
+.toast>.ltk{flex:0 0 22px;max-width:22px;position:relative;width:22px;height:32px;border:2px solid currentColor;border-top-width:0;border-radius:0 0 6px 6px;overflow:hidden;margin-left:-2px}
+.toast .ltk i{position:absolute;left:0;right:0;bottom:0;height:var(--b);background:var(--good);animation:ltkUp 1.1s .2s cubic-bezier(.3,.75,.2,1) forwards}
+@keyframes ltkUp{to{height:var(--a)}}
+.toast .ltxt small{display:block;opacity:.85;font-size:0.8125rem}
+@media (prefers-reduced-motion:reduce){.toast .ltk i{animation:none;height:var(--a)}}
 </style>
 </head>
 <body>
@@ -1072,9 +1134,9 @@ function modesOf(p){let m=p.modes;if(!Array.isArray(m)||!m.length){const u=p.uni
 function factor(p,mode){return mode==="carton"&&p.parCarton>1?p.parCarton:mode==="boite"&&p.parBoite>1?p.parBoite:1}
 function plur(mode,v){return mode==="carton"?"carton"+(v>=2?"s":""):mode==="boite"?"boîte"+(v>=2?"s":""):"u."}
 function dispDiv(p){const av=packs(p).map(x=>x[0]);const pref=S.unit==="unite"?[]:S.unit==="boite"?["boite","carton"]:["carton","boite"];const k=pref.find(x=>av.includes(x));return k?[factor(p,k),k]:[1,"unite"]}
-function fmtQ(p,u){
+function fmtQ(p,u,court){
   const neg=u<0?"−":"";u=Math.abs(u);const [d,k]=dispDiv(p);
-  if(d===1)return neg+Math.round(u).toLocaleString("fr-FR")+" u.";
+  if(d===1){const r=Math.round(u);return neg+r.toLocaleString("fr-FR")+(court?" u.":r>1?" unités":" unité")}
   const c=u/d,v=c>=10||Math.round(c*10)%10===0?Math.round(c):Math.round(c*10)/10;
   return neg+v.toLocaleString("fr-FR")+" "+plur(k,v);
 }
@@ -1234,7 +1296,7 @@ S.passN={};
 const passMine=act=>{const id=passId(act);return id in S.passN?S.passN[id]:(terrainAll().find(x=>x.id===id)||{}).qte||0};
 function terrainBar(){const act=S.activite;if(!act||act.startsWith("__"))return "";const pOn=terrainOn("passages"),rOn=terrainOn("recup");if(!pOn&&!rOn)return "";
   const mine=passMine(act),snap=(terrainAll().find(x=>x.id===passId(act))||{}).qte||0,tot=passagesJour(act)-snap+mine;
-  return '<div class="terr">'+(pOn?'<div class="terr-p"><span class="terr-l">Passages aujourd\'hui'+(tot!==mine?' <small>('+tot+' avec les collègues)</small>':'')+'</span><button class="terr-b" data-act="passMoins" aria-label="Un passage de moins"'+(mine?"":" disabled")+'>−</button><b class="terr-n" aria-live="polite">'+mine+'</b><button class="terr-b plus" data-act="passPlus" aria-label="Un passage de plus">+</button></div>':'')
+  return '<div class="terr">'+(pOn?'<div class="terr-p"><span class="terr-l">Passages aujourd\'hui <small>'+esc(actNom(act))+'</small>'+(tot!==mine?' <small>('+tot+' avec les collègues)</small>':'')+'</span><button class="terr-b" data-act="passMoins" aria-label="Un passage de moins"'+(mine?"":" disabled")+'>−</button><b class="terr-n" aria-live="polite">'+mine+'</b><button class="terr-b plus" data-act="passPlus" aria-label="Un passage de plus">+</button></div>':'')
    +(rOn?'<button class="btn small" data-act="recupOpen">Matériel récupéré</button>':'')+'</div>'}
 /* Détail facultatif des passages (genre, âge, quartier…) : le responsable stock choisit les catégories, l'équipe touche une case par catégorie */
 const PC_PRESETS=[["genre","Genre",["Homme","Femme","Non-binaire","Ne sait pas"]],["age","Âge",["Moins de 18 ans","18-25 ans","26-40 ans","41-60 ans","Plus de 60 ans"]],["quartier","Quartier",[]],["nouv","Première venue",["Oui","Non"]]];
@@ -1629,7 +1691,7 @@ function viewEquipe(st){
   ps.sort((a,b)=>(freq[b.id]||0)-(freq[a.id]||0)||a.nom.localeCompare(b.nom,"fr"));
   h+='<div class="quoi'+(S.activite?'':' attente')+'">';
   h+='<div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="label" role="heading" aria-level="2" style="margin:0"><span class="stepn">2</span>Quoi ?</div></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Chercher : paille, capotes, nalox…" value="'+esc(S.query)+'" aria-label="Chercher un produit"></div>';
-  const tile=p=>{const s=st[p.id],sl=s.byLieu[S.lieu]||0,DB=doneBits(p.id);return '<button class="tile'+DB.c+'" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')'+DB.v+'" data-act="pick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="sq" aria-hidden="true"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">épuisé</b>':s.etat==="crit"||s.etat==="warn"?'<b style="color:var(--'+s.etat+')">'+(s.etat==="crit"?"bas · ":"")+esc(fmtQ(p,sl))+'</b>':'<b style="font-weight:600">'+esc(fmtQ(p,sl))+'</b>')+'</span><span class="nm">'+esc(p.nom)+'</span><span class="st"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">Stock épuisé</b>':(s.etat==="crit"?'<b style="color:var(--crit)">stock bas</b>, ':s.etat==="warn"?'<b style="color:var(--warn)">à surveiller</b>, ':"")+'reste '+esc(fmtQ(p,sl)))+'</span>'+DB.o+'</button>'};
+  const tile=p=>{const s=st[p.id],sl=s.byLieu[S.lieu]||0,DB=doneBits(p.id);return '<button class="tile'+(sl>0&&s.etat!=="crit"&&s.etat!=="warn"?" calm":"")+DB.c+'" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')'+DB.v+'" data-act="pick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="sq" aria-hidden="true"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">épuisé</b>':s.etat==="crit"||s.etat==="warn"?'<b style="color:var(--'+s.etat+')">'+(s.etat==="crit"?"bas · ":"")+esc(fmtQ(p,sl,1))+'</b>':'<b style="font-weight:600">'+esc(fmtQ(p,sl,1))+'</b>')+'</span><span class="nm">'+esc(p.nom)+'</span><span class="st"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">Stock épuisé</b>':(s.etat==="crit"?'<b style="color:var(--crit)">stock bas</b>, ':s.etat==="warn"?'<b style="color:var(--warn)">à surveiller</b>, ':"")+'reste '+esc(fmtQ(p,sl)))+'</span>'+DB.o+'</button>'};
   const grid=a=>'<div class="grid">'+a.map(tile).join("")+'</div>';
   const catBody=(k,a)=>{const gs=[...new Set(a.map(p=>p.groupe).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"fr"));if(!gs.length)return grid(a);
     let o='<div class="subs">';for(const g of gs){const b=a.filter(p=>p.groupe===g),lw=b.filter(p=>(st[p.id].byLieu[S.lieu]||0)<=0||st[p.id].etat==="crit").length;
@@ -1658,13 +1720,24 @@ function viewEquipe(st){
 
 /* ----- Feuille de saisie ----- */
 let sheet=null;
+/* Overdrive A : la carte touchée devient la fenêtre « Combien ? », puis la fenêtre redevient la carte, qui se retourne sur « Validé ».
+   View Transitions ; sans elles (ou avec « réduire les animations »), la fenêtre glisse comme avant. */
+const vtOk=()=>!!document.startViewTransition&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+function pickTile(){const P=S.pickFrom;if(!P)return null;const L=[...document.querySelectorAll('#app .tile[data-act="pick"]')].filter(t=>t.dataset.id===P.id);return L[P.i]||L[0]||null}
+function vtMorph(fromEl,update,toFind){const R=document.documentElement;if(!vtOk()||!fromEl||!fromEl.isConnected){update();return false}
+  R.dataset.vt="m";fromEl.style.viewTransitionName="stk-m";
+  try{const t=document.startViewTransition(()=>{fromEl.style.viewTransitionName="";update();const to=toFind();if(to)to.style.viewTransitionName="stk-m"});
+    t.finished.finally(()=>{delete R.dataset.vt;const to=toFind();if(to)to.style.viewTransitionName=""});return true}
+  catch(e){delete R.dataset.vt;fromEl.style.viewTransitionName="";update();return false}}
 function openPick(id){
   if(String(id).startsWith("kit:"))return openKit(String(id).slice(4));
   if(!S.activite){S.pendPick=id;drawActs();return}
   const p=S.produits.get(id);if(!p)return;
   const M=modesOf(p),last=ls.get("mode:"+p.id,null);
   sheet={p,n:1,mode:M.includes(last)?last:M.includes("unite")?"unite":M[0],part:ls.get("part",null),aRendre:true,autre:"",vers:null};
-  lastFocus=keepFocus();drawSheet();focusDialog();
+  lastFocus=keepFocus();const from=pickTile();
+  if(vtMorph(from,()=>{if(sheet)sheet._shown=true;drawSheet();focusDialog()},()=>document.querySelector("#layer .sheet")))return;
+  drawSheet();focusDialog();
 }
 const ENT_O=[["don","Don"],["retour","Retour d'activité"],["rendu","Rendu par une asso"],["emprunt","Emprunt (à rendre)"]];
 function openEnt(id){const p=S.produits.get(id);if(!p)return;const M=modesOf(p),last=ls.get("mode:"+p.id,null),L=lieux();
@@ -1696,7 +1769,8 @@ async function validerEnt(){const s=sheet,p=s.p;const qv=document.getElementById
   await write("set","mouvements/"+id,m);render()}
 document.addEventListener("keydown",e=>{const g=e.target;if((e.key==="Enter"||e.key===" ")&&g&&g.getAttribute&&g.getAttribute("role")==="button"&&g.dataset&&g.dataset.act&&g.tagName!=="BUTTON"){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.asa&&t.tagName!=="SELECT")asaSave(t.dataset.asa,t.value.trim());if(e.target&&e.target.id==="entD"&&sheet&&sheet.ent)sheet.per=e.target.value});
-function closeSheet(){const b=document.querySelector("#layer .sheet-back");sheet=null;if(!b){drawSheet();return}
+function closeSheet(){const b=document.querySelector("#layer .sheet-back");const wasPick=sheet&&!sheet.ent&&sheet.p&&S.pickFrom&&S.pickFrom.id===sheet.p.id;sheet=null;if(!b){drawSheet();return}
+  if(wasPick&&vtOk()&&pickTile()){const sh=b.querySelector(".sheet");if(vtMorph(sh,()=>drawSheet(),pickTile))return}
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){drawSheet();return}
   b.classList.remove("enter");b.classList.add("leave");setTimeout(()=>{if(!sheet)drawSheet()},170)}
 let lastFocus=null;
@@ -1717,7 +1791,7 @@ function drawSheet(){
   const p=sheet.p,canCarton=p.parCarton>1&&(p.unite||"both")!=="unite",canUnit=(p.unite||"both")!=="carton";
   const dep=S.activite==="__dep",trans=S.activite==="__trans",perte=S.activite==="__perte";
   let h='<div class="sheet-back'+(first?" enter":"")+'" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Quantité">'
-   +'<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2>'+(p.kit?'<div class="note" style="margin:-2px 0 4px">'+esc(kitCompo(p.kit))+'</div>':'')+'<div class="sact" style="--c:'+esc(actColor(S.activite))+'"><b><span class="sw" aria-hidden="true"></span>'+(dep?(sheet.aRendre?"Prêt à une asso":"Don à une asso"):trans?"Transfert depuis "+esc(lieuNom(S.lieu)):perte?"Perte / casse":esc(actNom(S.activite)))+'</b><button type="button" class="link" data-act="actSheet" aria-label="Changer d\'activité">changer</button></div></div></div>';
+   +'<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2>'+(p.kit?'<div class="note" style="margin:-2px 0 4px">'+esc(kitCompo(p.kit))+'</div>':'')+'<div class="sact" style="--c:'+esc(actColor(S.activite))+'"><b><span class="sw" aria-hidden="true"></span>'+(dep?(sheet.aRendre?"Prêt à une asso":"Don à une asso"):trans?"Transfert depuis "+esc(lieuNom(S.lieu)):perte?"Perte / casse":"pour <em>"+esc(actNom(S.activite))+"</em>")+'</b><button type="button" class="link" data-act="actSheet" aria-label="Changer d\'activité">changer</button></div></div></div>';
   if(dep)h+='<div class="toggle" role="group"><button data-act="pretDon" data-v="pret" aria-pressed="'+!!sheet.aRendre+'">Prêt (à rendre)</button><button data-act="pretDon" data-v="don" aria-pressed="'+!sheet.aRendre+'">Don</button></div>'
    +'<div><div class="label" style="margin-top:0">À quelle asso ?</div><div class="chips">'+cfg().partenaires.map(a=>'<button class="chip" data-act="part" data-id="'+esc(a.id)+'" aria-pressed="'+(sheet.part===a.id)+'">'+esc(a.nom)+'</button>').join("")
    +'<button class="chip ghost" data-act="part" data-id="__autre" aria-pressed="'+(sheet.part==="__autre")+'">Autre asso</button></div>'
@@ -1758,7 +1832,8 @@ async function valider(){
     toast(quoi+k.nom+", "+saisi,async()=>{mesDel(lot);S.queue=S.queue.filter(o=>!ids.includes(o.path.slice(11)));ls.set("queue",S.queue);for(const iid of ids)await write("delete","mouvements/"+iid);render()});
     fin();render();for(const o of ops){S.queue.push({op:"set",path:"mouvements/"+o.id,data:o.m})}ls.set("queue",S.queue);render();await flush();return}
   ls.set("mode:"+p.id,s.mode);
-  const id=uid();closeSheet();flashSet(p.id,"− "+s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n)));render();
+  const id=uid(),lab="− "+s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n)),shEl=document.querySelector("#layer .sheet");
+  if(!(S.pickFrom&&S.pickFrom.id===p.id&&vtOk()&&pickTile()&&vtMorph(shEl,()=>{sheet=null;drawSheet();flashSet(p.id,lab);draw()},pickTile))){closeSheet();flashSet(p.id,lab);render()}
   try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   const saisi=s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n));
   const dest=dep?(s.aRendre?"Prêt à ":"Don à ")+(m.partenaireNom||partNom(m.partenaire)):trans?"Vers "+lieuNom(s.vers):perte?"Perte · "+motifNom(s.motif):actNom(S.activite);
@@ -1951,6 +2026,10 @@ function codePanel(){
 }
 function bumpQty(){const q=$("#qty");if(q){q.classList.remove("bump");void q.offsetWidth;q.classList.add("bump")}}
 const errC=e=>e&&(e.code||e.name)?" ("+(e.code||e.name)+")":"";
+function livTank(pid,a0,a1){el=$(".toast"),p=S.produits.get(pid);if(!el||!p||!isFinite(a1)||!(a1>(a0||0)))return;
+  const pc=v=>Math.round(Math.max(4,Math.min(100,(isFinite(v)?Math.max(0,v):0)/90*100)))+"%",j=v=>Math.floor(Math.max(0,v))+"\u00a0j";
+  const t=el.querySelector(".tcheck");const tk=document.createElement("span");tk.className="ltk";tk.setAttribute("aria-hidden","true");tk.style.setProperty("--b",pc(a0));tk.style.setProperty("--a",pc(a1));tk.innerHTML="<i></i>";
+  if(t)t.replaceWith(tk);else el.prepend(tk);const m=el.querySelector("span:not(.ltk):not(.tcheck)");if(m){const sm=document.createElement("small");sm.textContent=p.nom+" : "+(isFinite(a0)?j(a0)+" → ":"")+j(a1)+" de stock";m.classList.add("ltxt");m.appendChild(sm)}}
 function toast(msg,undo){
   if(S.quiet&&Date.now()-S.quiet<1500&&/^Enregistré/.test(msg))return;
   let el=$(".toast");if(el)el.remove();clearTimeout(toastT);
@@ -3246,19 +3325,26 @@ function schemaStocks(clickable){
   const fr=(c.fournisseurs||[]).map(f=>f.nom);
   const actsOf=id=>acts.filter(a=>(a.lieu&&L.some(l=>l.id===a.lieu)?a.lieu:P.id)===id);
   const outs=a=>'<span class="tk-out"><span class="tk-e">Utilisé par</span><span class="tk-acts">'+(a.length?a.map(a=>'<span>'+actIcon(a)+esc(a.nom)+'</span>').join(""):'<span class="tk-none">aucune activité pour l\'instant</span>')+'</span></span>';
+  const now=Date.now(),mem=S.tkMem||(S.tkMem=ls.get("tkLv",{})),last=S.tkLast||(S.tkLast={}),anim=S.tkAnim||(S.tkAnim={}),recT={},recJ={},auj=today();let memCh=false;
+  for(const m of allMvts())if(m.type==="reception"){const k=m.lieu||P.id;if(!(recT[k]>m.t))recT[k]=m.t;if(jourLocal(m.t)===auj)recJ[k]=1}
   const tank=(l,cls)=>{const st=computeStats(l.id),u=l.id===P.id?null:usedAt(l.id),[cc,ww]=etatCounts(st,u?l.id:null);
     const au=prodsActifs().filter(p=>(!u||u.has(p.id))&&st[p.id]&&st[p.id].moy>0&&isFinite(st[p.id].autonomie)).map(p=>Math.max(0,st[p.id].autonomie)).sort((x,y)=>x-y);
     const med=au.length?au[Math.floor(au.length/2)]:null,lv=med==null?.5:Math.max(.06,Math.min(1,med/90)),et=cc?"crit":ww?"warn":"good";
     const tag=clickable?'button data-act="vueLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.vueLieu===l.id)+'"':'div';
-    return '<'+tag+' class="tk '+cls+' '+(med==null?'':et)+'" style="--lv:'+Math.round(lv*100)+'%"'+(clickable?' aria-label="'+esc(l.nom)+' : '+(med==null?'pas encore de sorties':Math.round(med)+' jours d\'autonomie')+(cc?', '+cc+' urgent'+(cc>1?'s':''):'')+(ww?', '+ww+' à surveiller':'')+'"':'')+'><span class="tk-body"><span class="tk-fill" aria-hidden="true"></span><span class="tk-grad" aria-hidden="true"><i></i><i></i><i></i></span>'
+    const pct=Math.round(lv*100),pv=mem[l.id];let A=anim[l.id];if(A&&now>A.until)A=anim[l.id]=null;
+    if(!A&&pv&&pct>pv.p+3&&recT[l.id]>pv.t)A=anim[l.id]={k:"monte",from:pv.p,t0:now,until:now+1400};
+    else if(!A&&last[l.id]!=null&&pct<last[l.id])A=anim[l.id]={k:"baisse",t0:now,until:now+1500};
+    last[l.id]=pct;if(!pv||pv.p!==pct||now-pv.t>36e5){mem[l.id]={p:pct,t:now};memCh=true}
+    return '<'+tag+' class="tk '+cls+' '+(med==null?'':et)+(A?' '+A.k:'')+'" style="--lv:'+pct+'%'+(A&&A.k==="monte"?';--lv0:'+A.from+'%;--ad:-'+(now-A.t0)+'ms':'')+'"'+(clickable?' aria-label="'+esc(l.nom)+' : '+(med==null?'pas encore de sorties':Math.round(med)+' jours d\'autonomie')+(cc?', '+cc+' urgent'+(cc>1?'s':''):'')+(ww?', '+ww+' à surveiller':'')+'"':'')+'><span class="tk-body">'+(A&&A.k==="monte"?'<span class="tk-jet" aria-hidden="true"></span>':'')+'<span class="tk-fill" aria-hidden="true"></span><span class="tk-grad" aria-hidden="true"><i></i><i></i><i></i></span>'
       +'<span class="tk-top"><span class="tk-id"><span class="tk-k">'+lieuKind(l)+'</span><b>'+esc(l.nom)+'</b></span><span class="tk-p">'+etatPills(cc,ww)+'</span></span>'
-      +'<span class="tk-au">'+(med==null?'pas encore de sorties':Math.round(med)+' j d\'autonomie')+'</span></span>'+outs(actsOf(l.id))+'</'+(clickable?'button':'div')+'>'};
+      +'<span class="tk-au">'+(med==null?'pas encore de sorties':Math.round(med)+' j d\'autonomie')+(recJ[l.id]?'<span class="tk-liv">· livré aujourd\'hui</span>':'')+'</span></span>'+outs(actsOf(l.id))+'</'+(clickable?'button':'div')+'>'};
   const inter=L.filter(l=>!l.principal);
   let h='<div class="schwrap tkw"><div class="tks" role="figure" aria-label="Organisation des stocks : le niveau de chaque réservoir montre son autonomie"><svg class="tk-svg" aria-hidden="true"></svg>';
   h+='<div class="tk-sup"><span class="tk-e">Fournisseurs</span><span>'+(fr.length?esc(fr.join(" · ")):"à renseigner dans Réglages")+'</span></div><div class="tk-arr"><span>commandes</span></div>';
   h+='<div class="tk-main">'+tank(P,"central")+'</div>'+(inter.length?'<div class="tk-mid pipe"></div>':'');
   if(inter.length){h+='<div class="tk-man"><span class="tk-e">Réassort</span></div><div class="tk-grid">';
     for(const l of inter)h+='<div class="tk-cell">'+tank(l,"inter")+'</div>';h+='</div>'}
+  if(memCh)ls.set("tkLv",mem);
   h+='<p class="tk-leg">Le niveau d\'un réservoir = l\'autonomie médiane de ses produits (plein à 3 mois). « Utilisé par » = les activités qui prennent leur matériel dans ce stock. Touche un réservoir pour le détail.</p></div></div>';
   return h;
 }
@@ -3266,7 +3352,7 @@ function viewEcran(st){const ps=prodsActifs().filter(p=>st[p.id].moy>0),now=new 
   const urg=ps.filter(p=>st[p.id].etat==="crit"||st[p.id].stock<=0).sort((a,b)=>st[a.id].autonomie-st[b.id].autonomie),bientot=ps.filter(p=>st[p.id].etat==="warn").sort((a,b)=>st[a.id].autonomie-st[b.id].autonomie);
   const enc=S.cmds.filter(enAttente),sem=sortiesEntre(Date.now()-7*DAY,Date.now()+1,null),top=Object.entries(sumBy(sem,m=>m.produit)).sort((x,y)=>y[1]-x[1]).slice(0,6);
   const li=p=>{const s=st[p.id];return '<li>'+badge(p)+'<span class="en">'+esc(p.nom)+'</span><span class="ej '+s.etat+'">'+(s.stock<=0?"épuisé":isFinite(s.autonomie)?Math.floor(s.autonomie)+" j":"—")+'</span></li>'};
-  return '<div class="ecran"><div class="eh"><div><h1>'+esc(nm)+'</h1><p>'+now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+' · '+now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</p></div><div class="row"><button class="btn" data-act="ecranFs">Plein écran</button><button class="btn" data-act="ecranQuit">Quitter</button></div></div>'
+  return '<div class="ecran"><div class="eh"><div><h1>'+esc(nm)+'</h1><p>'+now.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"})+' · '+now.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+'</p></div><div class="row"><button class="btn" data-act="ecranFs">Plein écran</button><button class="btn" data-act="ecranQuit">Quitter</button></div></div>'+(lieux().length?'<div class="eres">'+schemaStocks(false)+'</div>':'')
    +'<div class="eg"><section class="ec crit"><h2>À commander tout de suite</h2>'+(urg.length?'<ul>'+urg.map(li).join("")+'</ul>':'<p class="eok">Rien d\'urgent.</p>')+'</section>'
    +'<section class="ec warn"><h2>À prévoir</h2>'+(bientot.length?'<ul>'+bientot.slice(0,10).map(li).join("")+'</ul>':'<p class="eok">Rien à prévoir.</p>')+'</section>'
    +'<section class="ec"><h2>Commandes attendues</h2>'+(enc.length?'<ul>'+enc.slice(0,8).map(c=>{const p=S.produits.get(c.produit)||{nom:"?"};return '<li><span class="en">'+esc(p.nom)+'</span><span class="ej">'+esc(fmtQ(p,c.qte))+'</span></li>'}).join("")+'</ul>':'<p class="eok">Aucune commande en cours.</p>')
@@ -3397,7 +3483,7 @@ function asaText(){const y=asaYear(),c=cfg(),rep=(c.asaRep||{})[y]||{},prev=(c.a
    si le problème est toujours là la semaine suivante, elle revient d'elle-même. */
 const wkNow=()=>Math.floor((Date.now()/DAY+3)/7);
 function alKey(k,t,x){const b=(String(t).match(/<b>([^<]*)<\/b>/)||[])[1]||String(t).replace(/<[^>]+>/g,"").slice(0,48);return (x&&x.a||k)+"|"+b}
-function alBox([k,t,x],key,fait){return '<div class="alert '+k+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
+function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(!fort&&(k==="crit"||k==="warn")?'<span class="astat">'+(k==="crit"?"Urgent":"À surveiller")+'</span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
 function aFaire(al){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W),done=L.filter(o=>F[o.key]===W);
   if(!L.length)return invDejaFait()?'<div class="alerts"><div class="alert info">Rien à faire : tout est au-dessus du point de commande.</div></div>':'';
   const mob=(window.innerWidth||0)<900,lim=mob&&todo.length>2&&!S.alAll?2:todo.length;
@@ -3423,11 +3509,12 @@ function tabBord(st0){
   const bud=num(cfg().budget),aCmd=ps.filter(p=>st[p.id].suggere>0&&st[p.id].moy>0).length,dCmd=Math.max(0,...ps.filter(p=>st[p.id].suggere>0&&st[p.id].moy>0).map(p=>st[p.id].nextOrder||0));
   {const enc=used?0:S.cmds.filter(c=>c.statut!=="recue").length,jr=(Date.now()-y0)/(365*DAY),pct=bud>0?dep/bud:0;
    let k='';
-   if(aCmd)k+='<button class="kpi kl" data-act="ctab" data-v="cmd"><span class="v">'+kIco("cmd")+aCmd+'</span><span class="k">produit'+(aCmd>1?"s":"")+(used?' à réassortir':' à commander')+' '+(dCmd?"d'ici le "+fmtDay(dCmd).replace(/\.$/,""):"maintenant")+'</span></button>';
+   const FT=cfg().faits||{},WT=wkNow(),aTodo=new Set(al.filter(a=>FT[alKey(...a)]!==WT).map(a=>a[2]&&a[2].a));
+   if(aCmd)k+='<button class="kpi kl" data-act="ctab" data-v="cmd"><span class="v">'+kIco("cmd")+aCmd+'</span><span class="k">'+(aTodo.has("alCmd")&&!used?'produit'+(aCmd>1?"s":"")+' dans la commande à passer':'produit'+(aCmd>1?"s":"")+(used?' à réassortir':' à commander')+' '+(dCmd?"d'ici le "+fmtDay(dCmd).replace(/\.$/,""):"maintenant"))+'</span></button>';
    if(enc)k+='<button class="kpi kl" data-act="ctab" data-v="cmd"><span class="v">'+kIco("enc")+enc+'</span><span class="k">commande'+(enc>1?"s":"")+' en cours</span></button>';
    if(!used&&bud>0)k+='<button class="kpi kl bud" data-act="goBilan"><span class="v">'+kIco("bud")+pcf(pct*100)+'</span><span class="k">du budget dépensé ('+eur(dep)+' sur '+eur(bud)+')</span><span class="bbar" role="img" aria-label="'+pcf(pct*100)+' du budget dépensé, '+pcf(jr*100)+' de l\'année écoulée"><i class="'+(pct>1?"crit":pct>jr+0.1?"warn":"")+'" style="width:'+Math.min(100,pct*100).toFixed(1)+'%"></i><s style="left:'+(jr*100).toFixed(1)+'%"></s></span></button>';
    else if(!used&&dep>0)k+='<button class="kpi kl" data-act="goBilan"><span class="v">'+kIco("bud")+eur(dep)+'</span><span class="k">dépensés cette année</span></button>';
-   if(!used){const nP=perimRisques(st).filter(x=>x.risque>0).length;if(nP)k+='<button class="kpi kl" data-act="goPerim"><span class="v">'+kIco("per")+nP+'</span><span class="k">lot'+(nP>1?"s":"")+' qui risque'+(nP>1?"nt":"")+' de périmer</span></button>'}
+   if(!used){const nP=perimRisques(st).filter(x=>x.risque>0).length;if(nP&&!aTodo.has("alDon"))k+='<button class="kpi kl" data-act="goPerim"><span class="v">'+kIco("per")+nP+'</span><span class="k">lot'+(nP>1?"s":"")+' qui risque'+(nP>1?"nt":"")+' de périmer</span></button>'}
    if(k)h+='<div class="kpis bk">'+k+'</div>'}
   const rank={crit:0,warn:1,good:2,mute:3};
   const sorted=[...ps].sort((x,y)=>{const a=st[x.id],b=st[y.id];const ra=a.stock<0?-1:rank[a.etat],rb=b.stock<0?-1:rank[b.etat];return ra-rb||(b.ess?1:0)-(a.ess?1:0)||a.autonomie-b.autonomie||x.nom.localeCompare(y.nom,"fr")});
@@ -4498,7 +4585,7 @@ document.addEventListener("click",async e=>{
   case "actPick":{const pp=S.pendPick;S.pendPick=null;setActivite(id,0);S.actOpen=false;if(sheet){drawSheet();focusDialog()}else{$("#layer").innerHTML="";if(pp)openPick(pp);else restoreFocus()}render();break}
   case "actClose":S.pendPick=null;if(sheet){drawSheet();focusDialog()}else{$("#layer").innerHTML="";restoreFocus()}break;
   case "vueLieu":S.vueLieu=id||null;render();break;
-  case "pick":openPick(id);break;
+  case "pick":{const L=[...document.querySelectorAll('#app .tile[data-act="pick"]')].filter(t=>t.dataset.id===id);S.pickFrom={id,i:Math.max(0,L.indexOf(b))};openPick(id);break}
   case "pickKit":openKit(id);break;
   case "kitAdd":{const K=kitsFromForm();K.push({id:"k"+uid().slice(0,8),nom:"Kit "+(K.length+1),items:[{p:"",q:1}],actif:true});await saveConfig({kits:K});break}
   case "kitDel":{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Sûr ? Toucher encore";break}await saveConfig({kits:kitsFromForm().filter(k=>k.id!==id)});toast("Kit supprimé");break}
@@ -4548,8 +4635,8 @@ document.addEventListener("click",async e=>{
   case "delCmd":await write("delete","commandes/"+id);toast("Commande annulée");break;
   case "recevoir":openReception(S.cmds.find(c=>c.id===id));break;
   case "rcOk":{const c=S.cmds.find(x=>x.id===id),p0=c&&S.produits.get(c.produit),q=Math.round(num(val("rcQ"))*(document.getElementById("rcM")&&val("rcM")==="carton"&&p0?p0.parCarton:1));if(!c||q<=0)break;const m={t:Date.now(),type:"reception",produit:c.produit,qte:q,lieu:val("rcL"),commande:c.id};if(val("rcD"))m.peremption=val("rcD");
-    const recu=recuOf(c)+q,mid=uid();$("#layer").innerHTML="";await write("set","mouvements/"+mid,m);if(S.isAdmin)await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":"partielle"});
-    if(S.view==="equipe")mesAdd({id:mid,t:m.t,prod:c.produit,nom:(p0||{}).nom||"?",saisi:fmtQ(p0||{},q),dest:"Livraison reçue"});toast("Livraison enregistrée : "+fmtQ(p0||{},q)+(recu<c.qte?" (il en manque encore)":""));render();break}
+    const recu=recuOf(c)+q,mid=uid(),st0=computeStats()[c.produit]||{},au0=st0.autonomie;$("#layer").innerHTML="";await write("set","mouvements/"+mid,m);if(S.isAdmin)await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":"partielle"});
+    if(S.view==="equipe")mesAdd({id:mid,t:m.t,prod:c.produit,nom:(p0||{}).nom||"?",saisi:fmtQ(p0||{},q),dest:"Livraison reçue"});toast("Livraison enregistrée : "+fmtQ(p0||{},q)+(recu<c.qte?" (il en manque encore)":""));livTank(c.produit,au0,st0.moy>0&&isFinite(au0)?au0+q/st0.moy:NaN);render();break}
   case "enAdd":{const p=S.produits.get(val("enP")),q=num(val("enQ"));if(!p||q<=0){toast("Indique une quantité");break}const o=val("enO"),u=Math.round(val("enM")==="carton"?q*(p.parCarton||1):q);
     if((o==="emprunt"||o==="rendu")&&!val("enA")){toast("Choisis l'asso");break}
     const m={t:Date.now(),type:"entree",produit:p.id,qte:u,lieu:val("enL"),origine:o};if(val("enA"))m.partenaire=val("enA");if(o==="emprunt")m.aRendre=true;if(val("enD"))m.peremption=val("enD");
