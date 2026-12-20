@@ -2577,6 +2577,11 @@ async function alertesTick(force){
   for(const [ks,b] of todo){try{const j=await relais({...base,...b});if(j.envoyes||j.deja)for(const k of ks)vus[k]=now}catch(e){break}}
   ls.set("alvus",vus)}
 setInterval(()=>{alertesTick().catch(()=>{})},5*60e3);setTimeout(()=>{alertesTick().catch(()=>{})},25e3);
+/* Réveil de la base : l'appli du responsable stock signale sa base au relais une fois toutes les 3 semaines,
+   avec la clé publique seulement. Le relais la réveille alors chaque matin, pour que Supabase ne la mette pas en pause. */
+async function reveilSignaler(){if(!alDispo()||!S.isAdmin||!navigator.onLine||S.dbState!=="ok")return;const t=ls.get("reveilSig",0);if(Date.now()-t<21*DAY)return;
+  try{const j=await relais({action:"signaler"});if(j&&j.ok)ls.set("reveilSig",Date.now())}catch(e){}}
+setTimeout(()=>{reveilSignaler()},40e3);
 function alertesPanel(inWizard){
   if(!window.SKB)return inWizard?"":'<div class="panel" style="margin-top:14px"><h2>Alertes par e-mail</h2><p class="note">Un mail quand l\'équipe signale une rupture, quand un produit sera épuisé avant la prochaine livraison, et un récap « Météo du stock » chaque semaine, toutes les deux semaines ou chaque mois : ce qu\'il faut commander, les réassorts à faire, les activités sans saisie et la prochaine commande prévue. Dans la démo, aucun mail n\'est envoyé.</p></div>';
   if(!RELAIS)return "";

@@ -231,6 +231,8 @@ async function avance(jeton: string, lien: string) {
       await maj(id, { etat: "fini", cle: pub.api_key, jeton: null });
       // la base est désormais reconnue par le relais d'alertes
       await sb.from("bases_connues").upsert({ ref, source: "connecter" }, { onConflict: "ref", ignoreDuplicates: true });
+      // et réveillée chaque matin : on garde sa clé publique (jamais la secrète) pour une lecture minuscule
+      await sb.from("bases_connues").update({ cle_pub: pub.api_key }).eq("ref", ref);
       return json({ etape: "fini", ref, cle: pub.api_key, reprise });
     }
     return echec("État inconnu.");

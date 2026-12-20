@@ -70,8 +70,11 @@ Un CAARUD peut partager son catalogue avec un autre via **Exports › Modèle po
 
 - **Hors connexion** : les saisies sont gardées sur le téléphone et envoyées dès le retour du réseau.
 - **Pause du projet gratuit** : Supabase met en pause un projet gratuit resté **7 jours sans aucune activité**.
-  Avec une utilisation normale, cela n'arrive pas. Sinon, cliquez sur **Restore project** dans Supabase : aucune donnée n'est perdue.
-  Pour l'éviter complètement, envoyez l'identifiant de votre projet et votre clé anon aux mainteneurs de Stockaarud : une tâche réveille alors votre base chaque matin.
+  Pour l'éviter, le service de Stockaarud réveille votre base chaque matin, sans rien à faire : une base créée avec
+  **Connecter Supabase** est inscrite tout de suite, une base installée à la main dès que le responsable stock ouvre l'appli.
+  Seule la clé publique de la base est gardée, jamais la clé secrète ; le réveil ne lit aucune donnée.
+  Si la base ne répond plus 3 jours de suite, les adresses inscrites aux alertes reçoivent un mail. Il suffit alors de
+  cliquer sur **Restore project** dans Supabase : aucune donnée n'est perdue.
 - **Sauvegardes** : dans **Réglages › Sauvegarde et remise à zéro**, exportez régulièrement le fichier de sauvegarde, par exemple une fois par mois.
 - **Limites gratuites** : 500 Mo de données et 1 Go de photos, très au-delà des besoins d'un CAARUD.
 - **Mises à jour** : elles arrivent toutes seules. Les téléphones prennent la nouvelle version à la prochaine ouverture.

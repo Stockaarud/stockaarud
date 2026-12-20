@@ -83,6 +83,13 @@ insert into public.bases_connues (ref, source, cree_at)
   select distinct ref, 'ancien', now() - interval '30 days' from public.abonnes_bases where ref ~ '^[a-z0-9]{20}$'
 on conflict do nothing;
 
+-- 2 bis. Réveil quotidien des bases (décembre 2026) : la clé PUBLIQUE de chaque base (jamais la clé secrète),
+--    pour que le relais fasse chaque matin une lecture minuscule et que Supabase ne mette pas le projet en pause.
+alter table public.bases_connues add column if not exists cle_pub text;
+alter table public.bases_connues add column if not exists reveil_at timestamptz;
+alter table public.bases_connues add column if not exists reveil_ok boolean;
+alter table public.bases_connues add column if not exists echecs int not null default 0;
+
 -- 3. Départs de « Connecter Supabase » comptés par appareil (empreinte de l'adresse, jamais l'adresse elle-même).
 alter table public.connexions add column if not exists ip text;
 create index if not exists connexions_ip on public.connexions (ip, cree_at);

@@ -4,7 +4,7 @@ on:
     - cron: "17 5 * * *"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -24,12 +24,25 @@ jobs:
             [ "$code" = "200" ] || fail=1
           done <<< "$BASES"
           exit $fail
-      - name: Réveiller le service des mails d'alerte
+      - name: Réveiller le service des mails et toutes les bases des CAARUD
         if: always()
         run: |
-          # une demande de confirmation sans jeton valable : le service lit sa base et répond « inconnu ».
-          # Ça suffit à compter comme de l'activité, et Supabase ne le met plus en pause.
-          r=$(curl -s -m 30 -X POST "https://apoepftykwoztrrjtjyx.supabase.co/functions/v1/alertes" \
-            -H "Content-Type: application/json" -d '{"action":"confirmer","token":"eveil"}')
-          echo "service des mails : $r"
-          echo "$r" | grep -q '"etat"' || { echo "Le service des mails ne répond plus : ouvrir Supabase (compte stockaarud), projet stockaarud-relais, Resume project."; exit 1; }
+          # Le relais fait une lecture minuscule dans chaque base connue (clé publique seulement),
+          # et dans la sienne au passage : Supabase ne met plus en pause ni le relais ni les bases.
+          r=$(curl -s -m 120 -X POST "https://apoepftykwoztrrjtjyx.supabase.co/functions/v1/alertes" \
+            -H "Content-Type: application/json" -d '{"action":"reveil"}')
+          echo "relais : $r"
+          echo "$r" | grep -q '"ok":true' || { echo "Le service des mails ne répond plus : ouvrir Supabase (compte stockaarud), projet stockaarud-relais, Resume project."; exit 1; }
+
+      # GitHub coupe les tâches planifiées d'un dépôt public resté 60 jours sans activité :
+      # une minuscule mise à jour le 1er de chaque mois garde le dépôt actif.
+      - name: Garder le dépôt actif (le 1er du mois)
+        if: github.event_name == 'schedule'
+        run: |
+          if [ "$(date -u +%d)" = "01" ]; then
+            git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" repo && cd repo
+            date -u +%FT%TZ > .github/dernier-passage
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add .github/dernier-passage && git commit -qm "Passage mensuel automatique" && git push -q
+          fi

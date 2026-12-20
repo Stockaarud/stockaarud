@@ -167,6 +167,82 @@ async function abonner(email: string, caarud: string, ref: string) {
   return "attente";
 }
 
+// ---------- Réveil quotidien des bases ----------
+// Supabase met en pause un projet gratuit resté 7 jours sans activité. Chaque matin, une tâche GitHub appelle
+// l'action « reveil » : le relais fait une lecture minuscule dans chaque base connue (avec sa clé PUBLIQUE).
+// Une base qui ne répond plus 3 jours de suite : ses adresses d'alerte confirmées reçoivent un mail, une fois par semaine.
+const REVEIL_ECART_H = 6;   // une tournée toutes les 6 h au plus, même si quelqu'un appelle l'action en boucle
+const REVEIL_MAX = 300;     // bases par tournée
+// Seule une clé publique est acceptée : « sb_publishable_… », ou un ancien jeton anon (rôle « anon » dans le jeton).
+function clePublique(k: string) {
+  if (/^sb_publishable_[A-Za-z0-9_-]{10,200}$/.test(k)) return k;
+  const m = /^eyJ[A-Za-z0-9_-]+\.([A-Za-z0-9_-]+)\.[A-Za-z0-9_-]+$/.exec(k);
+  if (!m || k.length > 600) return "";
+  try {
+    const pl = JSON.parse(atob(m[1].replace(/-/g, "+").replace(/_/g, "/")));
+    return pl?.role === "anon" ? k : "";
+  } catch (_) { return ""; }
+}
+async function pingBase(ref: string, cle: string) {
+  for (const fn of ["ping", "mon_role"]) {
+    try {
+      const r = await fetch(`https://${ref}.supabase.co/rest/v1/rpc/${fn}`, {
+        method: "POST", headers: { apikey: cle, authorization: "Bearer " + cle, "content-type": "application/json" }, body: "{}",
+        signal: AbortSignal.timeout(15000),
+      });
+      await r.body?.cancel();
+      if (r.ok) return true;
+      if (r.status !== 404) return false; // 404 : base installée avant la fonction ping, on essaie mon_role
+    } catch (_) { return false; }
+  }
+  return false;
+}
+async function reveil() {
+  const { data: der } = await sb.from("bases_connues").select("reveil_at").not("reveil_at", "is", null).order("reveil_at", { ascending: false }).limit(1).maybeSingle();
+  if (der?.reveil_at && der.reveil_at > depuis(REVEIL_ECART_H)) return json({ ok: true, deja: true });
+  const { data: L } = await sb.from("bases_connues").select("ref, cle_pub, echecs").not("cle_pub", "is", null).limit(REVEIL_MAX);
+  const res = { bases: 0, repondent: 0, ko: 0, prevenus: 0 };
+  const now = new Date().toISOString();
+  const tous = (L ?? []) as { ref: string; cle_pub: string; echecs: number }[];
+  for (let i = 0; i < tous.length; i += 10) {
+    await Promise.all(tous.slice(i, i + 10).map(async (b) => {
+      res.bases++;
+      const ok = await pingBase(b.ref, b.cle_pub);
+      const echecs = ok ? 0 : (b.echecs || 0) + 1;
+      await sb.from("bases_connues").update({ reveil_at: now, reveil_ok: ok, echecs }).eq("ref", b.ref);
+      if (ok) { res.repondent++; return; }
+      res.ko++;
+      if (echecs >= 3 && (await prevenirPause(b.ref))) res.prevenus++;
+    }));
+  }
+  await menage();
+  return json({ ok: true, ...res });
+}
+async function prevenirPause(ref: string) {
+  const sem = Math.floor(Date.now() / (7 * 864e5));
+  const { data: dest } = await sb.from("abonnes_bases").select("email").eq("ref", ref).not("confirme_at", "is", null).limit(5);
+  let n = 0;
+  for (const d of dest ?? []) {
+    const { data: a } = await sb.from("abonnes").select("email, token").eq("email", d.email).maybeSingle();
+    if (!a) continue;
+    const { error } = await sb.from("envois").insert({ cle: [ref, "pause", sem, a.email].join("|"), email: a.email, type: "pause" });
+    if (error) continue; // déjà prévenu cette semaine
+    const corps = p(`Depuis 3 jours, la base de données de ton CAARUD ne répond plus. Le plus souvent, c'est Supabase qui l'a mise en pause.`) +
+      p(`<b>Pour la relancer :</b> connecte-toi sur supabase.com avec le compte qui a créé la base, ouvre le projet (identifiant <b>${esc(ref)}</b>) et clique sur « Resume project ». Aucune donnée n'est perdue.`) +
+      p(`Tant qu'elle est en pause, l'équipe ne peut plus enregistrer de sorties en ligne.`);
+    const pied = `Tu reçois ce message parce que cette adresse est inscrite aux alertes de stock de ce CAARUD dans Stockaarud. <a href="${PAGE}?stop=${a.token}" style="color:#5a5a50">Ne plus rien recevoir</a>.`;
+    try {
+      await brevo(a.email, "Stockaarud : ta base de données est en pause", gabarit("Ta base Stockaarud ne répond plus", corps, pied),
+        `Depuis 3 jours, la base Stockaarud de ton CAARUD ne répond plus (projet ${ref}). Connecte-toi sur supabase.com, ouvre le projet et clique sur « Resume project ». Aucune donnée n'est perdue.\n\nNe plus rien recevoir : ${PAGE}?stop=${a.token}`);
+      n++;
+    } catch (e) {
+      await sb.from("envois").delete().eq("cle", [ref, "pause", sem, a.email].join("|"));
+      console.error(String(e));
+    }
+  }
+  return n > 0;
+}
+
 type Mail = { sujet: string; titre: string; corps: string; texte: string };
 function composer(type: string, caarud: string, data: any): Mail | null {
   const nom = caarud || "ton CAARUD";
@@ -316,6 +392,7 @@ Deno.serve(async (req: Request) => {
       await sb.from("abonnes").update({ confirme_at: now }).eq("email", a.email).is("confirme_at", null);
       return json({ etat: "confirme" });
     }
+    if (b.action === "reveil") return await reveil();
     const qui = await appelant(req, b);
     if (!qui) return json({ erreur: "appli non reconnue : reconnecte-toi à ta base Stockaarud" }, 401);
     if (b.action === "abonner") {
@@ -331,6 +408,14 @@ Deno.serve(async (req: Request) => {
       return json({ etats: out });
     }
     if (b.action === "envoyer") return await envoyer(b, qui.ref);
+    if (b.action === "signaler") {
+      // l'appli d'un responsable stock signale sa base une fois par mois : elle sera réveillée chaque matin
+      if (qui.role !== "coordo") return json({ ok: false });
+      const cle = clePublique(req.headers.get("apikey") ?? "");
+      if (!cle) return json({ ok: false, erreur: "clé publique attendue" }, 400);
+      await sb.from("bases_connues").update({ cle_pub: cle }).eq("ref", qui.ref);
+      return json({ ok: true });
+    }
     return json({ erreur: "action inconnue" }, 400);
   } catch (e) {
     console.error(String(e));
