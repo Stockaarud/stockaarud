@@ -199,14 +199,32 @@ function composer(type: string, caarud: string, data: any): Mail | null {
     const d = jour(data?.date);
     let corps = p(`L'état du stock de <b>${esc(nom)}</b>${d ? ", calculé le " + esc(d) : ""}.`);
     if (R.length) corps += p(`<b>Ruptures signalées par l'équipe :</b> ${R.map(esc).join(", ")}.`);
+    // ajouts de décembre 2026 : réassorts, activités sans saisie, prochaine commande, la semaine (ignorés s'ils manquent)
+    const RA = (Array.isArray(data?.reassorts) ? data.reassorts : []).slice(0, 6).map((x: any) => ({
+      lieu: propre(x?.lieu, 40), depuis: propre(x?.depuis, 40),
+      produits: (Array.isArray(x?.produits) ? x.produits : []).slice(0, 8).map((y: any) => propre(y)).filter(Boolean) })).filter((x: any) => x.lieu && x.produits.length);
+    const MU = (Array.isArray(data?.muettes) ? data.muettes : []).slice(0, 10).map((x: any) => ({ nom: propre(x?.nom, 40), j: Math.round(Number(x?.jours) || 0) })).filter((x: any) => x.nom && x.j > 0);
+    const PR = data?.prochaine ? jour(data.prochaine.date) : "";
+    const SE = data?.semaine && Number(data.semaine.saisies) > 0 ? { n: Math.round(Number(data.semaine.saisies)), u: Math.round(Number(data.semaine.unites) || 0) } : null;
+    const nb = (n: number) => n.toLocaleString("fr-FR");
+    if (SE) corps += p(`Ces 7 derniers jours : <b>${nb(SE.u)}</b> unités sorties du stock, en ${nb(SE.n)} saisie${SE.n > 1 ? "s" : ""}.`);
+    if (PR) corps += p(`<b>Prochaine commande prévue :</b> ${esc(PR)}.`);
     if (U.length) corps += `<h2 style="font-size:15px;margin:16px 0 4px;color:#c0392b">Urgent : à commander tout de suite</h2>` + liste(U.map((x: any) => ligne(x.nom, jours(x.j), "#c0392b")));
     if (W.length) corps += `<h2 style="font-size:15px;margin:16px 0 4px;color:#b9770e">À prévoir</h2>` + liste(W.map((x: any) => ligne(x.nom, jours(x.j), "#e0a100")));
+    if (RA.length) corps += `<h2 style="font-size:15px;margin:16px 0 4px;color:#1f4d3a">Réassort à faire</h2>` +
+      RA.map((x: any) => p(`<b>${esc(x.lieu)}</b>${x.depuis ? " (à prendre dans " + esc(x.depuis) + ")" : ""} : ${x.produits.map(esc).join(", ")}.`)).join("");
+    if (MU.length) corps += `<h2 style="font-size:15px;margin:16px 0 4px;color:#b9770e">Activités sans saisie</h2>` +
+      p(MU.map((x: any) => `<b>${esc(x.nom)}</b> : rien de noté depuis ${x.j} jours`).join("<br>") + `<br><span style="font-size:13px;color:#5a5a50">Oubli de saisie, ou activité en pause ? Les alertes de stock en dépendent.</span>`);
     corps += p(`<span style="display:inline-block;width:10px;height:10px;background:#2e7d4f;margin:16px 8px 0 0"></span>${ok} produit${ok > 1 ? "s" : ""} tranquille${ok > 1 ? "s" : ""}.`);
-    if (!U.length && !W.length && !R.length) corps += p(`Rien à commander pour l'instant.`);
+    if (!U.length && !W.length && !R.length && !RA.length) corps += p(`Rien à commander pour l'instant.`);
     return { sujet: `Météo du stock : ${U.length} urgent${U.length > 1 ? "s" : ""}, ${W.length} à prévoir (${nom})`, titre: "La météo du stock", corps,
       texte: `Météo du stock de ${nom}${d ? " (" + d + ")" : ""}\n` + (R.length ? `Ruptures signalées : ${R.join(", ")}\n` : "") +
         (U.length ? `Urgent :\n` + U.map((x: any) => `- ${x.nom} : ${jours(x.j)}`).join("\n") + "\n" : "") +
-        (W.length ? `À prévoir :\n` + W.map((x: any) => `- ${x.nom} : ${jours(x.j)}`).join("\n") + "\n" : "") + `${ok} produit(s) tranquille(s).\n${APP}` };
+        (W.length ? `À prévoir :\n` + W.map((x: any) => `- ${x.nom} : ${jours(x.j)}`).join("\n") + "\n" : "") +
+        (RA.length ? `Réassort à faire :\n` + RA.map((x: any) => `- ${x.lieu} : ${x.produits.join(", ")}`).join("\n") + "\n" : "") +
+        (MU.length ? `Activités sans saisie :\n` + MU.map((x: any) => `- ${x.nom} : ${x.j} jours`).join("\n") + "\n" : "") +
+        (PR ? `Prochaine commande prévue : ${PR}\n` : "") + (SE ? `Ces 7 derniers jours : ${SE.u} unités sorties, ${SE.n} saisies\n` : "") +
+        `${ok} produit(s) tranquille(s).\n${APP}` };
   }
   return null;
 }

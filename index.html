@@ -910,6 +910,17 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 .rank button{grid-template-columns:minmax(0,1.3fr) minmax(0,2fr) 7.2em}.rank .v{text-align:right}
 @media (max-width:600px){.rank button{grid-template-columns:minmax(0,1fr) 7.2em}}
 @media (max-width:480px){.brand .bt{gap:0}.brand .wm{font-size:1rem}.brand{align-items:center}}
+.afh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 6px}.afh h2{margin:0;font-size:1.125rem}.afn{font-size:0.8438rem;color:var(--muted);font-weight:600}
+.afait{flex:none;position:relative;width:26px;height:26px;padding:0;border:2px solid currentColor;border-radius:7px;background:var(--surface);color:var(--fg);cursor:pointer;display:grid;place-items:center;align-self:center}
+.afait::after{content:"";position:absolute;inset:-10px}
+.afait svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+@media (hover:hover){.afait:hover svg{opacity:.35}}.afait[aria-checked="true"] svg{opacity:1}.afait[aria-checked="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.alert.fait{opacity:.7}.alert.fait>span{text-decoration:line-through;text-decoration-thickness:1px}
+.afdone{margin-top:8px}.afdone>summary{cursor:pointer;font-weight:700;font-size:0.875rem;min-height:44px;display:flex;align-items:center;color:var(--muted)}
+.afdone .alerts{margin-top:4px}
+.plusl{display:grid;gap:2px;margin-top:8px}.plusi{display:flex;align-items:center;gap:14px;padding:10px 2px;border-top:1px solid var(--line);cursor:pointer}.plusi:first-child{border-top:0}.plusi>span{flex:1;min-width:0;display:grid;gap:2px}.plusi small{color:var(--muted);font-size:0.8438rem;line-height:1.35}.plusi input{flex:none}
+.regback .btn{white-space:nowrap;flex:none}
+.icsrow{gap:8px 12px;margin-top:12px;align-items:center}.icsrow .note{flex:1 1 16em;min-width:0;margin:0}
 </style>
 </head>
 <body>
@@ -1080,7 +1091,7 @@ const fourn=p=>p&&(cfg().fournisseurs||[]).find(f=>f.id===p.fournisseurId);
 const delaiOf=p=>{const f=fourn(p);return f?num(f.delai,7):num(p&&p.delai,7)};
 const fournNom=p=>{const f=fourn(p);return f?f.nom:(p&&p.fournisseur)||""};
 function coefAt(t,p,list){let k=1;const iso=new Date(t).toISOString().slice(0,10),md=iso.slice(5);
-  for(const s of list||cfg().saisons||[]){if(!s.debut||!s.fin)continue;if(s.categorie&&p&&s.categorie!==p.categorie)continue;
+  for(const s of list||(plusOn("saison")?cfg().saisons:null)||[]){if(!s.debut||!s.fin)continue;if(s.categorie&&p&&s.categorie!==p.categorie)continue;
     let inside;if(s.annuel){const a=s.debut.slice(5),b=s.fin.slice(5);inside=a<=b?(md>=a&&md<=b):(md>=a||md<=b)}else inside=iso>=s.debut&&iso<=s.fin;
     if(inside)k*=Math.max(0.05,1+num(s.pct)/100)}return k}
 function demand(p,moy,days,from){let t=0;const now=Date.now();from=from||0;for(let i=from;i<from+Math.ceil(days);i++)t+=coefAt(now+i*DAY,p);return moy*t}
@@ -1116,7 +1127,7 @@ function rendusSet(){return new Set(allMvts().filter(x=>x.pret).map(x=>x.pret))}
 const TERRAIN=new Set(["passage","recup"]);
 /* Passages et matériel récupéré : dernière valeur connue (envoyée ou encore en attente) */
 function terrainAll(){const m=new Map((S.terrain||[]).map(x=>[x.id,x]));for(const o of S.queue){if(!o.path.startsWith("mouvements/"))continue;const id=o.path.split("/")[1];if(o.op==="delete")m.delete(id);else if(o.op==="set"&&o.data&&TERRAIN.has(o.data.type))m.set(id,{id,...o.data})}return [...m.values()]}
-const terrainOn=k=>!!((cfg().terrain||{})[k]);
+const terrainOn=k=>plusOn("passages")&&!!((cfg().terrain||{})[k]);
 function devId(){let d=ls.get("dev",null);if(!d){d=uid().slice(-6);ls.set("dev",d)}return d}
 const passId=(act,day)=>"pas-"+devId()+"-"+(day||today())+"-"+act;
 function passagesEff(){const A=terrainAll().filter(x=>x.type==="passage"),imp=new Set(A.filter(x=>x.importe).map(x=>x.jour+"|"+x.activite)),M=A.filter(x=>/^\d{4}-\d{2}$/.test(x.mois||"")&&num(x.qte,0)>0),mA=new Set(M.map(x=>x.mois+"|"+x.activite)),mT=new Set(M.filter(x=>x.activite==="_tout").map(x=>x.mois));
@@ -1129,7 +1140,7 @@ function passMoisUI(){const mo=S.passMois||new Date(Date.now()-15*864e5).toISOSt
    +'</div><div class="row" style="margin-top:8px"><button class="btn primary" data-act="passMoisOk">Enregistrer ce mois</button></div>'
    +(deja.length?'<p class="note" style="margin-top:6px">Déjà saisis : '+deja.map(m=>'<button class="lire" data-act="passMoisVoir" data-v="'+esc(m)+'">'+esc(MOIS[+m.slice(5)-1]||"")+' '+esc(m.slice(0,4))+'</button>').join(" · ")+'. Un mois saisi ici remplace les chiffres jour par jour du même mois.</p>':'<p class="note" style="margin-top:6px">Laisse vide ce que tu ne sais pas. Un mois saisi ici remplace les chiffres jour par jour du même mois.</p>')}
 /* Kits maison : un kit est une recette (ex. 1 pipe + 2 grilles + 2 embouts). Le noter retire chaque produit du stock. */
-function kitsActifs(){return (cfg().kits||[]).filter(k=>k.actif!==false&&(k.items||[]).some(i=>S.produits.get(i.p)&&num(i.q,0)>0))}
+function kitsActifs(){return (plusOn("kits")?cfg().kits||[]:[]).filter(k=>k.actif!==false&&(k.items||[]).some(i=>S.produits.get(i.p)&&num(i.q,0)>0))}
 function kitItems(k){return (k.items||[]).filter(i=>S.produits.get(i.p)&&num(i.q,0)>0)}
 function kitCompo(k){return kitItems(k).map(i=>{const q=num(i.q,1);return (q>1?q+" ":"")+S.produits.get(i.p).nom}).join(" + ")}
 function kitPossible(k,st){let m=Infinity;for(const i of kitItems(k)){const s=st[i.p];const sl=s?(s.byLieu[S.lieu]||0):0;m=Math.min(m,Math.floor(Math.max(0,sl)/num(i.q,1)))}return m===Infinity?0:m}
@@ -1439,7 +1450,7 @@ function typingIn(){const a=document.activeElement;if(!a||!a.closest||!a.closest
 function render(force){if(!force&&typingIn()){S.pendingRender=true;return}if(raf&&!force)return;if(raf){cancelAnimationFrame(raf);raf=0}raf=requestAnimationFrame(()=>{raf=0;if(!force&&typingIn()){S.pendingRender=true;return}S.pendingRender=false;draw()})}
 document.addEventListener("focusout",()=>{if(S.pendingRender)setTimeout(()=>{if(!typingIn()&&S.pendingRender){S.pendingRender=false;render()}},0)});
 const PG_T={bord:"Tableau de bord",cmd:"Commandes",stats:"Statistiques",prev:"Prévisions",mvt:"Mouvements",inv:"Inventaire",reg:"Réglages"};
-function pageTitle(){const t=S.view==="coordo"?(PG_T[S.ctab||"bord"]||"Gestion"):"Noter une sortie";let h=document.getElementById("pgT");if(!h){h=document.createElement("h1");h.id="pgT";h.className="sr";const a=document.getElementById("app");a.parentNode.insertBefore(h,a)}if(h.textContent!==t)h.textContent=t;const d=t+" · Stockaarud";if(document.title!==d)document.title=d}
+function pageTitle(){const t=S.view==="coordo"?(PG_T[S.ctab||"bord"]||"Responsable stock"):"Noter une sortie";let h=document.getElementById("pgT");if(!h){h=document.createElement("h1");h.id="pgT";h.className="sr";const a=document.getElementById("app");a.parentNode.insertBefore(h,a)}if(h.textContent!==t)h.textContent=t;const d=t+" · Stockaarud";if(document.title!==d)document.title=d}
 function draw(){
   pageTitle();
   syncCats();
@@ -1462,8 +1473,8 @@ function draw(){
   if(S.view==="coordo"&&!coordoOK())S.view="equipe";
   if(S.view==="equipe"&&!S.wizAuto&&!S.wizSkip&&coordoOK()&&wizardNeeded()){S.wizAuto=1;S.view="coordo";S.wiz=S.wiz||1}
   const canC=S.isAdmin||!S.db;
-  $("#hdrBtn").innerHTML=S.view==="coordo"?'<button class="hbtn" data-act="view" data-v="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15.5 5.3a3 3 0 0 1 0 5.6M17.5 14.4c1.6.7 2.6 2.2 3 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="hlong">Écran de l\'équipe</span><span class="hshort">Équipe</span></button>'
-    :(canC?'<button class="hbtn" data-act="goCoordo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>Gestion</button>':'');
+  $("#hdrBtn").innerHTML=S.view==="coordo"?'<button class="hbtn" data-act="view" data-v="equipe"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M15.5 5.3a3 3 0 0 1 0 5.6M17.5 14.4c1.6.7 2.6 2.2 3 4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span class="hlong">L\'équipe</span><span class="hshort">L\'équipe</span></button>'
+    :(canC?'<button class="hbtn" data-act="goCoordo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg><span class="hlong">Responsable stock</span><span class="hshort">Responsable</span></button>':'');
   const st=S.qFast&&draw.st?draw.st:computeStats();draw.st=st;S.qFast=false;
   const keepX={};document.querySelectorAll(".subnav,.tw,.svnav,.chips").forEach((el,i)=>{keepX[(el.className)+i]=el.scrollLeft});
   paintAct();
@@ -1550,7 +1561,7 @@ function matches(p,q){
   return words.some(w=>w.includes(q)||w.split(/[\s'-]+/).some(t=>t.startsWith(q)||(q.length>=4&&lev(t.slice(0,q.length+1),q)<=1)));
 }
 /* Activité : retenue pour la journée, affichée en grand avec des flèches, et une couleur par activité */
-function actCycle(){return activitesActives().map(a=>a.id).concat(["__dep"],lieux().length>1?["__trans"]:[],["__perte"])}
+function actCycle(){return activitesActives().map(a=>a.id).concat(plusOn("partenaires")?["__dep"]:[],lieux().length>1?["__trans"]:[],["__perte"])}
 function actLabel(id){return id==="__dep"?"Prêt / don à une asso":id==="__trans"?"Vers un autre lieu":id==="__perte"?"Perte / casse":actNom(id)}
 function actColor(id){if(id==="__perte")return "var(--crit)";if(id==="__dep"||id==="__trans")return "var(--muted)";const A=activitesActives(),a=A.find(x=>x.id===id);if(a&&a.couleur)return a.couleur;const i=A.findIndex(x=>x.id===id);return "var("+["--c1","--c2","--c3","--c4","--c5","--c6"][(i<0?0:i)%6]+")"}
 function setActivite(id,dir){if(String(id).startsWith("__")&&S.activite&&!String(S.activite).startsWith("__"))S.actPrev=S.activite;S.activite=id;S.actDir=dir||0;ls.set("activite",id);ls.set("activiteJour",today());
@@ -1608,7 +1619,7 @@ function viewEquipe(st){
   if(!S.lieu||!L.find(l=>l.id===S.lieu))S.lieu=(principal()||{}).id;
   let h=dbBanner();
   if((S.dbState==="loading"||S.dbState==="slow")&&!S.produits.size)return h+'<div class="label" style="color:var(--muted);font-weight:400">Chargement du stock…</div><div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>';
-  if(!S.config&&S.dbState==="ok")h+='<div class="empty">Stockaarud n\'est pas encore configuré. Le responsable stock ajoute les activités et le matériel dans l\'espace gestion, puis l\'équipe peut saisir ses sorties ici.'+(S.isAdmin?'<button class="btn primary" style="margin-top:10px" data-act="wzStart">Lancer l\'installation guidée</button>':'')+'</div>';
+  if(!S.config&&S.dbState==="ok")h+='<div class="empty">Stockaarud n\'est pas encore configuré. Le responsable stock ajoute les activités et le matériel dans l\'espace du responsable stock, puis l\'équipe peut saisir ses sorties ici.'+(S.isAdmin?'<button class="btn primary" style="margin-top:10px" data-act="wzStart">Lancer l\'installation guidée</button>':'')+'</div>';
   if(L.length>1)h+='<div class="label">Où es-tu ?</div><div class="chips">'+L.map(l=>'<button class="chip lieuchip" data-act="lieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.lieu===l.id)+'"><span>'+esc(l.nom)+'<small>'+lieuKind(l)+'</small></span></button>').join("")+'</div><p class="note" style="margin-top:6px">Le matériel est pris dans ce stock. Ce téléphone s\'en souvient.</p>';
   const has=S.activite&&actCycle().includes(S.activite);h+=actBar()+(has?terrainBar():'');
   if(!acts.length&&S.config)h+='<p class="note">Aucune activité pour l\'instant : le responsable stock les crée dans Réglages.</p>';
@@ -1832,10 +1843,10 @@ function sha256js(str){const K=[],H=[];let n=2;const isP=x=>{for(let i=2;i*i<=x;
 async function sha(t){try{if(crypto&&crypto.subtle){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}}catch(e){}return sha256js(t)}
 function coordoOK(){if(!S.db)return true;if(!S.isAdmin)return false;if(!S.secretLoaded)return false;if(!S.secret||!S.secret.hash)return true;return (ls.get("coordoKey",null)||S.unlockKey)===S.secret.hash}
 function goCoordo(){
-  if(S.db&&!S.isAdmin){toast(window.SKB?"Cet appareil est connecté en équipe. Pour l'espace gestion, déconnecte-le (en bas de l'écran) puis connecte-toi avec un compte responsable stock.":"L'espace gestion est réservé aux responsables stock.");return}
+  if(S.db&&!S.isAdmin){toast(window.SKB?"Cet appareil est connecté en équipe. Pour l'espace du responsable stock, déconnecte-le (en bas de l'écran) puis connecte-toi avec un compte responsable stock.":"L'espace du responsable stock lui est réservé.");return}
   if(S.db&&!S.secretLoaded){toast("Un instant, chargement…");return}
   if(coordoOK()){S.view="coordo";ls.set("view","coordo");render();return}
-  $("#layer").innerHTML='<div class="sheet-back enter" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Code de l\'espace gestion"><form class="codebox" id="codeForm"><h2>Espace gestion</h2><p class="note" style="margin:0">Entre le code de l\'espace gestion. Il sera retenu sur cet appareil.</p><input id="codeIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code"><div class="err" id="codeErr"></div><button class="btn primary big" type="submit">Ouvrir</button><button class="btn big" type="button" data-act="closeLayer">Annuler</button></form></div></div>';
+  $("#layer").innerHTML='<div class="sheet-back enter" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Code de l\'espace du responsable stock"><form class="codebox" id="codeForm"><h2>Espace responsable stock</h2><p class="note" style="margin:0">Entre le code de l\'espace du responsable stock. Il sera retenu sur cet appareil.</p><input id="codeIn" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Code"><div class="err" id="codeErr"></div><button class="btn primary big" type="submit">Ouvrir</button><button class="btn big" type="button" data-act="closeLayer">Annuler</button></form></div></div>';
   setTimeout(()=>{const i=$("#codeIn");if(i)i.focus()},50);
 }
 async function checkCode(){const v=val("codeIn").trim(),box=$("#codeForm");if(!v)return;const h=await sha(S.secret.salt+v);
@@ -1934,7 +1945,7 @@ function accesPanel(){
 }
 function codePanel(){
   const has=S.secret&&S.secret.hash;
-  return '<div class="panel" style="margin-top:12px"><h2>Accès à la gestion</h2><p class="note">L\'espace gestion est réservé '+(window.SKB?"aux responsables stock. ":"aux comptes qui ont l\'accès Éditeur (menu Partager). ")+(has?'Un code le protège en plus sur les appareils partagés, comme la tablette du garage : il est demandé une fois par appareil.':'Tu peux ajouter un code, utile si un appareil partagé est connecté avec ton compte.')+'</p>'
+  return '<div class="panel" style="margin-top:12px"><h2>Accès responsable stock</h2><p class="note">L\'espace du responsable stock est réservé '+(window.SKB?"aux responsables stock. ":"aux comptes qui ont l\'accès Éditeur (menu Partager). ")+(has?'Un code le protège en plus sur les appareils partagés, comme la tablette du garage : il est demandé une fois par appareil.':'Tu peux ajouter un code, utile si un appareil partagé est connecté avec ton compte.')+'</p>'
    +'<div class="form" style="margin-top:10px"><label>'+(has?"Nouveau code":"Code")+' (4 à 8 chiffres)<input id="ncode" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><label>Confirmer<input id="ncode2" type="password" inputmode="numeric" maxlength="8" autocomplete="new-password"></label><button class="btn primary" data-act="setCode">'+(has?"Changer le code":"Définir le code")+'</button></div>'
    +(has?'<div class="row" style="margin-top:10px"><button class="btn" data-act="lockDevice">Verrouiller cet appareil</button><button class="btn danger" data-act="delCode">Supprimer le code</button></div>':'')+'</div>';
 }
@@ -2550,9 +2561,11 @@ const alDispo=()=>!!(RELAIS&&window.SKB&&!window.SKB.local&&alRef());
 async function relais(body){const au=window.SKB&&window.SKB.relaisAuth?await window.SKB.relaisAuth():null;if(!au)throw new Error("Connecte-toi à ta base pour utiliser les alertes");
   const r=await fetch(RELAIS,{method:"POST",headers:{"content-type":"application/json",...au},body:JSON.stringify({ref:alRef(),...body})});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.erreur||("relais "+r.status));return j}
 const alMeteo=()=>{const st=computeStats(),ps=prodsActifs().filter(p=>st[p.id].moy>0).sort((a,b)=>st[a.id].autonomie-st[b.id].autonomie),l=e=>ps.filter(p=>st[p.id].etat===e).map(p=>({id:p.id,nom:p.nom,jours:isFinite(st[p.id].autonomie)?Math.round(st[p.id].autonomie):0}));return {urgents:l("crit"),aprevoir:l("warn"),tranquilles:ps.filter(p=>st[p.id].etat==="good").length}};
+const alExtra=()=>{const R=reassorts(computeStats()).filter(x=>x.it.length).map(x=>({lieu:x.l.nom,depuis:x.P.nom,produits:x.it.slice(0,8).map(i=>i.p.nom)})),W=semaineData(),pr=cmdProchaine();
+  return {reassorts:R.slice(0,6),muettes:actMuettes().slice(0,10).map(({a,j})=>({nom:a.nom,jours:j})),semaine:{saisies:W.n,unites:Math.round(W.u)},prochaine:pr?{date:pr}:null}};
 let alT=0;
 async function alertesTick(force){
-  if(!alDispo()||!navigator.onLine||S.dbState!=="ok")return;const mails=alMails(),a=alCfg(),now=Date.now();if(!mails.length)return;
+  if(!alDispo()||!plusOn("alertes")||!navigator.onLine||S.dbState!=="ok")return;const mails=alMails(),a=alCfg(),now=Date.now();if(!mails.length)return;
   if(!force&&now-alT<10*60e3)return;alT=now;
   const vus=ls.get("alvus",{});for(const k in vus)if(now-vus[k]>40*DAY)delete vus[k];
   const base={action:"envoyer",ref:alRef(),caarud:alNom(),emails:mails},wk=Math.floor((now/DAY+3)/7),todo=[];
@@ -2560,12 +2573,12 @@ async function alertesTick(force){
   if(a.avenir||num(a.recap,0)>0){const M=alMeteo();
     if(a.avenir){const ps=M.urgents.filter(p=>!vus["a"+p.id+"-"+wk]);if(ps.length)todo.push([ps.map(p=>"a"+p.id+"-"+wk),{type:"avenir",cle:"s"+wk,data:{produits:ps}}])}
     const n=num(a.recap,0);if(n>0){const d=new Date(),k=n>=30?"m"+d.getFullYear()+"-"+(d.getMonth()+1):"w"+n+"-"+Math.floor(wk/Math.max(1,Math.round(n/7)));
-      if(!vus["c"+k])todo.push([["c"+k],{type:"recap",cle:"c-"+k,data:{...M,date:now,ruptures:[...new Set(S.mvts.filter(m=>m.type==="rupture"&&now-m.t<n*DAY).map(m=>(S.produits.get(m.produit)||{}).nom).filter(Boolean))]}}])}}
+      if(!vus["c"+k])todo.push([["c"+k],{type:"recap",cle:"c-"+k,data:{...M,...alExtra(),date:now,ruptures:[...new Set(S.mvts.filter(m=>m.type==="rupture"&&now-m.t<n*DAY).map(m=>(S.produits.get(m.produit)||{}).nom).filter(Boolean))]}}])}}
   for(const [ks,b] of todo){try{const j=await relais({...base,...b});if(j.envoyes||j.deja)for(const k of ks)vus[k]=now}catch(e){break}}
   ls.set("alvus",vus)}
 setInterval(()=>{alertesTick().catch(()=>{})},5*60e3);setTimeout(()=>{alertesTick().catch(()=>{})},25e3);
 function alertesPanel(inWizard){
-  if(!window.SKB)return inWizard?"":'<div class="panel" style="margin-top:14px"><h2>Alertes par e-mail</h2><p class="note">Un mail quand l\'équipe signale une rupture, quand un produit sera épuisé avant la prochaine livraison, et un récap « Météo du stock » chaque semaine, toutes les deux semaines ou chaque mois. Dans la démo, aucun mail n\'est envoyé.</p></div>';
+  if(!window.SKB)return inWizard?"":'<div class="panel" style="margin-top:14px"><h2>Alertes par e-mail</h2><p class="note">Un mail quand l\'équipe signale une rupture, quand un produit sera épuisé avant la prochaine livraison, et un récap « Météo du stock » chaque semaine, toutes les deux semaines ou chaque mois : ce qu\'il faut commander, les réassorts à faire, les activités sans saisie et la prochaine commande prévue. Dans la démo, aucun mail n\'est envoyé.</p></div>';
   if(!RELAIS)return "";
   if(window.SKB.local)return inWizard?"":'<div class="panel" style="margin-top:14px"><h2>Alertes par e-mail</h2><p class="note">Disponible une fois en ligne : sans compte, rien ne sort de cet appareil, donc aucun mail ne peut partir.</p></div>';
   const a=alCfg(),E=S.alEtat||{},ms=alMails(),lab={confirme:["good","confirmée"],attente:["warn","à confirmer : ouvre le mail reçu"],inconnu:["mute","pas encore inscrite"],plus_tard:["warn","réessaie demain"]};
@@ -3137,7 +3150,7 @@ const TAB_IC={bord:'<path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z"/>',cmd:'<pat
 function viewCoordo(st){
   const tabs=[["bord","Tableau de bord"],["cmd","Commandes"],["prev","Prévisions"],["stats","Statistiques"],["mvt","Mouvements"],["inv","Inventaire"],["reg","Réglages"]];
   let h=dbBanner();
-  if(!coordoOK())return h+'<div class="empty">L\'espace gestion est réservé aux responsables stock.</div>';
+  if(!coordoOK())return h+'<div class="empty">L\'espace du responsable stock est réservé aux responsables stock.</div>';
   if(wizardNeeded())return h+viewWizard(st);
   {const wide=(window.innerWidth||0)>=900;
    if(wide){const T=Object.fromEntries(tabs),tb=k=>'<button data-act="ctab" data-v="'+esc(k)+'" aria-pressed="'+(S.ctab===k)+'" title="Raccourci clavier : '+(CTABS.indexOf(k)+1)+'">'+tabIco(k)+'<span class="dtl"><b>'+T[k]+'</b><small>'+TAB_HINT[k]+'</small></span></button>';
@@ -3197,7 +3210,7 @@ function alertsList(st){
     else if(!s.sub&&s.moy===0&&s.stock<=0&&S.mvts.some(m=>m.produit===p.id))out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock vide.']);
     const wk=s.moy*14;if(s.moy>0&&s.s14>1.8*wk&&s.s14>=2*(p.parCarton||1))out.push(["warn",'<b>'+esc(p.nom)+'</b> : sorties ×'+(s.s14/wk).toFixed(1)+' sur 2 semaines par rapport à la moyenne.']);
     if(s.perime&&s.perime<now+120*DAY){const rk=perimRisques({[p.id]:s}).filter(x=>x.p.id===p.id&&x.risque>0);const q=rk.reduce((a,x)=>a+x.risque,0);
-      if(q>0)out.push(["warn",'<b>'+esc(p.nom)+'</b> : '+esc(fmtQ(p,q))+' risque'+(q>1?"nt":"")+' de périmer le '+fmtDate(rk[0].E)+' avant d\'être distribué'+(q>1?"s":"")+'.',{a:"alDon",id:p.id,l:"Proposer à une asso"}]);
+      if(q>0)out.push(["warn",'<b>'+esc(p.nom)+'</b> : '+esc(fmtQ(p,q))+' risque'+(q>1?"nt":"")+' de périmer le '+fmtDate(rk[0].E)+' avant d\'être distribué'+(q>1?"s":"")+'.',plusOn("partenaires")?{a:"alDon",id:p.id,l:"Proposer à une asso"}:null]);
       else if(s.perime<now+60*DAY)out.push([s.perime<now?"crit":"info",'<b>'+esc(p.nom)+'</b> : un lot périme le '+fmtDate(s.perime)+(s.perime<now?".":", il devrait être distribué à temps.")])}
     if(s.stock>0&&s.lastOut&&s.lastOut<now-60*DAY)out.push(["info",'<b>'+esc(p.nom)+'</b> : plus aucune sortie depuis le '+fmtDate(s.lastOut)+'.']);
     if(s.ecart&&s.ecart.t>now-30*DAY&&s.ecart.theo>0&&Math.abs(s.ecart.qte-s.ecart.theo)/s.ecart.theo>0.1)out.push(["info",'<b>'+esc(p.nom)+'</b> : écart d\'inventaire de '+Math.round(s.ecart.qte-s.ecart.theo)+' u. le '+fmtDate(s.ecart.t)+'.']);
@@ -3212,10 +3225,13 @@ function alertsList(st){
   for(const m of rupturesOuvertes()){const p=S.produits.get(m.produit);out.push(["crit",'<b>'+esc(p.nom)+'</b> : rupture signalée par l\'équipe le '+fmtDate(m.t)+(lieux().length>1?' ('+esc(lieuNom(m.lieu))+')':'')+'. Elle sera close à la prochaine livraison ou au prochain inventaire.'])}
   {const ds=cfg().derniereSauvegarde;if(S.isAdmin&&S.mvts.length>=20&&(!ds||ds<now-35*DAY))out.push(["warn",(ds?'<b>Dernière sauvegarde le '+fmtDate(ds)+'</b>, il y a plus d\'un mois.':'<b>Aucune sauvegarde.</b>')+(window.SKB&&!window.SKB.local?' Si la base en ligne a un problème, tes données sont perdues.':' Si ce navigateur est effacé, tes données sont perdues.')+' Garde une copie, une fois par mois.',{a:"backup",l:"Télécharger une sauvegarde"}])}
   if(S.sigs.length)out.push(["info",S.sigs.length+' signalement'+(S.sigs.length>1?"s":"")+' de l\'équipe (onglet Mouvements).']);
-  {const M=allMvts();for(const a of cfg().activites.filter(a=>!a.archive)){let last=0,n=0;for(const m of M)if(m.type==="sortie"&&m.activite===a.id&&!m.histo){n++;if(m.t>last)last=m.t}
-    const j=Math.floor((now-last)/DAY);if(n>=5&&j>=7&&j<120)out.push(["warn",'<b>'+esc(a.nom)+'</b> : rien de noté depuis '+j+' jours. Oubli de saisie, ou activité en pause ? Les alertes de stock en dépendent.',{a:"relance",id:a.id,l:"Copier un rappel pour l'équipe"}])}}
+  for(const {a,j} of actMuettes())out.push(["warn",'<b>'+esc(a.nom)+'</b> : rien de noté depuis '+j+' jours. Oubli de saisie, ou activité en pause ? Les alertes de stock en dépendent.',{a:"relance",id:a.id,l:"Copier un rappel pour l'équipe"}]);
   const ord={crit:0,warn:1,info:2,mute:3};return out.sort((a,b)=>ord[a[0]]-ord[b[0]]);
 }
+function actMuettes(){const M=allMvts(),now=Date.now(),out=[];for(const a of cfg().activites.filter(a=>!a.archive)){let last=0,n=0;for(const m of M)if(m.type==="sortie"&&m.activite===a.id&&!m.histo){n++;if(m.t>last)last=m.t}
+    const j=Math.floor((now-last)/DAY);if(n>=5&&j>=7&&j<120)out.push({a,j})}return out}
+/* Prochaine commande groupée, si un rythme a été choisi (Prévision, « Ajouter à mon agenda ») */
+function cmdProchaine(){const P=cfg().cmdPlan;if(!P||!P.d0||!(P.per>0))return null;let t=P.d0;const now=new Date();now.setHours(0,0,0,0);while(t<now.getTime())t+=P.per*DAY;return t}
 function lieuKind(l){return l&&l.principal?"Stock principal":"Stock intermédiaire"}
 function usedAt(L){const u=new Set();for(const m of allMvts())if(m.lieu===L||m.vers===L)u.add(m.produit);return u}
 function etatCounts(stL,L){let c=0,w=0;const u=L?usedAt(L):null;for(const p of prodsActifs()){if(u&&!u.has(p.id))continue;const x=stL[p.id];if(!x)continue;if(x.etat==="crit"||x.stock<0)c++;else if(x.etat==="warn")w++}return [c,w]}
@@ -3372,6 +3388,20 @@ function asaSave(k,v){const y=asaYear(),c=cfg(),all={...(c.asaRep||{})},r={...(a
   const el=document.getElementById("asa-"+k),bd=el&&el.closest(".asaf")&&el.closest(".asaf").querySelector(".asb");if(bd){bd.textContent=v===""?"À remplir":"Saisi";bd.className="asb "+(v===""?"asb-t":"asb-u")}}
 function asaText(){const y=asaYear(),c=cfg(),rep=(c.asaRep||{})[y]||{},prev=(c.asaRep||{})[y-1]||(wzDemo()?ASA_DEMO:{}),auto=asaAuto(y);let t="Rapport ASA-CAARUD "+y+"\n";for(const s of asaForm()){t+="\n"+s.n+". "+s.t+"\n";for(const f of s.fs){const v=asaVal(y,f,auto,rep,prev);t+=f.l+" : "+(v.v===""||v.v==null?"(à remplir)":v.v)+"\n"}}return t}
 
+/* « À faire cette semaine » : chaque alerte se coche. Cocher la range jusqu'à lundi ;
+   si le problème est toujours là la semaine suivante, elle revient d'elle-même. */
+const wkNow=()=>Math.floor((Date.now()/DAY+3)/7);
+function alKey(k,t,x){const b=(String(t).match(/<b>([^<]*)<\/b>/)||[])[1]||String(t).replace(/<[^>]+>/g,"").slice(0,48);return (x&&x.a||k)+"|"+b}
+function alBox([k,t,x],key,fait){return '<div class="alert '+k+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
+function aFaire(al){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W),done=L.filter(o=>F[o.key]===W);
+  if(!L.length)return invDejaFait()?'<div class="alerts"><div class="alert info">Rien à faire : tout est au-dessus du point de commande.</div></div>':'';
+  const mob=(window.innerWidth||0)<900,lim=mob&&todo.length>2&&!S.alAll?2:todo.length;
+  let h='<div class="afh"><h2>À faire cette semaine</h2><span class="afn">'+(todo.length?todo.length+' chose'+(todo.length>1?'s':''):'tout est fait')+'</span></div><div class="alerts">';
+  h+=todo.length?todo.slice(0,lim).map(o=>alBox(o.a,o.key,false)).join(""):'<div class="alert info fait0">Tout est fait pour cette semaine. Ce qui n\'est pas réglé reviendra lundi.</div>';
+  if(mob&&todo.length>2)h+='<button class="link" data-act="alAll">'+(S.alAll?"Réduire":"Voir les "+todo.length+" choses à faire")+'</button>';
+  h+='</div>';
+  if(done.length)h+='<details class="afdone"'+dk("afdone")+'><summary>Fait cette semaine ('+done.length+')</summary><div class="alerts">'+done.map(o=>alBox(o.a,o.key,true)).join("")+'</div></details>';
+  return h}
 function tabBord(st0){
   const LL=lieux();if(S.vueLieu&&!LL.some(l=>l.id===S.vueLieu))S.vueLieu=null;
   const VL=LL.length>1?S.vueLieu:null,st=VL?computeStats(VL):st0,used=VL&&VL!==(principal()||{}).id?usedAt(VL):null;
@@ -3381,7 +3411,7 @@ function tabBord(st0){
   const ps=prodsActifs().filter(p=>!used||used.has(p.id));
   if(!ps.length)return top+'<div class="empty">'+(used?"Aucun matériel n\'est encore passé par ce stock.":"Aucun produit actif. Va dans Réglages pour activer le matériel depuis la base RdR, ou charge des données d\'exemple pour tester.")+'</div>';
   const al=(VL&&VL!==(principal()||{}).id?[]:reaAlerts(st0).concat(window.SKB&&window.SKB.demo?[]:joursMuets().map(J=>['info','<b>'+esc(J.a.nom)+'</b> : rien de noté '+J.miss.map(t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"}).replace(".","")).join(", ")+', alors que d\'habitude il y a des saisies ce jour-là. Un oubli ? Si l\'activité n\'a pas eu lieu, ignore ce message.',{a:"mutOk",id:J.a.id,v:J.miss.map(jourLocal).join(","),l:"Ignorer"}]))).concat(alertsList(st).filter(a=>!used||!/^<b>/.test(a[1])||ps.some(p=>a[1].startsWith('<b>'+esc(p.nom)+'</b>'))));
-  let h=top+(window.SKB&&window.SKB.local?'<div class="narr" style="margin-top:12px"><b>Tu utilises Stockaarud sans compte</b><p>Le stock est gardé sur cet appareil seulement. Concrètement :</p><ul style="margin:6px 0 0 18px;padding:0"><li>un seul appareil : l\'équipe ne peut pas noter depuis ses téléphones ;</li><li>si l\'appareil est perdu ou cassé, ou si l\'historique du navigateur est effacé, tout est perdu ;</li><li>la navigation privée ne garde rien.</li></ul><p style="margin-top:6px">Télécharge une sauvegarde régulièrement, et passe en ligne dès que l\'essai est concluant : tout ce que tu as saisi sera repris.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goOnline">Passer en ligne</button><button class="btn" data-act="backup">Télécharger une sauvegarde</button></div></div>':'')+(!invDejaFait()?'<div class="narr" style="margin-top:12px"><b>Pas encore compté</b><p>Le stock n\'a encore jamais été compté : l\'appli part de zéro, donc les alertes et les jours de stock ne veulent encore rien dire. Compte '+esc(nomLieuP())+' une fois, catégorie par catégorie, et ils deviendront justes.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goInv">Faire l\'inventaire de départ</button></div></div>':'')+'<div class="alerts">'+(al.length?(()=>{const lim=(window.innerWidth||0)<900&&al.length>2&&!S.alAll?2:al.length;return al.slice(0,lim).map(([k,t,x])=>'<div class="alert '+k+'"><span>'+t+'</span>'+(x?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>').join("")+((window.innerWidth||0)<900&&al.length>2?'<button class="link" data-act="alAll">'+(S.alAll?"Réduire":"Voir les "+al.length+" alertes")+'</button>':'')})():invDejaFait()?'<div class="alert info">Aucune alerte : tout est au-dessus du point de commande.</div>':'')+'</div>';
+  let h=top+(window.SKB&&window.SKB.local?'<div class="narr" style="margin-top:12px"><b>Tu utilises Stockaarud sans compte</b><p>Le stock est gardé sur cet appareil seulement. Concrètement :</p><ul style="margin:6px 0 0 18px;padding:0"><li>un seul appareil : l\'équipe ne peut pas noter depuis ses téléphones ;</li><li>si l\'appareil est perdu ou cassé, ou si l\'historique du navigateur est effacé, tout est perdu ;</li><li>la navigation privée ne garde rien.</li></ul><p style="margin-top:6px">Télécharge une sauvegarde régulièrement, et passe en ligne dès que l\'essai est concluant : tout ce que tu as saisi sera repris.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goOnline">Passer en ligne</button><button class="btn" data-act="backup">Télécharger une sauvegarde</button></div></div>':'')+(!invDejaFait()?'<div class="narr" style="margin-top:12px"><b>Pas encore compté</b><p>Le stock n\'a encore jamais été compté : l\'appli part de zéro, donc les alertes et les jours de stock ne veulent encore rien dire. Compte '+esc(nomLieuP())+' une fois, catégorie par catégorie, et ils deviendront justes.</p><div class="row" style="margin-top:8px"><button class="btn primary" data-act="goInv">Faire l\'inventaire de départ</button></div></div>':'')+aFaire(al);
   // budget
   const y0=Date.parse(new Date().getFullYear()+"-01-01"),M=allMvts();
   let dep=0;for(const m of M)if(m.type==="reception"&&m.t>=y0){const p=S.produits.get(m.produit);if(p)dep+=m.qte*num(p.prix)}
@@ -3513,14 +3543,14 @@ function tabCmd(st){
     +prop.map(p=>{const s=st[p.id],op=!!S.openD["cmd-"+p.id];return '<tr><td><div class="row" style="flex-wrap:nowrap;gap:8px">'+badge(p)+'<b>'+esc(p.nom)+'</b>'+(s.ess?' <span class="pill ess">essentiel</span>':'')+'</div></td><td>'+esc(fournNom(p)||"—")+'</td>'+(allNow?'':'<td>'+(quand(p)==="maintenant"?'<span class="note">maintenant</span>':'<span class="pill warn">le '+esc(quand(p))+'</span>')+'</td>')+'<td class="n"><b>'+esc(fmtQ(p,s.suggere))+'</b>'+(Math.round(s.couv)!==cv0?'<br><span class="note hz">pour '+Math.round(s.couv)+'\u00a0jours</span>':'')+'</td><td class="n"><input id="cq-'+esc(p.id)+'" type="number" min="0" inputmode="numeric" value="'+esc(cqVal(p,s.suggere))+'" data-f="'+dispDiv(p)[0]+'" step="any" style="width:90px" aria-label="Quantité commandée, '+esc(p.nom)+', en '+cqU(p)+'"> <span class="note">'+cqU(p)+'</span></td><td><span class="row" style="gap:6px;flex-wrap:nowrap;justify-content:flex-end"><button class="btn small qbtn" data-act="cmdWhy" data-id="'+esc(p.id)+'" aria-expanded="'+op+'" aria-label="'+(op?"Fermer le calcul":"Pourquoi ce chiffre ? "+esc(p.nom))+'" title="Pourquoi ce chiffre ?">'+(op?"×":"?")+'</button></span></td></tr>'
       +(op?'<tr class="cmdx"><td colspan="6"><div style="max-width:560px">'+calcViz(p,s)+'</div>'+fcBlock(p,st)+'<details class="why cvd"><summary>Le calcul en détail</summary>'+calcExplain(p,s)+'</details></td></tr>':'')}).join("")+'</tbody></table></div><div class="cmdsave">'+saveAll+'</div>'}
   else if(prop.length){const byF={};for(const p of prop){const f=fournNom(p)||"Sans fournisseur";(byF[f]=byF[f]||[]).push(p)}
-    h+='<p class="note" style="margin-top:6px">Mets 0 pour ne pas commander un produit.</p>'+Object.entries(byF).map(([f,a])=>'<div class="fgrp"><div class="fgh"><b>'+esc(f)+'</b><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small" data-act="bonCopy" data-v="'+esc(f)+'">Copier le bon</button><button class="btn small" data-act="bonExp" data-v="'+esc(f)+'" aria-label="Exporter le bon de commande, '+esc(f)+'">'+SHARE_ICO+'</button></span></div><div class="props">'
+    h+='<p class="note" style="margin-top:6px">Mets 0 pour ne pas commander un produit.</p>'+Object.entries(byF).map(([f,a])=>'<div class="fgrp"><div class="fgh"><b>'+esc(f)+'</b><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn small" data-act="bonMail" data-v="'+esc(f)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.2em"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Envoyer</button><button class="btn small" data-act="bonCopy" data-v="'+esc(f)+'">Copier le bon</button><button class="btn small" data-act="bonExp" data-v="'+esc(f)+'" aria-label="Exporter le bon de commande, '+esc(f)+'">'+SHARE_ICO+'</button></span></div><div class="props">'
      +a.map(p=>{const s=st[p.id];return '<div class="prop c"><div class="ph">'+badge(p)+'<span class="an"><b>'+esc(p.nom)+(s.ess?' <span class="pill ess">essentiel</span>':'')+'</b><small>'+(quand(p)==="maintenant"?"à commander maintenant":"à commander le "+esc(quand(p)))+' · '+esc(fmtQ(p,s.suggere))+' proposé'+(()=>{const lc=S.cmds.filter(c=>c.produit===p.id).sort((a,b)=>b.t-a.t)[0];return lc?'<span class="lastc">Dernière commande : '+esc(fmtQ(p,num(lc.qte,0)))+' le '+esc(fmtDate(lc.t))+'</span>':''})()+'</small></span><label class="cqin"><input id="cq-'+esc(p.id)+'" type="number" min="0" inputmode="numeric" value="'+esc(cqVal(p,s.suggere))+'" data-f="'+dispDiv(p)[0]+'" step="any" aria-label="Quantité commandée, '+esc(p.nom)+', en '+cqU(p)+'"><small>'+cqU(p)+'</small></label></div>'
       +'<details class="why"'+dk("fc-"+p.id)+'><summary>Pourquoi ce chiffre ?</summary>'+calcViz(p,s)+(S.openD["fc-"+p.id]?'<details class="why cvd"><summary>Voir les 3 prochains mois</summary>'+fcBlock(p,st)+'</details>':'')+'<details class="why cvd"><summary>Le calcul en détail</summary>'+calcExplain(p,s)+'</details></details></div>'}).join("")+'</div><details class="why"><summary>Voir le texte du bon</summary><pre class="bon">'+esc(bonTexte(f,a,st))+'</pre></details></div>').join("")
      +'<div class="cmdsave">'+saveAll+'</div>'}
   else h+='<div class="empty">Rien à commander pour l\'instant.</div>';
   if(prop.length&&wideC){const byF={};for(const p of prop){const f=fournNom(p)||"Sans fournisseur";(byF[f]=byF[f]||[]).push(p)}
     h+='<div class="panel" style="margin-top:14px;background:var(--bg)"><h3 style="font-family:var(--display);font-size:16px">Bon de commande</h3><p class="note">Le texte à envoyer au fournisseur, avec ses références. Il reprend les quantités proposées ci-dessus.</p>'
-     +Object.entries(byF).map(([f,a])=>'<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b>'+esc(f)+'</b><span class="row" style="gap:6px"><button class="btn small" data-act="bonCopy" data-v="'+esc(f)+'">Copier</button><button class="btn small" data-act="bonExp" data-v="'+esc(f)+'">'+SHARE_ICO+'Exporter</button></span></div><pre class="bon">'+esc(bonTexte(f,a,st))+'</pre></div>').join("")+'</div>'}
+     +Object.entries(byF).map(([f,a])=>'<div style="margin-top:10px"><div class="row" style="justify-content:space-between"><b>'+esc(f)+'</b><span class="row" style="gap:6px"><button class="btn small" data-act="bonMail" data-v="'+esc(f)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.2em"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></svg>Envoyer par mail</button><button class="btn small" data-act="bonCopy" data-v="'+esc(f)+'">Copier</button><button class="btn small" data-act="bonExp" data-v="'+esc(f)+'">'+SHARE_ICO+'Exporter</button></span></div><pre class="bon">'+esc(bonTexte(f,a,st))+'</pre></div>').join("")+'</div>'}
   h+='</div><details class="panel fold"'+dk("cmd-new")+' style="margin-top:14px"><summary><h2>Commande hors proposition</h2></summary><div class="form" style="margin-top:10px"><label>Produit<select id="ncP">'+prodsActifs().map(p=>'<option value="'+esc(p.id)+'">'+esc(p.nom)+'</option>').join("")+'</select></label><label>Quantité<input id="ncQ" type="number" min="1" inputmode="numeric"></label><label>En<select id="ncM"><option value="carton">cartons</option><option value="unite">unités</option></select></label><button class="btn primary" data-act="ncAdd">Enregistrer</button></div></details>';
   const enc=S.cmds.filter(enAttente),done=S.cmds.filter(c=>!enAttente(c)).slice(0,15);
   const H2='<div class="panel" style="margin-top:14px">'+(enc.length?'<button class="btn small pbtn" data-act="encExp">'+SHARE_ICO+'Exporter</button>':'')+'<h2>Commandes en cours</h2>'+(enc.length?'<div class="list">'+enc.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"};return '<div class="it"><span style="flex:1;min-width:150px"><b>'+esc(p.nom)+'</b><br><span class="note">'+fmtDate(c.t)+' · '+esc(fmtQ(p,c.qte))+(recuOf(c)?' · reçu '+esc(fmtQ(p,recuOf(c))):"")+'</span></span><span class="pill '+(recuOf(c)>0?"warn":"mute")+'">'+(recuOf(c)>0?"livrée en partie":"commandée")+'</span><button class="btn small primary" data-act="recevoir" data-id="'+esc(c.id)+'">Réceptionner</button><button class="btn small" data-act="editCmd" data-id="'+esc(c.id)+'">Modifier</button><button class="btn small danger" data-act="delCmd" data-id="'+esc(c.id)+'">Annuler</button></div>'}).join("")+'</div>':'<div class="empty">Aucune commande en cours.</div>')+'</div>';
@@ -3662,9 +3692,21 @@ function tabInvGuide(st,ps,L){
 }
 
 /* Réglages */
+/* Fonctions en plus : chacune s'allume ou s'éteint. Éteinte, sa rubrique disparaît des Réglages ; rien n'est effacé.
+   Sans choix enregistré, une fonction déjà utilisée est considérée comme allumée. */
+const PLUS_F=[["passages","Passages et matériel récupéré","Compter les passages et le matériel usagé rapporté, par activité et par jour. Sans aucun nom."],
+ ["kits","Kits maison","Des kits que vous montez vous-mêmes : l\'équipe note « 10 kits base », chaque produit est retiré du stock."],
+ ["saison","Saisonnalité","Prévoir une hausse (festivals, été) ou une baisse (fermeture, vacances) : les commandes en tiennent compte."],
+ ["partenaires","Associations partenaires","Prêter ou donner du matériel à d\'autres associations, par exemple avant qu\'il ne périme."],
+ ["alertes","Alertes par e-mail","Un mail quand une rupture approche, et la Météo du stock chaque semaine."],
+ ["ecran","Écran du stock","Afficher le stock en grand, sur une tablette ou l\'écran du local."]];
+function plusOn(k){const P=cfg().plus||{};if(k in P)return !!P[k];const c=cfg();
+  return k==="passages"?Object.values(c.terrain||{}).some(Boolean):k==="kits"?(c.kits||[]).length>0:k==="saison"?(c.saisons||[]).length>0:k==="partenaires"?true:k==="alertes"?!!(c.alertes&&c.alertes.emails):true}
+function plusPanel(){return '<div class="panel" style="margin-top:14px"><h2>Fonctions en plus</h2><p class="note">À allumer seulement si vous en avez besoin. Une fonction éteinte disparaît des Réglages ; rien n\'est effacé.</p><div class="plusl">'
+  +PLUS_F.map(([k,t,d])=>'<label class="plusi"><span><b>'+esc(t)+'</b><small>'+esc(d)+'</small></span><input type="checkbox" data-plus="'+k+'"'+(plusOn(k)?' checked':'')+' aria-label="'+esc(t)+'"></label>').join("")+'</div></div>'}
 function tabReg(st){
   const c=cfg();
-  let h=equipePanel(false)+aCompleter()+(window.SKB&&window.SKB.local?'':accesPanel())+(S.db?codePanel():'')+alertesPanel(false)+'<div class="panel" style="margin-top:14px"><button class="btn small pbtn" data-act="schemaExp">'+SHARE_ICO+'Exporter le schéma</button><h2>Stocks et organisation</h2><p class="note">Le stock central reçoit les commandes des fournisseurs. Si tu stockes aussi ailleurs (un local, une antenne), ajoute un stock intermédiaire : il est réapprovisionné depuis le stock central, et l\'équipe peut y prendre le matériel. Un seul stock suffit dans la plupart des CAARUD.</p><label class="wizl" style="margin:0 0 12px">Nom de la structure, affiché en haut de l\'appli<input id="nomStruct" value="'+esc(c.nomStructure||"")+'" placeholder="Ex. CAARUD Centre-ville"></label>'+schemaStocks(false)+'<div class="list" style="margin-top:8px">'
+  let h=equipePanel(false)+aCompleter()+(window.SKB&&window.SKB.local?'':accesPanel())+(S.db?codePanel():'')+alertesPanel(false)+plusPanel()+'<div class="panel" style="margin-top:14px"><button class="btn small pbtn" data-act="schemaExp">'+SHARE_ICO+'Exporter le schéma</button><h2>Stocks et organisation</h2><p class="note">Le stock central reçoit les commandes des fournisseurs. Si tu stockes aussi ailleurs (un local, une antenne), ajoute un stock intermédiaire : il est réapprovisionné depuis le stock central, et l\'équipe peut y prendre le matériel. Un seul stock suffit dans la plupart des CAARUD.</p><label class="wizl" style="margin:0 0 12px">Nom de la structure, affiché en haut de l\'appli<input id="nomStruct" value="'+esc(c.nomStructure||"")+'" placeholder="Ex. CAARUD Centre-ville"></label>'+schemaStocks(false)+'<div class="list" style="margin-top:8px">'
    +c.lieux.map(l=>'<div class="it"><input id="ln-'+esc(l.id)+'" value="'+esc(l.nom)+'" style="flex:1;min-width:160px" aria-label="Nom du stock">'+(l.principal?'<span class="pill good">stock central</span>':'<span class="pill mute">stock intermédiaire</span>'+'<button class="btn small" data-act="lieuArch" data-id="'+esc(l.id)+'">'+(l.archive?"Réactiver":"Archiver")+'</button>')+'</div>').join("")
    +'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveLieux">Enregistrer les noms</button><button class="btn" data-act="addLieu">Ajouter un stock intermédiaire</button></div></div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Passages et matériel récupéré</h2><p class="note"><b>Tout est facultatif.</b> Rien ne s\'affiche sur l\'écran de l\'équipe tant que tu ne coches rien. Aucun nom, aucune donnée personnelle : seulement des nombres par activité et par jour.</p>'
@@ -3681,6 +3723,7 @@ function tabReg(st){
    +'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveActs">Enregistrer</button><button class="btn" data-act="addAct">Ajouter une activité</button></div></div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Associations partenaires</h2><div class="list" style="margin-top:8px">'+c.partenaires.map(a=>'<div class="it"><input id="pn-'+esc(a.id)+'" value="'+esc(a.nom)+'" style="flex:1" aria-label="Nom"><button class="btn small danger" data-act="delPart" data-id="'+esc(a.id)+'">Retirer</button></div>').join("")+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveParts">Enregistrer</button><button class="btn" data-act="addPart">Ajouter une asso</button></div></div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Fournisseurs</h2><p class="note">Le délai de livraison et le rythme des commandes se règlent une fois par fournisseur ; chaque produit reprend ceux de son fournisseur. « Au besoin » : on commande dès que le stock atteint le point de commande. À date fixe : l\'appli prépare la quantité pour tenir jusqu\'à la livraison suivante.</p><div class="list" style="margin-top:8px">'+(c.fournisseurs||[]).map(f=>'<div class="it"><input id="fn-'+esc(f.id)+'" value="'+esc(f.nom)+'" style="flex:2;min-width:150px" aria-label="Nom du fournisseur"><span class="row" style="flex-wrap:nowrap"><input id="fd-'+esc(f.id)+'" type="number" min="0" value="'+esc(num(f.delai,7))+'" style="width:90px" aria-label="Délai en jours"><span class="note">jours de délai</span></span><span class="note">'+[...S.produits.values()].filter(p=>p.fournisseurId===f.id).length+' produits</span><button class="btn small danger" data-act="delFourn" data-id="'+esc(f.id)+'">Retirer</button>'
+   +'<label class="row fmail" style="flex-basis:100%;gap:4px 8px"><span class="note" style="flex:none">E-mail des commandes</span><input id="fe-'+esc(f.id)+'" type="email" inputmode="email" autocomplete="off" value="'+esc(f.email||"")+'" placeholder="commandes@fournisseur.fr" style="flex:1 1 15em;min-width:0"></label>'
    +'<div class="row" style="flex-basis:100%;gap:8px"><span class="note">Commandes :</span><select id="fr-'+esc(f.id)+'" style="width:auto">'+[["besoin","au besoin"],["semaines","toutes les X semaines"],["mois","une fois par mois"]].map(([v,l])=>'<option value="'+esc(v)+'"'+((f.rythme||"besoin")===v?" selected":"")+'>'+l+'</option>').join("")+'</select>'
    +(f.rythme==="semaines"?'<span class="row" style="flex-wrap:nowrap;gap:6px"><span class="note">toutes les</span><input id="fw-'+esc(f.id)+'" type="number" min="1" max="12" value="'+esc(Math.round(num(f.n,2)))+'" style="width:70px"><span class="note">semaines, prochaine le</span><input id="fa-'+esc(f.id)+'" type="date" value="'+esc(f.ancre||today())+'" style="width:auto"></span>':"")
    +(f.rythme==="mois"?'<span class="row" style="flex-wrap:nowrap;gap:6px"><span class="note">le</span><input id="fj-'+esc(f.id)+'" type="number" min="1" max="28" value="'+esc(Math.round(num(f.jour,1)))+'" style="width:70px"><span class="note">du mois</span></span>':"")+'</div></div>').join("")+'</div><div class="row" style="margin-top:10px"><button class="btn primary" data-act="saveFourn">Enregistrer</button><button class="btn" data-act="addFourn">Ajouter un fournisseur</button></div></div>';
@@ -3690,7 +3733,7 @@ function tabReg(st){
   h+=catalogue();
   h+=kitsPanel();
   h+=histoPanel();
-  h+='<div class="panel" style="margin-top:14px"><h2>Documents et outils</h2><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" data-act="dirPdf">Présenter Stockaarud à ta direction (PDF)</button><button class="btn small" data-act="ecranGo">Écran du stock (tablette, écran du local)</button><button class="btn small" data-act="exportMvts">'+SHARE_ICO+'Exporter les mouvements</button><button class="btn small" data-act="exportAnnuel">'+SHARE_ICO+'Totaux de l\'année</button><button class="btn small" data-act="exportConfig">Modèle pour un autre CAARUD</button><button class="btn small" data-act="wzStart">Relancer l\'installation guidée</button>'+(ls.get("ppCache",false)&&cfg().premiersPas!=="fini"?'<button class="btn small" data-act="ppMontre">Afficher les premiers pas</button>':'')+'</div>'+themeBar()+'</div>';
+  h+='<div class="panel" style="margin-top:14px"><h2>Documents et outils</h2><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" data-act="dirPdf">Présenter Stockaarud à ta direction (PDF)</button>'+(plusOn("ecran")?'<button class="btn small" data-act="ecranGo">Écran du stock (tablette, écran du local)</button>':'')+'<button class="btn small" data-act="exportMvts">'+SHARE_ICO+'Exporter les mouvements</button><button class="btn small" data-act="exportAnnuel">'+SHARE_ICO+'Totaux de l\'année</button><button class="btn small" data-act="exportConfig">Modèle pour un autre CAARUD</button><button class="btn small" data-act="wzStart">Relancer l\'installation guidée</button>'+(ls.get("ppCache",false)&&cfg().premiersPas!=="fini"?'<button class="btn small" data-act="ppMontre">Afficher les premiers pas</button>':'')+'</div>'+themeBar()+'</div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Partager et tester</h2><div class="list"><div class="it"><span style="flex:1">Importer le modèle d\'un autre CAARUD : catalogue, sous-catégories et conditionnements, sans stocks ni prix.</span><label class="btn small">Choisir un fichier<input type="file" accept=".json" id="impCfg" hidden></label></div>'
    +'<div class="it"><span style="flex:1">Importer le catalogue d\'un fournisseur (CSV : nom ; catégorie ; unités par carton ; prix unitaire ; fournisseur ; délai).</span><label class="btn small">Choisir un CSV<input type="file" accept=".csv,.txt" id="impCsv" hidden></label></div>'
    +'<div class="it"><span style="flex:1">Charger un an de mouvements d\'exemple pour tester les graphiques et les alertes (quelques minutes).</span><button class="btn small" data-act="loadDemo">Charger</button><button class="btn small danger" data-act="delDemo">Supprimer les exemples</button></div></div>'+importPreview()+'</div>'+dangerPanel();
@@ -3698,7 +3741,7 @@ function tabReg(st){
 }
 /* Réglages : chaque bloc se replie sous son titre ; ce qui est ouvert est retenu sur cet appareil */
 /* les rubriques, rangées sous quelques titres (les rubriques et leurs ancres ne changent pas) */
-const REG_GRP=[["L'équipe et les accès",["Inviter l'équipe","Accès et appareils","Accès à la gestion"]],["Le stock et le matériel",["Stocks et organisation","Activités","Catégories de matériel","Matériel","Kits maison","Passages et matériel récupéré"]],["Les commandes et les alertes",["Fournisseurs","Saisonnalité","Alertes par e-mail","Associations partenaires"]],["Avancé",["Calcul des stocks","Reprendre un historique","Partager et tester","Sauvegarde et remise à zéro"]],["Outils",["Documents et outils"]]];
+const REG_GRP=[["L'équipe et les accès",["Inviter l'équipe","Accès et appareils","Accès responsable stock"]],["Le stock et le matériel",["Stocks et organisation","Activités","Catégories de matériel","Matériel","Kits maison","Passages et matériel récupéré"]],["Les commandes et les alertes",["Fournisseurs","Saisonnalité","Alertes par e-mail","Associations partenaires"]],["Fonctions en plus",["Fonctions en plus"]],["Avancé",["Calcul des stocks","Reprendre un historique","Partager et tester","Sauvegarde et remise à zéro"]],["Outils",["Documents et outils"]]];
 const regKey=el=>{const h=el.querySelector(":scope > h2, :scope > summary h2");return h?h.firstChild.textContent.trim():null};
 const regG=k=>/^À compléter/.test(k)?-1:(g=>g<0?REG_GRP.length-1:g)(REG_GRP.findIndex(([,ks])=>ks.includes(k)));
 function regOrder(t,titres){const P=[...t.content.children].filter(el=>el.classList&&el.classList.contains("panel")&&regKey(el)!=null);if(!P.length)return;
@@ -3708,12 +3751,13 @@ const zSel=(id,v)=>{const o=[[1.28,90],[1.65,95],[2.05,98],[2.33,99]],has=o.some
   return '<select id="'+esc(id)+'">'+(has?'':'<option value="'+esc(v)+'" selected>Réglage actuel (z = '+String(v).replace(".",",")+')</option>')+o.map(([z,p])=>'<option value="'+esc(z)+'"'+(Math.abs(z-v)<0.005?" selected":"")+'>Éviter la rupture '+p+'\u00a0% du temps (niveau de service, z = '+String(z).replace(".",",")+')</option>').join("")+'</select>'};
 /* Ouvrir les Réglages directement sur une rubrique */
 function regVa(k){S.view="coordo";S.ctab="reg";S.regSel=k;S.regQ="";{const g=regG(k);S.regGrp=g>=0?String(g):""}const o=new Set(ls.get("regOpen",[]));o.add(k);ls.set("regOpen",[...o]);window.scrollTo(0,0);render(true);setTimeout(()=>{const t=[...document.querySelectorAll("#app h2")].find(x=>x.textContent.trim()===k);t&&t.scrollIntoView({block:"start",behavior:"smooth"})},120)}
-const REG_IC=['<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 13.6c2.4.1 4 1.7 4.7 4.4"/>','<path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5 9-4.5V8.5"/><path d="M12 13v7.5"/>','<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/>'];
+const REG_IC0=['<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.8 13.6c2.4.1 4 1.7 4.7 4.4"/>','<path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M3 8.5V16l9 4.5 9-4.5V8.5"/><path d="M12 13v7.5"/>','<path d="M3 4h2.5l2.2 10.5h10.6L20.5 7H7"/><circle cx="9.5" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>','<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>','<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 12h7M9 16h5"/>'];
+const REG_IC=REG_IC0.slice(0,3).concat(['<rect x="3" y="5" width="18" height="6" rx="3"/><circle cx="16" cy="8" r="1.6"/><rect x="3" y="13" width="18" height="6" rx="3"/><circle cx="8" cy="16" r="1.6"/>'],REG_IC0.slice(3));
 function regSearchBox(){return '<div class="search regsearch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="regQ" type="search" autocomplete="off" placeholder="Chercher un réglage" value="'+esc(S.regQ||"")+'" aria-label="Chercher un réglage"></div>'}
 function regHelps(t){for(const el of [...t.content.children].filter(x=>x.classList&&x.classList.contains("panel"))){const h2=el.querySelector(":scope > h2");if(!h2)continue;const N=[...el.querySelectorAll(":scope > p.note")].filter((n,i)=>(i===0&&n===el.querySelector(":scope > p.note")&&n.textContent.length>90)||n.textContent.length>200);if(!N.length)continue;
   N.forEach(n=>n.classList.add("regintro"));const q=document.createElement("button");q.className="qhelp";q.dataset.act="regHelp";q.setAttribute("aria-label","Explications");q.setAttribute("aria-expanded","false");q.textContent="?";h2.appendChild(q)}}
 function foldPanels(html){
-  const t=document.createElement("template");t.innerHTML=html;const open=new Set(ls.get("regOpen",[]));const wide=(window.innerWidth||0)>=1100;regOrder(t,false);regHelps(t);
+  const t=document.createElement("template");t.innerHTML=html;{const off=new Set(PLUS_F.filter(([k])=>!plusOn(k)).map(([,n])=>n));[...t.content.children].forEach(el=>{const h=el.querySelector&&el.querySelector(":scope > h2");if(h&&off.has(h.firstChild.textContent.trim()))el.remove()})}const open=new Set(ls.get("regOpen",[]));const wide=(window.innerWidth||0)>=1100;regOrder(t,false);regHelps(t);
   const isP=el=>el.classList&&el.classList.contains("panel")&&el.querySelector(":scope > h2, :scope > summary h2"),keyOf=el=>el.querySelector("h2").firstChild.textContent.trim();
   const q=norm((S.regQ||"").trim()),hit=el=>q.length<2||norm(el.textContent).includes(q);
   if(!wide){const P=[...t.content.children].filter(isP);
@@ -3885,7 +3929,7 @@ async function saveInvRapide0(){const st=computeStats(),sess="inv"+uid(),dep0=in
   toast(n?"Inventaire enregistré : "+n+" produit"+(n>1?"s":""):"Rien de compté pour l'instant");return n}
 async function download(name,text,type){
   if(!S.dl){toast("Le téléchargement n'est pas disponible dans cette vue");return}
-  try{await S.dl.save({filename:name,data:new Blob(["﻿"+text],{type})})}catch(e){if(e&&e.code!=="dismissed"&&e.code!=="declined")toast("Téléchargement annulé")}
+  try{await S.dl.save({filename:name,data:new Blob([(/calendar/.test(type)?"":"﻿")+text],{type})})}catch(e){if(e&&e.code!=="dismissed"&&e.code!=="declined")toast("Téléchargement annulé")}
 }
 const csvCell=v=>{v=String(v??"");if(/^[=+\-@\t\r]/.test(v)&&!/^-?\d+([.,]\d+)?$/.test(v))v="'"+v;return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 
@@ -4069,7 +4113,8 @@ function tabPrev(st){
 /* Frise des 3 mois : vert = stock suffisant, orange = sous la sécurité, rouge = rupture, repères jaunes = commandes */
 /* Un seul graphique : combien de produits sont sous la sécurité ou en rupture, jour par jour, et combien de commandes à passer chaque semaine */
 function groupPanel(ps,st){
-  const c=cfg(),pd=Math.round(num(c.periode,14));const G=S.prev.grp||(S.prev.grp={d:0,per:pd>=21?28:14});
+  const c=cfg(),pd=Math.round(num(c.periode,14));const G=S.prev.grp||(S.prev.grp=(()=>{const t=cmdProchaine(),t0=new Date();t0.setHours(0,0,0,0);
+    return t?{d:Math.max(0,Math.min(84,Math.round((t-t0.getTime())/DAY))),per:c.cmdPlan.per>=21?28:14}:{d:0,per:pd>=21?28:14}})());
   const D=G.d,P=G.per,rev=new Set();for(let d=D;d<H_PREV;d+=P)rev.add(d);
   const sims=ps.map(p=>simulate(p,st,{d:-1,q:0,auto:true,rev,per:P}));
   const act=sims.filter(x=>!(x.B.base<=0&&S.prev.scen!=="an")),idle=sims.length-act.length;
@@ -4082,7 +4127,9 @@ function groupPanel(ps,st){
   const opts=[[0,"Aujourd'hui"],[7,"Dans 1 sem."],[14,"Dans 2 sem."],[21,"Dans 3 sem."],[28,"Dans 4 sem."]];
   let h='<div class="panel" id="pvGrp" style="margin-top:14px"><h2>Si je groupe mes commandes</h2><p class="note">Tous les produits commandés le même jour. Change la date pour voir ce que ça donne.</p>'
    +'<div class="label">Prochaine commande</div><div class="chips chips-row">'+opts.map(([d,l])=>'<button class="chip" data-act="pvG" data-v="'+d+'" aria-pressed="'+(D===d)+'">'+l+'</button>').join("")+'</div>'
-   +'<div class="label">Puis</div><div class="seg" role="group">'+[[14,"Toutes les 2 semaines"],[28,"Tous les mois"]].map(([v,l])=>'<button data-act="pvGP" data-v="'+v+'" aria-pressed="'+(P===v)+'">'+l+'</button>').join("")+'</div>';
+   +'<div class="label">Puis</div><div class="seg" role="group">'+[[14,"Toutes les 2 semaines"],[28,"Tous les mois"]].map(([v,l])=>'<button data-act="pvGP" data-v="'+v+'" aria-pressed="'+(P===v)+'">'+l+'</button>').join("")+'</div>'
+   +(()=>{const pl=c.cmdPlan,t0=new Date();t0.setHours(0,0,0,0);const same=pl&&pl.per===P&&Math.round((cmdProchaine()-t0.getTime())/DAY)===D;
+     return '<div class="row icsrow"><button class="btn small" data-act="pvIcs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.2em"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Ajouter à mon agenda</button><span class="note">'+(same?'C\'est ton rythme enregistré. ':'')+'Un rappel la veille de chaque commande, '+(P===14?'toutes les 2 semaines':'toutes les 4 semaines')+', à partir du '+esc(fmtDate(t0.getTime()+D*DAY).replace(/\.$/,""))+'.</span></div>'})();
   const nCmd=days.filter(d=>act.some(x=>x.orders.some(o=>o.d===d))).length;
   h+='<div class="kpis gk" aria-live="polite"><div class="kpi"><span class="v">'+kIco("rup")+'<b style="color:'+(nR.length?'var(--crit)':'var(--good)')+'">'+nR.length+'</b></span><span class="k">'+(nR.length?'rupture'+(nR.length>1?'s':'')+' possible'+(nR.length>1?'s':'')+' : '+nR.slice(0,3).map(x=>esc(x.p.nom)+' ('+(x.rupt===0?"dès aujourd'hui":esc(fd(x.rupt)))+')').join(", ")+(nR.length>3?'…':''):'aucune rupture sur 3 mois')+'</span></div>'
    +'<div class="kpi"><span class="v">'+kIco("cmd")+nCmd+'</span><span class="k">commande'+(nCmd>1?'s':'')+' groupée'+(nCmd>1?'s':'')+' sur 3 mois</span></div>'
@@ -4246,6 +4293,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset&&t.dataset.asal){const m={...(cfg().asaLieu||{})};m[t.dataset.asal]=t.value;await saveConfig({asaLieu:m})}
   if(t.dataset&&t.dataset.asa&&t.tagName==="SELECT")asaSave(t.dataset.asa,t.value);
   if(t.id==="asaImp"&&t.files&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d.valeurs!=="object")throw 0;const y=num(d.annee,asaYear()),c=cfg(),all={...(c.asaRep||{})};all[y]={...(all[y]||{}),...d.valeurs};await saveConfig({asaRep:all});S.asayr=y;toast(Object.keys(d.valeurs).length+" cases importées pour "+y)}catch(e){toast("Fichier non reconnu")}t.value=""}
+  if(t.dataset&&t.dataset.plus){const k=t.dataset.plus,P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P[k]=t.checked;await saveConfig({plus:P});const n=(PLUS_F.find(x=>x[0]===k)||[])[1];toast(t.checked?n+" : allumé, la rubrique est dans les Réglages":n+" : éteint, rien n\'est effacé")}
   if(t.id==="chartProd"){S.chartProd=t.value;render()}
   if(t.id==="jfT"||t.id==="jfP"||t.id==="jfD"){S.jf[{jfT:"ty",jfP:"p",jfD:"per"}[t.id]]=t.value;S.jf.n=120;render()}
   if(t.id==="svY"){S.svy=t.value;render()}
@@ -4329,9 +4377,9 @@ document.addEventListener("click",async e=>{
   case "delCat":await saveConfig({categories:catsFromForm().filter(x=>x.id!==id)});toast("Catégorie retirée");break;
   case "saveCats":await saveConfig({categories:catsFromForm()});toast("Enregistré");break;
   case "setCode":{const a=val("ncode").trim(),c=val("ncode2").trim();if(!/^\d{4,8}$/.test(a)){toast("Le code doit faire 4 à 8 chiffres");break}if(a!==c){toast("Les deux codes ne correspondent pas");break}
-    const salt=uid()+uid(),hash=await sha(salt+a);await write("set","secret/coordo",{salt,hash,t:Date.now()});ls.set("coordoKey",hash);S.unlockKey=hash;S.secret={salt,hash};toast("Code de l\'espace gestion enregistré");render();break}
+    const salt=uid()+uid(),hash=await sha(salt+a);await write("set","secret/coordo",{salt,hash,t:Date.now()});ls.set("coordoKey",hash);S.unlockKey=hash;S.secret={salt,hash};toast("Code de l\'espace du responsable stock enregistré");render();break}
   case "delCode":if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer la suppression";break}await write("delete","secret/coordo");S.secret=null;toast("Code supprimé");render();break;
-  case "lockDevice":try{localStorage.removeItem(NS+"coordoKey")}catch(_){}S.unlockKey=null;S.view="equipe";ls.set("view","equipe");toast("Espace gestion verrouillé sur cet appareil");render();break;
+  case "lockDevice":try{localStorage.removeItem(NS+"coordoKey")}catch(_){}S.unlockKey=null;S.view="equipe";ls.set("view","equipe");toast("Espace responsable stock verrouillé sur cet appareil");render();break;
   case "ctab":goTab(b.dataset.v);break;
   case "bilanExp":{const y=num(S.svyr,new Date().getFullYear()),D=bilanData(y),t="Matériel distribué en "+y,p=document.querySelector(".bilanp");
     openExport({titre:t,nom:"stockaarud-bilan-"+y,pdf:()=>bilanDoc(),csv:()=>tablesCsv(t,"",p?panelTables(p).filter(x=>!x.fmt||true):[]),texte:()=>t+"\n"+nfr(D.unites)+" unités distribuées en "+nfr(D.ms.length)+" sorties, "+D.refs+" références"+(D.cout>0?", coût estimé "+eur(D.cout):"")+".\n"+Object.entries(D.parCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>"- "+CATS[k]+" : "+nfr(v)+" u.").join("\n")+"\n\nEnvoyé depuis Stockaarud"});break}
@@ -4352,6 +4400,8 @@ document.addEventListener("click",async e=>{
     let k=0;for(const [p,q] of L){await write("set","mouvements/"+uid(),{t:t0+(k++)*1000,type:"sortie",produit:p.id,qte:q,lieu,activite:act,lot:true})}
     S.lotDraft={date:ds,act,lieu};toast(L.length+" sortie"+(L.length>1?"s":"")+" enregistrée"+(L.length>1?"s":"")+" au "+new Date(t0).toLocaleDateString("fr-FR"));render();break}
   case "fournDelai":await saveConfig({fournisseurs:(cfg().fournisseurs||[]).map(f=>f.id===id?{...f,delai:num(b.dataset.v,f.delai)}:f)});toast("Délai réglé à "+b.dataset.v+" jours");break;
+  case "alFait":{const key=b.dataset.v,W=wkNow(),F={...(cfg().faits||{})};for(const k in F)if(F[k]<W-1)delete F[k];const was=F[key]===W;if(was)delete F[key];else F[key]=W;
+    await saveConfig({faits:F});if(!was)toast("C'est fait : rangé jusqu'à lundi",async()=>{const G={...(cfg().faits||{})};delete G[key];await saveConfig({faits:G})});break}
   case "alAll":S.alAll=!S.alAll;render();break;
   case "mvtGo":{const k=b.dataset.v==="lot"?"lot":"mvt-entree";if(k!=="lot")S.openD[k]=true;render(true);setTimeout(()=>{const box=document.getElementById("mvtForms"),d=b.dataset.v==="lot"?box&&box.querySelector("details"):box&&box.querySelector('[data-k="mvt-entree"]');if(d){d.open=true;d.scrollIntoView({block:"start",behavior:"smooth"})}},60);break}
   case "asayr":S.asayr=b.dataset.v;render();break;
@@ -4527,6 +4577,13 @@ document.addEventListener("click",async e=>{
   case "schemaExp":openExport({titre:"Schéma des stocks",nom:"stockaarud-schema-des-stocks",pdf:()=>schemaDoc()});break;
   case "matExp":case "matCsv":{const rows=[["nom","catégorie","unités par carton","prix unitaire","fournisseur","délai"]].concat([...S.produits.values()].filter(p=>p.actif!==false).sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(p=>[p.nom,CATS[catOf(p)]||"",p.parCarton>1?p.parCarton:1,num(p.prix,0)?String(num(p.prix)).replace(".",","):"",fournNom(p)||"",delaiOf(p)]));
     openExport({titre:"Liste du matériel",nom:"stockaarud-materiel",pdf:()=>listeDoc(),csv:()=>rows.map(r=>r.map(csvCell).join(";")).join("\r\n"),texte:()=>"Liste du matériel ("+(cfg().nomStructure||cfg().nomStock||"")+") : "+(rows.length-1)+" références.\n\n"+rows.slice(1).map(r=>"- "+r[0]+(r[3]?" : "+r[3]+" € l'unité":"")).join("\n")});break}
+  case "bonMail":{const st=computeStats(),f=b.dataset.v,ps=prodsActifs().filter(p=>st[p.id].suggere>0&&st[p.id].moy>0&&(fournNom(p)||"Sans fournisseur")===f),F=(cfg().fournisseurs||[]).find(x=>x.nom===f),to=F&&(F.email||"").trim();
+    if(!F){toast("Ces produits n\'ont pas de fournisseur : choisis-le dans Matériel");break}
+    if(!to){toast("Ajoute l\'adresse e-mail de "+f+" dans Réglages, puis reviens ici");regVa("Fournisseurs");setTimeout(()=>{const i=document.getElementById("fe-"+F.id);i&&i.focus()},400);break}
+    const ns=(cfg().nomStructure||cfg().nomStock||"").trim(),sujet="Commande "+(ns?ns+" ":"")+"du "+new Date().toLocaleDateString("fr-FR"),corps="Bonjour,\n\nVoici notre commande.\n\n"+bonTexte(f,ps,st)+"\n\nMerci de nous confirmer la date de livraison.\n\nBien cordialement,\n"+ns;
+    try{await navigator.clipboard.writeText(corps)}catch(e){}
+    location.href="mailto:"+encodeURIComponent(to).replace(/%40/g,"@")+"?subject="+encodeURIComponent(sujet)+"&body="+encodeURIComponent(corps);
+    toast("Ta messagerie s\'ouvre avec le bon. Le texte est aussi copié, au cas où.");break}
   case "bonCopy":case "bonCsv":{const st=computeStats(),f=b.dataset.v,ps=prodsActifs().filter(p=>st[p.id].suggere>0&&st[p.id].moy>0&&(fournNom(p)||"Sans fournisseur")===f);
     if(a==="bonCopy"){const t=bonTexte(f,ps,st);try{await navigator.clipboard.writeText(t);toast("Bon de commande copié")}catch(err){toast("Copie impossible : sélectionne le texte à la main")}}
     else{const q=v=>'"'+String(v).replace(/"/g,'""')+'"';const rows=[["Référence","Produit","Quantité","Conditionnement","Unités","Montant estimé TTC"]].concat(bonLignes(ps,st).map(l=>[l.ref,l.nom,l.qte,l.cond,l.u,l.total?l.total.toFixed(2).replace(".",","):""]));await download("bon-de-commande-"+f.replace(/\W+/g,"-").toLowerCase()+"-"+today()+".csv",rows.map(r=>r.map(q).join(";")).join("\n"),"text/csv")}break}
@@ -4634,7 +4691,7 @@ document.addEventListener("click",async e=>{
   case "saveParts":await saveConfig({partenaires:cfg().partenaires.map(x=>({...x,nom:val("pn-"+x.id)||x.nom}))});toast("Enregistré");break;
   case "addPart":await saveConfig({partenaires:[...cfg().partenaires,{id:uid(),nom:"Nouvelle asso"}]});break;
   case "delPart":await saveConfig({partenaires:cfg().partenaires.filter(x=>x.id!==id)});break;
-  case "saveFourn":await saveConfig({fournisseurs:(cfg().fournisseurs||[]).map(f=>{const o={...f,nom:val("fn-"+f.id)||f.nom,delai:num(val("fd-"+f.id),7),rythme:val("fr-"+f.id)||f.rythme||"besoin"};if(document.getElementById("fw-"+f.id)){o.n=Math.max(1,Math.round(num(val("fw-"+f.id),2)));o.ancre=val("fa-"+f.id)||today()}if(document.getElementById("fj-"+f.id))o.jour=Math.max(1,Math.min(28,Math.round(num(val("fj-"+f.id),1))));return o})});toast("Enregistré");break;
+  case "saveFourn":await saveConfig({fournisseurs:(cfg().fournisseurs||[]).map(f=>{const o={...f,nom:val("fn-"+f.id)||f.nom,email:(val("fe-"+f.id)||"").trim(),delai:num(val("fd-"+f.id),7),rythme:val("fr-"+f.id)||f.rythme||"besoin"};if(document.getElementById("fw-"+f.id)){o.n=Math.max(1,Math.round(num(val("fw-"+f.id),2)));o.ancre=val("fa-"+f.id)||today()}if(document.getElementById("fj-"+f.id))o.jour=Math.max(1,Math.min(28,Math.round(num(val("fj-"+f.id),1))));return o})});toast("Enregistré");break;
   case "addFourn":await saveConfig({fournisseurs:[...(cfg().fournisseurs||[]),{id:uid(),nom:"Nouveau fournisseur",delai:7}]});break;
   case "delFourn":await saveConfig({fournisseurs:(cfg().fournisseurs||[]).filter(f=>f.id!==id)});break;
   case "saveSaisons":await saveConfig({saisons:(cfg().saisons||[]).map(x=>({...x,nom:val("sn-"+x.id)||x.nom,debut:val("sd-"+x.id),fin:val("sf-"+x.id),pct:num(val("sp-"+x.id)),categorie:val("sc-"+x.id),annuel:!!(document.getElementById("sa-"+x.id)||{}).checked}))});toast("Enregistré");break;
@@ -4690,6 +4747,14 @@ document.addEventListener("click",async e=>{
   case "pvFold":S.openD["pv-chart"]=!S.openD["pv-chart"];render();break;
   case "pvG":S.prev.grp.d=+b.dataset.v;S.prev.cell=null;render();break;
   case "pvGP":S.prev.grp.per=+b.dataset.v;S.prev.cell=null;render();break;
+  case "pvIcs":{const G=S.prev.grp,t0=new Date();t0.setHours(0,0,0,0);const d0=t0.getTime()+G.d*DAY,per=G.per;
+    if(S.isAdmin)try{await saveConfig({cmdPlan:{d0,per}})}catch(e){}
+    const p2=n=>String(n).padStart(2,"0"),ymd=t=>{const x=new Date(t);return x.getFullYear()+p2(x.getMonth()+1)+p2(x.getDate())},now=new Date(),stamp=now.toISOString().replace(/[-:]/g,"").replace(/\.\d+/,"");
+    const ns=(cfg().nomStructure||cfg().nomStock||"").trim(),url=location.origin+location.pathname,txt=s=>String(s).replace(/\\/g,"\\\\").replace(/[,;]/g,m=>"\\"+m).replace(/\n/g,"\\n");
+    const L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Stockaarud//Commandes groupees//FR","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:cmd-"+ymd(d0)+"-"+per+"@stockaarud","DTSTAMP:"+stamp,"DTSTART;VALUE=DATE:"+ymd(d0),"DTEND;VALUE=DATE:"+ymd(d0+DAY),"RRULE:FREQ=WEEKLY;INTERVAL="+(per/7),
+      "SUMMARY:"+txt("Commande groupée"+(ns?" "+ns:"")),"DESCRIPTION:"+txt("Ouvre Stockaarud, onglet Commandes : la quantité de chaque produit est déjà calculée.\n"+url),"URL:"+url,"TRANSP:TRANSPARENT",
+      "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+txt("Demain : commande groupée Stockaarud"),"TRIGGER:-PT15H","END:VALARM","END:VEVENT","END:VCALENDAR"];
+    await download("stockaarud-commandes.ics",L.join("\r\n")+"\r\n","text/calendar");toast("Ouvre le fichier : ton agenda propose d\'ajouter les commandes");render();break}
   case "pvRow":S.prev.cell=S.prev.cell&&S.prev.cell.p===id?null:{p:id,w:+b.dataset.v};render();break;
   case "pvCell":{const w=+b.dataset.v;S.prev.cell=S.prev.cell&&S.prev.cell.p===id&&S.prev.cell.w===w?null:{p:id,w};render();break}
   case "st-all":S.stat.focus=null;S.stat.hidden=new Set();render();break;
