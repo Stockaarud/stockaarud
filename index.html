@@ -954,6 +954,14 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 @media (max-width:380px){.frj{min-height:66px;padding:6px 0}.frd{font-size:1.0625rem}.fri{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.alert.part,.alert.fait0 .f0{animation:none}}
 .afh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.lire.in{display:inline;min-height:0;padding:0 0 0 4px;font-size:inherit}
+table.xt td.n{cursor:pointer}table.xt .xcol,table.xt tr.xon td{background:color-mix(in srgb,var(--accent) 10%,transparent)!important}table.xt td.xon{outline:2px solid var(--fg);outline-offset:-2px;font-weight:800}
+.xtip{position:absolute;z-index:5;background:var(--fg);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:0.8125rem;display:flex;flex-direction:column;pointer-events:none;box-shadow:0 6px 16px -8px rgb(0 0 0/.5);animation:cpeIn .2s ease both;white-space:nowrap}
+.asas>summary{display:flex;align-items:center;gap:10px}.asas>summary>b{flex:1;min-width:0}.asap{flex:0 0 60px;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden}.asap i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s}
+.asas.fin .asap i{background:var(--good)}.asas.fin>summary .note{color:var(--good);font-weight:700;display:inline-flex;align-items:center;gap:3px}.asck{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.asas.neuf>summary{animation:asaNeuf 1s ease both}@keyframes asaNeuf{0%{background:var(--good-soft)}100%{background:transparent}}.asas.neuf .asck{animation:f0in .5s cubic-bezier(.2,.8,.2,1) both}
+.bprg{display:flex;flex-direction:column;gap:4px;flex:1 1 260px;max-width:420px}.bprg b{font:800 1.125rem var(--display)}.bprg input[type=range]{width:100%;min-height:auto;padding:0;border:0;accent-color:var(--accent)}.bpsc{display:flex;justify-content:space-between;font-size:0.6875rem;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){.asas.neuf>summary,.asas.neuf .asck,.xtip{animation:none}}
 .livc{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px;background:var(--surface)}.livc.tard{border-color:var(--warn)}
 .livh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.livh b{font:800 1.0625rem var(--display)}.livh span{font-size:0.8125rem;color:var(--muted)}
 .livf{margin:10px 0 6px}.lfb{position:relative;display:block;height:8px;border-radius:99px;background:var(--surface-2)}.lfb i{display:block;height:100%;border-radius:99px;background:var(--good)}.livc.tard .lfb i{background:var(--warn)}.lfb s{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:var(--fg)}
@@ -1655,6 +1663,7 @@ function draw(){
   {const r=document.querySelector(".actdeck"),on=r&&r.querySelector(".adc.on");if(on){const a=r.getBoundingClientRect(),b=on.getBoundingClientRect();r.scrollLeft+=b.left+b.width/2-(a.left+a.width/2)}}
   {const sv=document.querySelector(".svnav"),on=sv&&sv.querySelector('[aria-pressed="true"]');if(on){const l=on.offsetLeft-sv.offsetLeft,r=l+on.offsetWidth;if(l<sv.scrollLeft)sv.scrollLeft=l-8;else if(r>sv.scrollLeft+sv.clientWidth)sv.scrollLeft=r-sv.clientWidth+8}}
   if(S.view==="coordo"){addPrintButtons();clampNotes();tkPipes()}
+  if(S.view==="coordo"&&S.ctab==="stats"&&(S.sv||"conso")!=="explo")document.querySelectorAll("#app .panel table:not(.resp):not(.cmdt)").forEach(t=>{const n=t.querySelectorAll("thead th").length;if(n>=3&&n<=9)t.classList.add("resp")});
   document.querySelectorAll("table.resp").forEach(t=>{const hs=[...t.querySelectorAll("thead th")].map(h=>h.textContent);t.querySelectorAll("tbody tr").forEach(tr=>[...tr.children].forEach((td,i)=>{if(hs[i])td.setAttribute("data-label",hs[i])}))});
   const nav=document.querySelector(".subnav"),on=nav&&nav.querySelector('[aria-pressed="true"]');
   if(on){const l=on.offsetLeft-nav.offsetLeft,r=l+on.offsetWidth;if(l<nav.scrollLeft)nav.scrollLeft=l-8;else if(r>nav.scrollLeft+nav.clientWidth)nav.scrollLeft=r-nav.clientWidth+8}
@@ -3026,8 +3035,8 @@ function barresH(rows,fmt,opts){opts=opts||{};const CL=cutLabs(rows.map(r=>r.lab
 function courbes(series,labels,opts){opts=opts||{};const W=VW(),H=opts.h||(W<450?220:260),L=opts.fmtY?66:44,Rr=12,T=12,B=28,all=series.flatMap(s=>s.vals.filter(v=>v!=null)),mx0=Math.max(opts.ref||0,...all,1)*1.05,stp=niceStep(mx0),mx=Math.ceil(mx0/stp)*stp,n=labels.length,X=i=>L+(W-L-Rr)*(n>1?i/(n-1):0.5),Y=v=>T+(H-T-B)*(1-v/mx);
   let h='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.titre||"Courbes")+'"'+ck({kind:"series",labels,series:series.map(x=>({label:x.label,col:x.col,vals:x.vals})),fmt:opts.fmtY,geo:{x0:L,x1:W-Rr,n,W,yT:T,yB:H-B,mx}})+'>';
   for(let k=0;k<=Math.round(mx/stp);k++){const v=stp*k,y=Y(v);h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+y+'" y2="'+y+'" style="stroke:var(--line);stroke-width:1"/><text x="'+(L-6)+'" y="'+(y+4)+'" text-anchor="end" style="font:11px var(--body);fill:var(--muted)">'+esc(opts.fmtY?opts.fmtY(v):nfr(v))+'</text>'}
-  const step=Math.ceil(n/(W<450?6:12));labels.forEach((l,i)=>{if(i%step===0&&(i===n-1||n-1-i>=step)||i===n-1)h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(n>1&&i===n-1?"end":i===0&&n>1?"start":"middle")+'" style="font:11px var(--body);fill:var(--muted)">'+esc(l)+'</text>'});
-  if(opts.ref){h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(opts.ref)+'" y2="'+Y(opts.ref)+'" style="stroke:var(--fg);stroke-width:1.2;stroke-dasharray:5 4"/>'}
+  const step=Math.ceil(n/(W<450?4:10));labels.forEach((l,i)=>{if(i%step===0&&(i===n-1||n-1-i>=step)||i===n-1)h+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="'+(n>1&&i===n-1?"end":i===0&&n>1?"start":"middle")+'" style="font:11px var(--body);fill:var(--muted)">'+esc(l)+'</text>'});
+  if(opts.ref){h+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(opts.ref)+'" y2="'+Y(opts.ref)+'" style="stroke:var(--fg);stroke-width:1.2;stroke-dasharray:5 4"/>'+(opts.refLab?'<text x="'+(L+4)+'" y="'+(Y(opts.ref)-5)+'" style="font:700 10px var(--body);fill:var(--fg);paint-order:stroke;stroke:var(--surface);stroke-width:3px">'+esc(opts.refLab)+'</text>':'')}
   const cu=opts.cur;
   for(const s of series){let d="",dc="",lp="";s.vals.forEach((v,i)=>{if(v==null)return;const q=X(i).toFixed(1)+" "+Y(v).toFixed(1);if(i===cu)dc=(lp?"M"+lp+"L":"M")+q;else d+=(d?"L":"M")+q;lp=q});
     const sw='fill:none;stroke:var('+s.col+');stroke-width:'+(s.w||2.6)+';stroke-linejoin:round;stroke-linecap:round';
@@ -3064,7 +3073,7 @@ function svExplo(){const xr=S.xr||"categorie",xc=S.xc||"mois",xm=S.xm||"u",{a,b}
   if(cols.length>24&&!XTIME.has(xc))cols=cols.slice(0,24);
   const rowsShown=rows.slice(0,maxR),cellMax=Math.max(1,...[...M.values()]);
   const cell=(v,strong)=>'<td class="n"'+(v&&!strong?' style="background:color-mix(in srgb,var(--c1) '+Math.round(8+36*v/cellMax)+'%,transparent)"':'')+'>'+(v?(strong?'<b>'+fmt(v)+'</b>':fmt(v)):'')+'</td>';
-  let t='<div class="tw xt"><table><thead><tr><th>'+esc(XDIM.find(d=>d[0]===xr)[1])+'</th>'+cols.map(([k,c])=>'<th class="n">'+esc(c.l)+'</th>').join("")+'<th class="n">Total</th></tr></thead><tbody>'
+  let t='<div class="tw xt"><table class="xt"><thead><tr><th>'+esc(XDIM.find(d=>d[0]===xr)[1])+'</th>'+cols.map(([k,c])=>'<th class="n">'+esc(c.l)+'</th>').join("")+'<th class="n">Total</th></tr></thead><tbody>'
    +rowsShown.map(([rk,r])=>'<tr><td>'+esc(r.l)+'</td>'+cols.map(([ck3])=>cell(M.get(rk+"|"+ck3)||0)).join("")+cell(r.t,true)+'</tr>').join("")
    +'<tr class="xtot"><td><b>Total</b></td>'+cols.map(([,c])=>cell(c.t,true)).join("")+cell(tot,true)+'</tr></tbody></table></div>';
   if(rows.length>maxR)t+='<p class="note">'+maxR+' premières lignes sur '+rows.length+' : le total les compte toutes.</p>';
@@ -3085,18 +3094,23 @@ function prevAnnee(){const Y=new Date().getFullYear()+1,H=moisHist(24),f=premier
     const k=tr*(1+num(bp.pct,0)/100)*(1+num((bp.cat||{})[catOf(p)],0)/100),mens=base.map(v=>v*k),u=sum(mens),pu=num(p.prix,0),pc=p.parCarton>1?p.parCarton:1;
     rows.push({p,mens,u,tr,cartons:Math.ceil(u/pc),pc,eur:u*pu,pu,actuel:sum(last12)})}
   return {Y,rows,moisHisto}}
+function bpVivant(mois){const bud=num(cfg().budget,0);let c=0;const cum=mois.map(v=>Math.round(c+=v)),dep=bud>0?cum.findIndex(v=>v>bud):-1;
+  const ser=[{label:"Dépense prévue (cumul)",col:"--c1",vals:cum}];
+  const lx=bud>0?lectP(dep>=0?'<b class="lx mal">Le budget de '+eur(bud)+' serait dépassé en '+MOIS_L[dep]+'</b>, à ce rythme.':'<b class="lx bon">Ça tient dans le budget de '+eur(bud)+'</b> : il resterait environ '+eur(bud-cum[11])+' en fin d\'année.'):lectP("Indique le budget annuel dans les Réglages pour voir quand il serait atteint.");
+  return '<h3 style="margin-top:14px">Dépense prévue, cumulée mois par mois</h3>'+lx+'<div class="chart bpch">'+courbes(ser,MOIS,{ref:bud>0?bud:0,refLab:bud>0?"budget "+eur(bud):"",fmtY:v=>nfr(v)+"\u00a0€",titre:"Budget prévisionnel"})+'</div>'+legende([{label:"Dépense prévue, cumulée",col:"--c1"}].concat(bud>0?[{label:"Budget de l\'année",col:"--fg"}]:[]))}
+const MOIS_L=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
 function svBprev(){const P=prevAnnee(),bp=S.bp,rows=P.rows.filter(r=>r.u>0).sort((a,b)=>b.eur-a.eur||b.u-a.u);
   if(!rows.length)return pan("Budget prévisionnel","","<div class=\"empty\">Pas encore assez de sorties pour prévoir l\'année prochaine.</div>");
   const tot=sum(rows.map(r=>r.eur)),act=sum(rows.map(r=>r.actuel*r.pu)),sansPrix=rows.filter(r=>!r.pu).length,cats={},fours={},mois=new Array(12).fill(0);
   for(const r of rows){const c=catOf(r.p);cats[c]=cats[c]||{u:0,e:0};cats[c].u+=r.u;cats[c].e+=r.eur;const f=fournNom(r.p)||"Sans fournisseur";fours[f]=(fours[f]||0)+r.eur;r.mens.forEach((v,i)=>mois[i]+=v*r.pu)}
-  const ctl='<div class="xctl"><label>Activité globale (%)<input id="bpPct" type="number" step="5" value="'+esc(bp.pct||0)+'" style="width:110px" title="Par exemple +15 pour 15 % de passages en plus"></label><label class="row" style="flex-direction:row;align-items:center;gap:8px;color:var(--fg)"><input id="bpTr" type="checkbox"'+(bp.trend?" checked":"")+' style="width:20px;min-height:20px"> Prolonger la tendance de l\'année</label></div>'
+  const ctl='<div class="xctl bpv"><label class="bprg">Activité globale <b id="bpPV">'+((bp.pct||0)>0?'+':'')+(bp.pct||0)+'\u00a0%</b><input id="bpPct" type="range" min="-30" max="50" step="5" value="'+esc(bp.pct||0)+'" data-live="1" aria-label="Activité globale, en pourcentage" title="Par exemple +15 pour 15 % de passages en plus"><span class="bpsc"><span>−30 %</span><span>0</span><span>+50 %</span></span></label><label class="row" style="flex-direction:row;align-items:center;gap:8px;color:var(--fg)"><input id="bpTr" type="checkbox"'+(bp.trend?" checked":"")+' style="width:20px;min-height:20px"> Prolonger la tendance de l\'année</label></div>'
    +'<details style="margin-top:8px"><summary>Ajuster une catégorie</summary><div class="xctl">'+Object.keys(cats).map(k=>'<label>'+esc(CATS[k])+' (%)<input id="bpC-'+esc(k)+'" type="number" step="5" value="'+esc((bp.cat||{})[k]||0)+'" style="width:100px"></label>').join("")+'</div></details>';
   const kp='<div class="kpis"><div class="kpi"><div class="v">'+eur(tot)+'</div><div class="k">budget matériel '+P.Y+' estimé TTC</div></div><div class="kpi"><div class="v">'+(act>0?pcs((tot-act)/act*100):"—")+'</div><div class="k">par rapport aux 12 derniers mois ('+eur(act)+')</div></div><div class="kpi"><div class="v">'+nfr(sum(rows.map(r=>r.u)))+'</div><div class="k">unités à prévoir</div></div></div>';
   const note="Prévision pour "+P.Y+" à partir des sorties des "+Math.min(24,P.moisHisto)+" derniers mois"+(P.moisHisto>=12?", mois par mois (les saisons sont reprises)":" ; les saisons réglées dans Réglages sont appliquées")+(bp.trend&&P.moisHisto>=18?". La tendance compare les 6 derniers mois aux mêmes mois un an plus tôt (plafonnée à ±30 %)":"")+". Prix unitaires TTC de Matériel"+(sansPrix?" ; "+sansPrix+" produit"+(sansPrix>1?"s":"")+" sans prix ne sont pas chiffrés":"")+". Prêts, dons et pertes non compris.";
   const tc='<h3 style="margin-top:14px">Par catégorie</h3><div class="tw"><table><thead><tr><th>Catégorie</th><th class="n">Unités</th><th class="n">Budget</th></tr></thead><tbody>'+Object.entries(cats).sort((a,b)=>b[1].e-a[1].e).map(([k,v])=>'<tr><td>'+esc(CATS[k])+'</td><td class="n">'+nfr(v.u)+'</td><td class="n">'+eur(v.e)+'</td></tr>').join("")+'</tbody></table></div>';
   const tf='<h3 style="margin-top:14px">Par fournisseur</h3><div class="tw"><table><thead><tr><th>Fournisseur</th><th class="n">Budget</th></tr></thead><tbody>'+Object.entries(fours).sort((a,b)=>b[1]-a[1]).map(([f,v])=>'<tr><td>'+esc(f)+'</td><td class="n">'+eur(v)+'</td></tr>').join("")+'</tbody></table></div>';
   const tp='<h3 style="margin-top:14px">Par produit</h3><div class="tw"><table><thead><tr><th>Produit</th><th class="n">12 derniers mois</th><th class="n">Prévu '+P.Y+'</th><th class="n">Cartons</th><th class="n">Prix u.</th><th class="n">Budget</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.p.nom)+'</td><td class="n">'+nfr(r.actuel)+'</td><td class="n">'+nfr(r.u)+'</td><td class="n">'+(r.pc>1?nfr(r.cartons)+" × "+r.pc:"")+'</td><td class="n">'+(r.pu?eur(r.pu).replace(/,00/,""):"—")+'</td><td class="n"><b>'+(r.pu?eur(r.eur):"—")+'</b></td></tr>').join("")+'</tbody></table></div>';
-  return pan("Budget prévisionnel "+P.Y,note,ctl+kp+'<h3 style="margin-top:14px">Dépense prévue chaque mois</h3><div class="chart">'+batons(mois.map(v=>Math.round(v)),MOIS,"--c1",v=>nfr(v)+"\u00a0€")+'</div>'+legende([{label:"Budget matériel prévu dans le mois",col:"--c1"}])+tc+tf+tp)}
+  return pan("Budget prévisionnel "+P.Y,note,ctl+kp+bpVivant(mois)+tc+tf+tp)}
 
 /* Ce qui a changé : 3 derniers mois contre les 3 mois d'avant, et contre l'an dernier */
 function changements(){const now=Date.now(),D3=91*DAY,a=sortiesEntre(now-D3,now+1,null),b=sortiesEntre(now-2*D3,now-D3,null),c=sortiesEntre(now-365*DAY-D3,now-365*DAY,null),f=premiereSortie();
@@ -3123,7 +3137,7 @@ function svChg(){const C=changements();if(!C.assez)return pan("Ce qui a changé"
 
 /* Matériel récupéré : seringues rendues contre seringues distribuées */
 function svRecup(){const M=derniersMois(12),T=terrainAll().filter(x=>x.type==="recup"),isS=m=>isSer(S.produits.get(m.produit)||{nom:""})||/kit/i.test((S.produits.get(m.produit)||{nom:""}).nom)&&(S.produits.get(m.produit)||{}).categorie==="injection";
-  if(!T.length)return pan("Matériel récupéré","",'<div class="empty">Rien de noté pour l\'instant. '+(terrainOn("recup")?"L\'équipe note le matériel rapporté avec le bouton « Matériel récupéré », sous l\'activité.":"Active « Noter le matériel récupéré » dans Réglages, rubrique Passages et matériel récupéré.")+'</div>');
+  if(!T.length)return pan("Matériel récupéré","",'<div class="empty">Rien de noté pour l\'instant. '+(terrainOn("recup")?"L\'équipe note le matériel rapporté avec le bouton « Matériel récupéré », sous l\'activité.":"Active « Noter le matériel récupéré » dans les Réglages.<br><button class=\"btn small\" style=\"margin-top:10px\" data-act=\"regGo\" data-v=\"Passages et matériel récupéré\">Ouvrir ce réglage</button>")+'</div>');
   const dist=M.map(mo=>sortiesEntre(mo.a,mo.b,null).filter(isS).reduce((x,m)=>x+num(m.qte,0),0)),rec=k=>M.map(mo=>T.filter(x=>x.quoi===k&&x.t>=mo.a&&x.t<mo.b).reduce((x,m)=>x+num(m.qte,0),0));
   const rs=rec("seringues"),rc=rec("collecteurs"),rk=rec("kg"),td=sum(dist),tr=sum(rs),np=passagesEntre(M[0].a,M[M.length-1].b);
   const kp='<div class="kpis"><div class="kpi"><div class="v">'+nfr(tr)+'</div><div class="k">seringues récupérées sur 12 mois</div></div><div class="kpi"><div class="v">'+nfr(td)+'</div><div class="k">seringues distribuées (vrac et kits)</div></div><div class="kpi"><div class="v">'+(td?pcf(tr/td*100):"—")+'</div><div class="k">taux de récupération</div></div>'+(sum(rc)?'<div class="kpi"><div class="v">'+nfr(sum(rc))+'</div><div class="k">collecteurs pleins</div></div>':'')+(sum(rk)?'<div class="kpi"><div class="v">'+(Math.round(sum(rk)*10)/10).toString().replace(".",",")+' kg</div><div class="k">de DASRI</div></div>':'')+(np?'<div class="kpi"><div class="v">'+nfr(np)+'</div><div class="k">passages comptés</div></div>':'')+'</div>';
@@ -3177,7 +3191,7 @@ function svRepart(){const gs=[...new Set(prodsActifs().map(p=>p.groupe).filter(B
   if(!S.svg||!gs.includes(S.svg))S.svg=gs.includes("Seringues")?"Seringues":gs[0];
   const {a,b}=periodeSV(),ms=sortiesEntre(a,b).filter(m=>(S.produits.get(m.produit)||{}).groupe===S.svg),by=sumBy(ms,m=>m.produit);
   const sl=parts(Object.entries(by).map(([id,v])=>({label:S.produits.get(id).nom,v})),6),tot=ms.reduce((x,m)=>x+num(m.qte,0),0);
-  const corps=chipsSV("svg",S.svg,gs.map(g=>[g,g]))+segP()+(tot?'<div class="dn"><div class="chart">'+(S.svbar?barresH(sl,v=>nfr(v)+" u."):donut(sl,nfr(tot)+"|unités"))+'</div>'+legende(sl)+'</div><button class="link" data-act="svbar">'+(S.svbar?"Voir en camembert":"Voir en barres")+'</button>':'<div class="empty">Aucune sortie de cette sous-catégorie sur la période.</div>');
+  const corps=chipsSV("svg",S.svg,gs.map(g=>[g,g]))+segP()+(tot&&sl.length===1?'<p class="lecture">Un seul produit sorti dans cette sous-catégorie : <b>'+esc(sl[0].label)+'</b>, '+nfr(tot)+' unités. Rien à comparer.</p>':tot?'<div class="dn"><div class="chart">'+(S.svbar?barresH(sl,v=>nfr(v)+" u."):donut(sl,nfr(tot)+"|unités"))+'</div>'+legende(sl)+'</div><button class="link" data-act="svbar">'+(S.svbar?"Voir en camembert":"Voir en barres")+'</button>':'<div class="empty">Aucune sortie de cette sous-catégorie sur la période.</div>');
   return pan("Répartition · "+esc(S.svg),"Quels produits les usagers choisissent, dans une même sous-catégorie. En nombre d\'unités sorties.",corps)}
 
 // 2. Évolution des pratiques
@@ -3185,7 +3199,7 @@ function svPratiques(){const n=num(S.svn||"12",12),M=derniersMois(n,true),cats=O
   const ser=[];cats.forEach((k,i)=>{const v=M.map(mo=>sortiesEntre(mo.a,mo.b).filter(m=>catOf(S.produits.get(m.produit))===k).reduce((x,m)=>x+num(m.qte,0),0));const moy=v.reduce((a,x)=>a+x,0)/n;if(moy>0)ser.push({label:CATS[k],col:CATCOL[k]||COLS[i],vals:v.map(x=>Math.round(x/moy*100)),moy})});
   if(!ser.length)return pan("Évolution des pratiques","","<div class=\"empty\">Pas encore assez de sorties.</div>");
   return pan("Évolution des pratiques","Chaque courbe compare un mois à la moyenne de sa catégorie : <b>100 = un mois moyen</b>, 150 = 50 % de plus. Le mois en cours, incomplet, n\'est pas affiché. On peut ainsi comparer l\'injection et l\'inhalation, même si leurs volumes n\'ont rien à voir.",
-    '<div class="seg" role="group" aria-label="Durée" style="margin-top:8px">'+[["12","12 mois"],["24","24 mois"]].map(([v,l])=>'<button data-act="svn" data-v="'+esc(v)+'" aria-pressed="'+((S.svn||"12")===v)+'">'+l+'</button>').join("")+'</div><div class="chart" style="margin-top:10px">'+courbes(ser,M.map(m=>m.l),{ref:100,titre:"Évolution des pratiques"})+'</div>'+legende(ser.map(s=>({label:s.label,col:s.col,extra:nfr(s.moy)+" u./mois"}))))}
+    '<div class="seg" role="group" aria-label="Durée" style="margin-top:8px">'+[["12","12 mois"],["24","24 mois"]].map(([v,l])=>'<button data-act="svn" data-v="'+esc(v)+'" aria-pressed="'+((S.svn||"12")===v)+'">'+l+'</button>').join("")+'</div><div class="chart" style="margin-top:10px">'+courbes(ser,M.map(m=>m.l),{ref:100,refLab:"100 = un mois moyen",titre:"Évolution des pratiques"})+'</div>'+legende(ser.map(s=>({label:s.label,col:s.col,extra:nfr(s.moy)+" u./mois"}))))}
 
 // 3. Cohérence des kits
 const KITM=[["Filtres",p=>(p.groupe==="Filtres")||(/filtre/i.test(p.nom)&&p.categorie==="injection"&&!/pipe|cuivre|paille/i.test(p.nom))],["Stéricup et Maxicup",p=>/cup/i.test(p.nom)||p.groupe==="Cupules"||p.groupe==="Cups"||p.groupe==="Stéricup et Maxicup"],["Eau stérile",p=>/(^|\W)eau(\W|$)|eppi|ppi/i.test(p.nom)],["Tampons alcool",p=>/tampon/i.test(p.nom)],["Acide",p=>/acide/i.test(p.nom)]];
@@ -3519,6 +3533,11 @@ function tkPipes(){document.querySelectorAll(".tks").forEach(box=>{const sv=box.
       p+='<path class="tk-pipe" d="'+d+'"/><path class="tk-flow" d="'+d+'"/>'});sv.innerHTML=p};
   draw();if(!box._ro&&window.ResizeObserver){box._ro=new ResizeObserver(draw);box._ro.observe(box)}})}
 function clampNotes(){S.noteOpen=S.noteOpen||new Set();document.querySelectorAll("#app .panel p.note").forEach(p=>{if(p.classList.contains("regintro")||p.closest(".wiz,form,.form,.narr,details:not([open])")||p.querySelector("input,select,button"))return;const t=p.textContent.trim();if(t.length<190)return;const k=t.slice(0,60);if(S.noteOpen.has(k))return;
+  /* on coupe après une phrase entière, jamais au milieu */
+  const m=/[.:;!?](\s)/g;let cut=-1,r;while((r=m.exec(t))){if(r.index>=25){cut=r.index+1;break}}
+  if(cut>0&&cut<t.length-20){let acc=0,node=null,off=0;for(const n of p.childNodes){const L=n.textContent.length;if(n.nodeType===3&&acc+L>=cut){node=n;off=cut-acc;break}acc+=L}
+    if(node){const rest=node.splitText(off),sp=document.createElement("span");sp.className="nrest";sp.hidden=true;let x=rest;while(x){const nx=x.nextSibling;sp.appendChild(x);x=nx}p.appendChild(sp);
+      const b=document.createElement("button");b.type="button";b.className="lire in";b.textContent="En savoir plus";b.setAttribute("aria-expanded","false");b.onclick=()=>{S.noteOpen.add(k);sp.hidden=false;b.remove()};p.insertBefore(b,sp);return}}
   p.classList.add("clamp");const b=document.createElement("button");b.type="button";b.className="lire";b.textContent="Lire la suite";b.onclick=()=>{S.noteOpen.add(k);p.classList.remove("clamp");b.remove()};p.after(b)})}
 function autoListe(L,fn){const n=5;if(L.length<=n+1)return L.map(fn).join("");return L.slice(0,n).map(fn).join("")+'<details class="automore"'+dk("automore")+'><summary>Voir les '+(L.length-n)+' autres produits</summary>'+L.slice(n).map(fn).join("")+'</details>'}
 function topDix(){const ps=prodsActifs(),lim=Date.now()-90*DAY,q=new Map();for(const m of allMvts())if(m.type==="sortie"&&m.t>lim)q.set(m.produit,(q.get(m.produit)||0)+num(m.qte,0));
@@ -3640,7 +3659,8 @@ function svAsa(){const ys=[...new Set(allMvts().filter(m=>m.type==="sortie").map
   for(const s of F){let n=0;const rows=s.fs.map(f=>{const v=asaVal(y,f,auto,rep,prev),[bl,bc]=ASA_BADGE[v.s];if(v.s!=="todo")n++;const id="asa-"+f.k,val=v.v==null?"":String(v.v);
       const inp=f.t==="o"?'<select id="'+id+'" data-asa="'+f.k+'"><option value=""></option>'+ON.map(o=>'<option'+(val===o?' selected':'')+'>'+o+'</option>').join("")+'</select>':f.t==="l"?'<textarea id="'+id+'" data-asa="'+f.k+'" rows="4">'+esc(val)+'</textarea>':'<input id="'+id+'" data-asa="'+f.k+'" '+(f.t==="n"?'inputmode="decimal"':'type="text"')+' value="'+esc(val)+'"'+(f.src==="calc"?' readonly':'')+'>';
       return '<div class="asaf'+(f.t==="l"?' long':'')+'"><label for="'+id+'">'+esc(f.l)+'</label><div class="asai">'+inp+'<button class="btn small" data-act="asaCopy" data-v="'+f.k+'" aria-label="Copier : '+esc(f.l)+'">Copier</button></div><span class="asb '+bc+'">'+bl+'</span>'+(v.note?'<span class="note asan">'+esc(v.note)+'</span>':'')+'</div>'}).join("");
-    h+='<details class="asas"'+dk("asa-"+s.n)+'><summary><b>'+s.n+'. '+esc(s.t)+'</b><span class="note">'+n+' / '+s.fs.length+'</span></summary>'+(s.help?'<p class="note">'+esc(s.help)+'</p>':'')+rows+'</details>'}
+    {const fin=n>=s.fs.length,kk=y+"-"+s.n;S.asaOk=S.asaOk||new Map();const neuf=fin&&S.asaOk.has(kk)&&!S.asaOk.get(kk);S.asaOk.set(kk,fin);
+    h+='<details class="asas'+(fin?' fin':'')+(neuf?' neuf':'')+'"'+dk("asa-"+s.n)+'><summary><b>'+s.n+'. '+esc(s.t)+'</b><span class="asap" aria-hidden="true"><i style="width:'+Math.round(n/Math.max(1,s.fs.length)*100)+'%"></i></span><span class="note">'+(fin?'<svg class="asck" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'')+n+' / '+s.fs.length+'</span></summary>'+(s.help?'<p class="note">'+esc(s.help)+'</p>':'')+rows+'</details>'}}
   h+='<p class="note" style="margin-top:12px">Après avoir validé sur Solen, garde une impression PDF pour ta délégation territoriale.</p>';
   return pan("Rapport ASA-CAARUD "+y,"",h)}
 function asaYear(){const now=new Date(),def=now.getMonth()<6?now.getFullYear()-1:now.getFullYear();return num(S.asayr,def)}
@@ -4340,7 +4360,7 @@ function tabStats(){
   try{return tabStatsIn()}finally{ACT_SCOPE=[]}
 }
 function tabStatsIn(){
-  {const alt=svView();if(alt!==null)return svNav()+((S.sv||"")==="asa"?"":actScopeBar())+alt}
+  {let alt=svView();if(alt!==null){const lx=lectVue(S.sv||"conso");if(lx){const i=alt.indexOf('</h2>');if(i>0){let j=i+5;if(alt.startsWith('<p class="note"',j)){const e=alt.indexOf('</p>',j);if(e>0)j=e+4}alt=alt.slice(0,j)+lx+alt.slice(j)}}return svNav()+((S.sv||"")==="asa"?"":actScopeBar())+alt}}
   const st=S.stat,D=statData();STAT=D;
   const seg=(act,cur,opts)=>'<div class="seg" role="group">'+opts.map(([v,l])=>'<button data-act="'+esc(act)+'" data-v="'+esc(v)+'" aria-pressed="'+(cur===v)+'">'+l+'</button>').join("")+'</div>';
   let CT='<div class="ctrls"><span><span class="lbl">Par</span>'+seg("st-group",st.group,[["produit","produit"],["categorie","catégorie"]])+'</span>'
@@ -4375,6 +4395,28 @@ function lectConso(D,shown,delta,st){if(st.focus||st.hidden.size)return "";const
   let mv=null;for(const k of shown){const c=sum(D.ser[k]),p=D.prev[k]||0;if(p<20)continue;const g=c-p;if(!mv||Math.abs(g)>Math.abs(mv.g))mv={k,g,r:(c-p)/p*100}}
   const t='<b class="lx'+cls+'">'+dir+(Math.abs(delta)<2?"":" de "+pcf(Math.abs(delta)))+'</b> par rapport '+per+'.'+(mv&&Math.abs(mv.r)>=5?' Le plus grand changement : <b>'+esc(D.name(mv.k))+'</b> ('+pcs(mv.r)+').':'');
   return lectP(t,mv&&Math.abs(mv.r)>=5?' <button class="link lxb" data-act="st-focus" data-id="'+esc(mv.k)+'">Voir sa courbe</button>':'')}
+function lectVue(v){try{const st=computeStats(),ps=prodsActifs(),now=Date.now();
+  if(v==="meteo"){const A=ps.filter(p=>st[p.id]&&st[p.id].moy>0),z=A.filter(p=>st[p.id].stock<=0).length,c=A.filter(p=>st[p.id].stock>0&&st[p.id].autonomie<10).length,l=A.filter(p=>st[p.id].autonomie>=30).length;
+    return lectP((z||c?'<b class="lx mal">'+(z+c)+' produit'+(z+c>1?'s':'')+'</b> tien'+(z+c>1?'nent':'t')+' moins de 10 jours'+(z?', dont '+z+' épuisé'+(z>1?'s':''):'')+'. ':'<b class="lx bon">Aucun produit sous 10 jours.</b> ')+l+' tien'+(l>1?'nent':'t')+' plus d\'un mois.')}
+  if(v==="budget"){const bud=num(cfg().budget,0);if(!bud)return "";const y=new Date().getFullYear(),y0=moisDebut(y,0),y1=moisDebut(y+1,0),dep=sortiesEntre(y0,now+1).reduce((x,m)=>x+coutM(m),0),pr=dep/bud,jr=(now-y0)/(y1-y0);
+    return lectP('<b class="lx '+(pr>jr+0.05?'mal':'bon')+'">'+pcf(pr*100)+' du budget dépensé</b>, alors que '+pcf(jr*100)+' de l\'année est passée : '+(pr>jr+0.05?'au-dessus du rythme.':pr<jr-0.15?'nettement en dessous du rythme.':'dans les clous.'))}
+  if(v==="four"){const F={};for(const c of S.cmds){const d=delaiReel(c);if(d==null)continue;const p=S.produits.get(c.produit)||{},f=c.fournisseur||fournNom(p)||"?";(F[f]=F[f]||{d:[],r:delaiOf(p)}).d.push(d)}
+    const L=Object.entries(F).map(([f,o])=>({f,m:mediane(o.d),r:o.r})).sort((a,b)=>(b.m-b.r)-(a.m-a.r));if(!L.length)return "";const w=L[0];
+    return lectP(w.m>w.r+1?'<b class="lx mal">'+esc(w.f)+'</b> livre en '+Math.round(w.m)+'\u00a0jours en pratique, pour '+w.r+' réglés.':'<b class="lx bon">Les fournisseurs livrent dans les délais réglés.</b>')}
+  if(v==="chg"){const D3=91*DAY,a=sum(sortiesEntre(now-D3,now+1,null).map(m=>num(m.qte,0))),b=sum(sortiesEntre(now-2*D3,now-D3,null).map(m=>num(m.qte,0)));if(!b)return "";const r=(a-b)/b*100;
+    return lectP('Au total, <b class="lx">'+(Math.abs(r)<2?'Autant de matériel sorti':(r>0?'+':'−')+pcf(Math.abs(r))+' de matériel sorti')+'</b> par rapport aux 3 mois d\'avant. Le détail par activité et par catégorie est en dessous.')}
+  if(v==="jours"){const c=Array(7).fill(0),n=Array(7).fill(0),d0=now-84*DAY;for(const m of allMvts())if(m.type==="sortie"&&m.t>=d0)c[(new Date(m.t).getDay()+6)%7]++;
+    const J=["lundi","mardi","mercredi","jeudi","vendredi","samedi","dimanche"],mx=c.indexOf(Math.max(...c)),mn=c.indexOf(Math.min(...c));if(!c[mx])return "";
+    return lectP('Le jour le plus chargé : <b class="lx">'+J[mx]+'</b>. Le plus calme : '+J[mn]+'.')}
+  if(v==="perim"){const R=perimRisques(st).filter(x=>x.risque>0);return lectP(R.length?'<b class="lx mal">'+R.length+' lot'+(R.length>1?'s':'')+' risque'+(R.length>1?'nt':'')+' de périmer</b> avant d\'être distribué'+(R.length>1?'s':'')+' : '+R.slice(0,2).map(x=>esc(x.p.nom)+' ('+esc(fmtQ(x.p,x.risque))+')').join(", ")+'.':'<b class="lx bon">Aucun lot ne risque de périmer</b> avant d\'être distribué.')}
+  if(v==="repart"){return ""}
+  return ""}catch(e){return ""}}
+document.addEventListener("click",e=>{const td=e.target.closest&&e.target.closest("table.xt td.n");const T=e.target.closest&&e.target.closest("table.xt");document.querySelectorAll("table.xt .xon,table.xt .xcol").forEach(x=>x.classList.remove("xon","xcol"));document.querySelectorAll(".xtip").forEach(x=>x.remove());
+  if(!td||!T)return;const tr=td.parentElement,ci=[...tr.children].indexOf(td);tr.classList.add("xon");T.querySelectorAll("tr").forEach(r=>{const c=r.children[ci];if(c)c.classList.add("xcol")});td.classList.add("xon");
+  const vals=[...tr.querySelectorAll("td.n")].filter(c=>!/total/i.test((T.querySelector("thead tr").children[[...tr.children].indexOf(c)]||{}).textContent||"")),num0=x=>num(String(x.textContent).replace(/[^\d,.-]/g,"").replace(",","."),0),tot=vals.reduce((a,c)=>a+num0(c),0),v=num0(td),rl=(tr.children[0]||{}).textContent||"",cl=(T.querySelector("thead tr").children[ci]||{}).textContent||"";
+  const tip=document.createElement("div");tip.className="xtip";tip.innerHTML='<b>'+esc(rl)+' · '+esc(cl)+'</b><span>'+esc(td.textContent.trim())+(tot>0&&vals.length>1?' · '+pcf(v/tot*100)+' de la ligne':'')+'</span>';const w=T.closest(".tw")||T.parentElement;w.style.position="relative";w.appendChild(tip);const r=td.getBoundingClientRect(),q=w.getBoundingClientRect();tip.style.left=Math.max(4,Math.min(q.width-tip.offsetWidth-4,r.left-q.left+w.scrollLeft+r.width/2-tip.offsetWidth/2))+"px";tip.style.top=(r.top-q.top-tip.offsetHeight-6)+"px"});
+/* B : l'activité se règle au curseur, la courbe suit en direct */
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="bpPct"&&t.type==="range"){S.bp.pct=num(t.value,0);const l=document.getElementById("bpPV");if(l)l.textContent=(S.bp.pct>0?"+":"")+S.bp.pct+"\u00a0%";clearTimeout(S.bpT);S.bpT=setTimeout(()=>{const y=scrollY;render(true);requestAnimationFrame(()=>{scrollTo(0,y);const r=document.getElementById("bpPct");if(r)r.focus({preventScroll:true})})},60)}});
 function lineChart(D,vis){
   const VW=Math.round(Math.max(320,Math.min(900,(($("#app")||{}).clientWidth||640)-34)));CW=VW;
   /* la période en cours, pas finie, n'est pas tracée (elle faisait croire à une chute) */
@@ -4678,7 +4720,7 @@ document.addEventListener("change",async e=>{
   if(t.id==="passM"){S.passMois=t.value;render()}
   if(S.view==="coordo"&&S.ctab==="reg"&&!t.closest("#layer")&&t.type!=="file"){const pn=t.closest(".panel"),sb=pn&&pn.querySelector(REG_AUTO.map(x=>'[data-act="'+x+'"]').join(","));if(sb){S.quiet=Date.now();sb.click();savedHint()}}
   if(t.classList&&t.classList.contains("kitf")){await saveConfig({kits:kitsFromForm()});savedHint()}
-  if(t.id==="bpPct"){S.bp.pct=num(t.value,0);render()}if(t.id==="bpTr"){S.bp.trend=t.checked;render()}if(/^bpC-/.test(t.id)){S.bp.cat=S.bp.cat||{};S.bp.cat[t.id.slice(4)]=num(t.value,0);render()}
+  if(t.id==="bpPct"&&t.type!=="range"){S.bp.pct=num(t.value,0);render()}if(t.id==="bpTr"){S.bp.trend=t.checked;render()}if(/^bpC-/.test(t.id)){S.bp.cat=S.bp.cat||{};S.bp.cat[t.id.slice(4)]=num(t.value,0);render()}
   if(t.id==="xR"){S.xr=t.value;if(S.xc===t.value)S.xc="aucune";render()}if(t.id==="xC"){S.xc=t.value;render()}if(t.id==="xM"){S.xm=t.value;render()}
   if(t.id==="vueLieuSel"){S.vueLieu=t.value||null;render();return}
   if(t.id==="pvProd"){S.prev.prod=t.value;S.prev.ov=null;render()}
@@ -5090,6 +5132,7 @@ document.addEventListener("click",async e=>{
   case "saveSaisons":await saveConfig({saisons:(cfg().saisons||[]).map(x=>({...x,nom:val("sn-"+x.id)||x.nom,debut:val("sd-"+x.id),fin:val("sf-"+x.id),pct:num(val("sp-"+x.id)),categorie:val("sc-"+x.id),annuel:!!(document.getElementById("sa-"+x.id)||{}).checked}))});toast("Enregistré");break;
   case "addSaison":await saveConfig({saisons:[...(cfg().saisons||[]),{id:uid(),nom:"Nouvelle période",debut:today(),fin:today(),pct:30,categorie:"",annuel:false}]});break;
   case "delSaison":await saveConfig({saisons:(cfg().saisons||[]).filter(x=>x.id!==id)});break;
+  case "regGo":regVa(b.dataset.v);break;
   case "pcChAdd":pcChAdd(id);break;
   case "pcChDel":{const L=pcChGet(id);L.splice(+b.dataset.v,1);pcChSet(id,L);break}
   case "regOne":S.regOne=b.dataset.v||null;S.calcBase=null;render(true);window.scrollTo(0,0);break;
