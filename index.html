@@ -954,6 +954,31 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 @media (max-width:380px){.frj{min-height:66px;padding:6px 0}.frd{font-size:1.0625rem}.fri{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.alert.part,.alert.fait0 .f0{animation:none}}
 .afh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.tabbar .more button{flex-direction:row;justify-content:flex-start;text-align:left;gap:10px;padding:10px 12px}.tabbar .more .mt{display:flex;flex-direction:column;min-width:0}.tabbar .more .mt b{font-size:0.9375rem}.tabbar .more .mt small{font-size:0.7188rem;font-weight:500;color:var(--muted);line-height:1.2;white-space:normal}
+.jty{margin:10px 0 4px}
+.jday{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 0 4px;padding-bottom:4px;border-bottom:2px solid var(--fg);font:800 1rem var(--display);text-transform:capitalize}.jday small{font:600 0.75rem var(--body);color:var(--muted);text-transform:none}
+.jgrp{border-bottom:1px solid var(--line)}.jgrp>summary{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;list-style:none}.jgrp>summary::-webkit-details-marker{display:none}.jgrp>summary .jt{flex:1;min-width:0;display:flex;flex-direction:column}.jgrp>summary small{color:var(--muted);font-size:0.75rem}.jgrp>summary .chev{transition:transform .2s}.jgrp[open]>summary .chev{transform:rotate(90deg)}
+.jgin{margin:0 0 8px 12px;padding-left:10px;border-left:2px solid var(--line)}
+.acn{font:600 0.875rem var(--body);color:var(--muted)}.acp{display:flex;align-items:center;gap:10px;margin:6px 0 4px;font-size:0.875rem}.acb{flex:0 0 110px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}.acb i{display:block;height:100%;background:var(--good);border-radius:99px}
+.cpti{margin:6px 0 4px;font-size:1rem;line-height:1.45}
+.cpt{position:fixed;inset:0;z-index:80;background:var(--bg);display:flex;flex-direction:column;align-items:center;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));overflow:auto}
+body.npad-on .cpt{padding-bottom:300px}
+.cpth{width:100%;max-width:520px;display:flex;align-items:center;gap:12px;margin-bottom:12px}.cptx{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--fg);display:grid;place-items:center;cursor:pointer}.cptx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.cptpr{flex:1;display:flex;flex-direction:column;gap:4px}.cptbar{height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden}.cptbar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .5s cubic-bezier(.2,.8,.2,1)}.cptn{font-size:0.8125rem;color:var(--muted)}.cptn b{color:var(--fg)}
+.cptc{width:100%;max-width:520px;background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px 18px 14px;box-shadow:0 10px 30px -14px rgb(0 0 0/.35);display:flex;flex-direction:column;align-items:center;text-align:center;touch-action:pan-y;transition:transform .25s cubic-bezier(.2,.8,.2,1),opacity .25s}
+.cptc.entre{animation:cptIn .38s cubic-bezier(.2,.8,.2,1) both}@keyframes cptIn{from{transform:translateX(60px) rotate(3deg);opacity:0}}
+.cptc.sort{transform:translateX(-110%) rotate(-8deg)!important;opacity:0}
+.cptc.valide{border-color:var(--good);box-shadow:0 0 0 3px var(--good-soft),0 10px 30px -14px rgb(0 0 0/.35)}
+.cptcat{align-self:flex-start;font-size:0.75rem;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--fg)}
+.cptb .badge{width:72px;height:72px;margin:6px auto 4px}.cptc h2{margin:4px 0 2px;font:800 1.5rem var(--display);text-wrap:balance}
+.cptrs{width:100%;display:grid;gap:10px;margin:14px 0 6px}.cptr{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left}.cptr label{display:flex;flex-direction:column}.cptr small{color:var(--muted);font-size:0.75rem}
+.cpts{display:flex;align-items:center;gap:6px}.cpts button{width:48px;height:48px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);font:800 1.375rem var(--body);color:var(--fg);cursor:pointer}.cpts input{width:104px;height:48px;padding:0 6px;text-align:center;font:800 1.25rem var(--body)}@media (max-width:380px){.cpts button{width:42px;height:44px}.cpts input{width:92px}}
+.cptt{margin:6px 0 0;font-size:1rem}.cptt b{font:800 1.25rem var(--display)}
+.cpte{min-height:38px;margin:8px 0 2px;display:flex;justify-content:center}.cpe{display:inline-block;padding:7px 14px;border-radius:99px;font-weight:700;font-size:0.9375rem;animation:cpeIn .35s cubic-bezier(.2,.8,.2,1) both}.cpe.ok{background:var(--good-soft);color:var(--good)}.cpe.warn{background:var(--warn-soft);color:var(--warn)}.cpe.crit{background:var(--crit-soft);color:var(--crit);border-radius:12px;font-weight:600}
+@keyframes cpeIn{from{transform:scale(.6);opacity:0}}
+.cptf{width:100%;display:grid;grid-template-columns:1fr 2fr;gap:10px;margin-top:8px}.cptsw{margin:8px 0 0;font-size:0.75rem}
+.cptc.fin{padding:28px 20px}.cptc.fin .cptf{grid-template-columns:1fr}.cptok{width:64px;height:64px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center;animation:f0in .5s cubic-bezier(.2,.8,.2,1) both}.cptok svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.cptc,.cptc.entre,.cpe,.cptok{animation:none;transition:none}}
 @media (max-width:520px){.afh{flex-direction:column;align-items:flex-start;gap:0}}
 .sact .sa{grid-template-columns:minmax(7em,1fr) 168px 12em;gap:6px 14px}.sact .sa .sav{grid-row:auto}
 @media (max-width:520px){.sact .sa{grid-template-columns:minmax(0,1fr) 112px}.sact .sa .sav{grid-column:1/-1;text-align:left;margin-top:-4px}.sact .sah>span:last-child{display:none}}.afh h2{margin:0;font-size:1.125rem}.afn{font-size:0.8438rem;color:var(--muted);font-weight:600}
@@ -2725,7 +2750,8 @@ function alertesPanel(inWizard){
    +'<p class="note" style="margin-top:10px">Chaque adresse reçoit d\'abord un mail pour confirmer : rien n\'est envoyé avant. Les alertes passent par un service d\'envoi tenu par Stockaarud, qui reçoit le nom du CAARUD, les noms de produits et les jours de stock restants. Jamais rien sur les personnes.</p></div>';
   return h}
 function aCompleter(){const ps=prodsActifs(),v=ps.filter(p=>p.aVerifier).length,np=ps.filter(p=>!(num(p.prix,0)>0)).length,nf=ps.filter(p=>!fournNom(p)).length;if(!v&&!np&&!nf)return "";
-  return '<div class="panel" style="margin-top:12px"><h2>À compléter quand tu auras le temps</h2><ul class="calc">'+(v?'<li>'+v+' conditionnement'+(v>1?"s":"")+' pré-rempli'+(v>1?"s":"")+' à vérifier avec tes bons de livraison. <button class="btn small" data-act="goMatAV">Les vérifier</button></li>':'')+(np?'<li>'+np+' produit'+(np>1?"s":"")+' sans prix : facultatif, sert au budget.</li>':'')+(nf?'<li>'+nf+' produit'+(nf>1?"s":"")+' sans fournisseur : facultatif, sert aux délais et au bon de commande.</li>':'')+'</ul></div>'}
+  const nT=ps.length*3,pr=nT?Math.round((nT-v-np-nf)/nT*100):100,nb=(v?1:0)+(np?1:0)+(nf?1:0);
+  return '<div class="panel" style="margin-top:12px"><h2>À compléter quand tu auras le temps<small class="acn"> · '+nb+' chose'+(nb>1?'s':'')+'</small></h2><p class="acp"><span class="acb" role="img" aria-label="Fiches produits remplies à '+pr+' %"><i style="width:'+pr+'%"></i></span><span>Fiches produits remplies à <b>'+pr+'\u00a0%</b></span></p><ul class="calc">'+(v?'<li>'+v+' conditionnement'+(v>1?"s":"")+' pré-rempli'+(v>1?"s":"")+' à vérifier avec tes bons de livraison. <button class="btn small" data-act="goMatAV">Les vérifier</button></li>':'')+(np?'<li>'+np+' produit'+(np>1?"s":"")+' sans prix : facultatif, sert au budget.</li>':'')+(nf?'<li>'+nf+' produit'+(nf>1?"s":"")+' sans fournisseur : facultatif, sert aux délais et au bon de commande.</li>':'')+'</ul></div>'}
 
 /* ---------- Impression (PDF) : schéma, listing du matériel, graphiques ---------- */
 const PDFC={G:[31,77,58],Y:[242,183,5],K:[20,32,29],M:[83,100,93],L:[208,219,213],BG:[242,245,243]};
@@ -3308,7 +3334,8 @@ function viewCoordo(st){
      h+='<nav class="subnav dnav" aria-label="Sections">'+DNAV.map(([g,ks])=>'<div class="dg"><div class="dgl">'+g+'</div><div class="dgb">'+ks.map(k=>tb(k)+sub(k)).join("")+'</div></div>').join("")+'</nav><div class="dtitle" aria-hidden="true"><b>'+T[S.ctab]+(S.ctab==="stats"?' · '+famC:'')+'</b><span>'+(S.ctab==="stats"?(Object.fromEntries(SV_VUES)[S.sv||"conso"]||""):TAB_HINT[S.ctab])+'</span></div>'}
    else{const lab={bord:"Tableau",cmd:"Commandes",prev:"Prévision",stats:"Statistiques"},extra=tabs.slice(3),inX=extra.find(([k])=>k===S.ctab),open=!!S.tabMore;
     const tb=([k,v])=>'<button data-act="ctab" data-v="'+esc(k)+'" aria-pressed="'+(S.ctab===k)+'">'+tabIco(k)+'<span>'+(lab[k]||v)+'</span></button>';
-    h+='<nav class="subnav tabbar" aria-label="Sections">'+(open?'<div class="more">'+extra.map(tb).join("")+'</div>':'')+'<div class="main">'+tabs.slice(0,3).map(tb).join("")
+    const tbM=([k,v])=>'<button data-act="ctab" data-v="'+esc(k)+'" aria-pressed="'+(S.ctab===k)+'">'+tabIco(k)+'<span class="mt"><b>'+(lab[k]||v)+'</b><small>'+esc(TAB_HINT[k]||"")+'</small></span></button>';
+    h+='<nav class="subnav tabbar" aria-label="Sections">'+(open?'<div class="more">'+extra.map(tbM).join("")+'</div>':'')+'<div class="main">'+tabs.slice(0,3).map(tb).join("")
      +'<button data-act="tabMore" aria-expanded="'+open+'" aria-pressed="'+!!inX+'">'+tabIco("more")+'<span>Plus</span></button></div></nav>'
      +(open?'<div class="tabveil" data-act="tabMore" aria-hidden="true"></div>':'')}}
   checkDebloc();
@@ -3772,6 +3799,17 @@ function lotPanel(){const acts=activitesActives(),L=lieux(),ps=ordreCat(prodsAct
   return h}
 function mvtDet(m,RD1){return m.type==="sortie"?actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu)}
 function jList(J,lab,RD1){const d0=new Date();d0.setHours(0,0,0,0);let last="",h='<div class="jlist">';
+  const dj=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},tot=new Map();for(const m of allMvts())if(m.type==="sortie"&&!m.histo){const k=dj(m.t);tot.set(k,(tot.get(k)||0)+num(m.qte,0))}
+  /* une saisie = plusieurs lignes du même type, même activité, même lieu, à quelques minutes */
+  const G=[];for(const m of J){const g=G[G.length-1],kk=m.type+"|"+(m.activite||"")+"|"+(m.lieu||"")+"|"+dj(m.t);if(g&&g.kk===kk&&Math.abs(g.m[g.m.length-1].t-m.t)<3*60000)g.m.push(m);else G.push({kk,m:[m]})}
+  const ligne=(m,inG)=>{const p=S.produits.get(m.produit)||{nom:"?"},det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return '<button class="jit" data-act="editMvt" data-id="'+esc(m.id)+'"><span class="jt"><b>'+esc(p.nom)+'</b>'+(inG?'':'<small>'+esc(lab[m.type]||m.type)+(det?' · '+esc(det):'')+' · '+hm+'</small>')+(m._pending?'<span class="pill warn">en attente</span>':"")+(m.exemple?'<span class="pill mute">exemple</span>':"")+(m.histo?'<span class="pill mute">historique</span>':"")+(m.corrige||m.correction?'<span class="pill warn">corrigé</span>':"")+'</span><span class="jq">'+esc(fmtQ(p,m.qte))+'</span><span class="chev" aria-hidden="true">›</span></button>'};
+  for(const g of G){const m=g.m[0],d=dj(m.t),k=d===d0.getTime()?"Aujourd'hui":d===d0.getTime()-DAY?"Hier":new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    if(k!==last){const u=tot.get(d)||0;h+='<h3 class="jday"><span>'+esc(k)+'</span>'+(u?'<small>'+nfr(u)+' unités sorties</small>':'')+'</h3>';last=k}
+    if(g.m.length>1){const det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),uu=g.m.reduce((a,x)=>a+num(x.qte,0),0);
+      h+='<details class="jgrp"><summary><span class="jt"><b>'+esc(lab[m.type]||m.type)+(det?' · '+esc(det):'')+'</b><small>'+hm+' · '+g.m.length+' produits</small></span><span class="jq">'+nfr(uu)+' u.</span><span class="chev" aria-hidden="true">›</span></summary><div class="jgin">'+g.m.map(x=>ligne(x,true)).join("")+'</div></details>';continue}
+    h+=ligne(m)}
+  return h+'</div>'}
+function jListAncien(J,lab,RD1){const d0=new Date();d0.setHours(0,0,0,0);let last="",h='<div class="jlist">';
   for(const m of J){const d=new Date(m.t);d.setHours(0,0,0,0);const k=d.getTime()===d0.getTime()?"Aujourd'hui":d.getTime()===d0.getTime()-DAY?"Hier":d.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     if(k!==last){h+='<h3 class="jday">'+esc(k)+'</h3>';last=k}
     const p=S.produits.get(m.produit)||{nom:"?"},det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
@@ -3779,7 +3817,7 @@ function jList(J,lab,RD1){const d0=new Date();d0.setHours(0,0,0,0);let last="",h
   return h+'</div>'}
 function tabMvt(st){
   const F=lotPanel()+'<details class="panel fold"'+dk("mvt-entree")+' style="margin-top:14px"><summary><h2>Entrée hors commande</h2></summary><p class="note">Don, matériel rendu par une asso, emprunt, cartons qui reviennent d\'une activité. Touche le produit qui rentre.</p><div class="grid entgrid">'+prodsActifs().map(p=>'<button class="tile" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')" data-act="entPick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="nm">'+esc(p.nom)+'</span><span class="st">'+esc(fmtQ(p,(st[p.id]||{}).stock||0))+' en stock</span></button>').join("")+'</div></details>';
-  let h='<div class="row mvtadd"><span class="note">Ajouter :</span><button class="btn small" data-act="mvtGo" data-v="lot">Noter plusieurs sorties</button><button class="btn small" data-act="mvtGo" data-v="entree">Entrée hors commande</button></div>';
+  let h='<div id="mvtForms">'+F+'</div>';
   const RD1=rendusSet(),prets=allMvts().filter(m=>(m.type==="depannage"||m.type==="entree")&&m.aRendre&&!estRendu(m,RD1));
   if(prets.length)h+='<div class="panel" style="margin-top:14px"><h2>Prêts et emprunts à rendre</h2>'+(prets.length?'<div class="list">'+prets.map(m=>{const p=S.produits.get(m.produit)||{nom:"?"};return '<div class="it"><span style="flex:1;min-width:150px"><b>'+esc(p.nom)+'</b> · '+esc(fmtQ(p,m.qte))+'<br><span class="note">'+(m.type==="depannage"?"Prêté à ":"Emprunté à ")+esc(assoNom(m))+' le '+fmtDate(m.t)+'</span></span><button class="btn small" data-act="rendu" data-id="'+esc(m.id)+'">'+(m.type==="depannage"?"Rendu par l\'asso":"Rendu à l\'asso")+'</button></div>'}).join("")+'</div>':'<div class="empty">Rien à rendre.</div>')+'</div>';
   if(S.sigs.length)h+='<div class="panel" style="margin-top:14px"><h2>Signalements de l\'équipe</h2><div class="list">'+S.sigs.map(s=>'<div class="it"><span style="flex:1">Produit cherché : « '+esc(s.texte)+' »</span><span class="note">'+fmtDT(s.t)+'</span><button class="btn small" data-act="delSig" data-id="'+esc(s.id)+'">Traité</button></div>').join("")+'</div></div>';
@@ -3792,10 +3830,11 @@ function tabMvt(st){
   const jfil=JA.length?'<div class="form jfil"><label>Type<select id="jfT">'+opt("","Tous les types",jf.ty)+JT.map(([v,t])=>opt(v,t,jf.ty)).join("")+'</select></label><label>Produit<select id="jfP">'+opt("","Tous les produits",jf.p)+[...S.produits.values()].sort((a,b)=>a.nom.localeCompare(b.nom,"fr")).map(p=>opt(p.id,p.nom,jf.p)).join("")+'</select></label><label>Période<select id="jfD">'+[["","Depuis le début"],["7","7 derniers jours"],["30","30 derniers jours"],["mois","Ce mois-ci"],["90","3 derniers mois"],["an","Depuis le 1er janvier"]].map(([v,t])=>opt(v,t,jf.per)).join("")+'</select></label></div>'
    +'<p class="note jcount" aria-live="polite">'+(JF.length?(J.length<JF.length?nfr(J.length)+" sur ":"")+nfr(JF.length)+" mouvement"+(JF.length>1?"s":""):"Aucun mouvement")+(filt?" avec ces filtres, sur "+nfr(JA.length)+" en tout. <button class=\"link\" data-act=\"jReset\">Tout afficher</button>":"")+'</p>':"";
   const lab={sortie:"Sortie",depannage:"Prêt / don",transfert:"Transfert",reception:"Réception",entree:"Entrée",inventaire:"Inventaire",perte:"Perte / casse",rupture:"Rupture signalée"};
-  h+='<div class="panel" style="margin-top:14px"><h2>Journal des mouvements</h2><p class="note">Les saisies sont anonymes. Touche une ligne pour la corriger ou la supprimer.</p>'+(jfil?'<details class="jfold"'+(filt?' open':'')+'><summary>Filtrer'+(filt?' · filtre actif':'')+' <span aria-hidden="true">▾</span></summary>'+jfil+'</details>':'')+(J.length&&(window.innerWidth||0)<900?jList(J,lab,RD1)+(JF.length>J.length?'<div class="row" style="margin-top:10px"><button class="btn" id="jMore" data-act="jMore">Voir les '+nfr(Math.min(40,JF.length-J.length))+' suivants</button></div>':''):J.length?'<div class="tw"><table class="resp"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="n">Qté</th><th>Détail</th><th></th></tr></thead><tbody>'+J.map(m=>{const p=S.produits.get(m.produit)||{nom:"?"};
+  const jchips=JA.length?'<div class="chips chips-row jty" role="group" aria-label="Type de mouvement">'+[["","Tout"],["sortie","Sorties"],["recep","Réceptions"],["inventaire","Inventaires"],["perte","Pertes"],["depannage","Prêts et dons"]].filter(([v])=>!v||JA.some(m=>jty(m)===v)).map(([v,t])=>'<button class="chip" data-act="jfTy" data-v="'+v+'" aria-pressed="'+(jf.ty===v)+'">'+t+'</button>').join("")+'</div>':'';
+  h+='<div class="panel" style="margin-top:14px"><h2>Journal des mouvements</h2><p class="note">Les saisies sont anonymes. Touche une ligne pour la corriger ou la supprimer.</p>'+jchips+(jfil?'<details class="jfold"'+(jf.p||jf.per?' open':'')+'><summary>Produit, période'+(jf.p||jf.per?' · filtre actif':'')+' <span aria-hidden="true">▾</span></summary>'+jfil+'</details>':'')+(J.length&&(window.innerWidth||0)<900?jList(J,lab,RD1)+(JF.length>J.length?'<div class="row" style="margin-top:10px"><button class="btn" id="jMore" data-act="jMore">Voir les '+nfr(Math.min(40,JF.length-J.length))+' suivants</button></div>':''):J.length?'<div class="tw"><table class="resp"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="n">Qté</th><th>Détail</th><th></th></tr></thead><tbody>'+J.map(m=>{const p=S.produits.get(m.produit)||{nom:"?"};
     const det=m.type==="sortie"?actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu);
     return '<tr class="jrow" data-act="editMvt" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-label="'+esc("Corriger : "+lab[m.type]+", "+p.nom+", "+fmtQ(p,m.qte)+", "+fmtDT(m.t))+'"><td>'+fmtDT(m.t)+(m._pending?' <span class="pill warn">en attente</span>':"")+(m.exemple?' <span class="pill mute">exemple</span>':"")+(m.histo?' <span class="pill mute">historique</span>':"")+(m.corrige||m.correction?' <span class="pill warn">corrigé</span>':"")+'</td><td>'+lab[m.type]+'</td><td>'+esc(p.nom)+'</td><td class="n">'+esc(fmtQ(p,m.qte))+'</td><td>'+esc(det)+'</td><td class="n"><span class="chev" aria-hidden="true">›</span></td></tr>'}).join("")+'</tbody></table></div>'+(JF.length>J.length?'<div class="row" style="margin-top:10px"><button class="btn" id="jMore" data-act="jMore">Voir les '+nfr(Math.min((window.innerWidth||0)<900?40:120,JF.length-J.length))+' suivants</button></div>':''):'<div class="empty">'+(filt?'Aucun mouvement avec ces filtres.':'Aucun mouvement pour l\'instant.')+'</div>')+'</div>';
-  return h+'<div id="mvtForms">'+F+'</div>';
+  return h;
 }
 
 /* Inventaire guidé */
@@ -3881,6 +3920,10 @@ function tabInv(st){
 }
 function tabInvGuide(st,ps,L){
   if(S.invIdx>=ps.length)return '<div class="panel" style="margin-top:12px"><h2>Inventaire terminé</h2><p class="note">Les écarts importants apparaissent aussi dans les alertes du tableau de bord.</p><div class="row" style="margin-top:10px">'+(S.guideSess?'<button class="btn primary" data-act="invRep" data-v="'+esc(S.guideSess)+'">Voir le rapport d\'écarts</button>':'')+'<button class="btn" data-act="invRestart">Recommencer</button></div></div>';
+  {const reste=ps.length-S.invIdx,min=Math.max(1,Math.round(reste*25/60)),cats=[...new Set(ps.map(p=>CATS[catOf(p)]||"Autre"))];
+   return '<div class="panel inv cptp" style="margin-top:12px"><h2>Inventaire, produit par produit</h2><p class="cpti"><b>'+reste+' produit'+(reste>1?'s':'')+'</b> à compter'+(S.invIdx?' (déjà '+S.invIdx+' de fait'+(S.invIdx>1?'s':'')+')':'')+', rangés par catégorie : '+esc(cats.join(", "))+'. Environ <b>'+min+'\u00a0min</b>.</p><p class="note">Un produit à la fois, en plein écran. Compte en cartons, en boîtes ou en unités : l\'appli fait le total et te dit tout de suite l\'écart avec son calcul.</p>'
+    +(L.length>1?'<div class="chips" style="margin-top:8px">'+L.map(l=>'<button class="chip" data-act="invLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.invLieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div>':"")
+    +'<div class="row" style="margin-top:12px"><button class="btn primary big" data-act="cptGo">'+(S.invIdx?'Reprendre au produit '+(S.invIdx+1):'Commencer le comptage')+'</button>'+(S.invIdx?'<button class="btn" data-act="invRestart">Recommencer</button>':'')+'</div></div>'}
   const p=ps[S.invIdx],theo=st[p.id].byLieu[S.invLieu]||0,pc=p.parCarton>1?p.parCarton:0,pb=p.parBoite>1&&!(pc&&p.parBoite>=pc)?p.parBoite:0;
   return '<div class="panel inv" style="margin-top:12px"><div class="row" style="justify-content:space-between"><h2>Inventaire guidé</h2><span class="note">'+(S.invIdx+1)+' / '+ps.length+'</span></div>'
    +(L.length>1?'<div class="chips">'+L.map(l=>'<button class="chip" data-act="invLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.invLieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div>':"")
@@ -3889,6 +3932,35 @@ function tabInvGuide(st,ps,L){
    +'<div class="row"><button class="btn primary" data-act="invOk" data-id="'+esc(p.id)+'">Valider et suivant</button><button class="btn" data-act="invSkip">Passer</button></div></div>';
 }
 
+/* A : l'inventaire en mode comptage — une carte par produit, plein écran, écart dit tout de suite (D3) */
+function cptPs(){return ordreCat(prodsActifs())}
+function drawCpt(anim){const ps=cptPs(),n=ps.length,i=S.invIdx,C=S.cpt||(S.cpt={t0:Date.now(),done:0,ec:[]}),lay=$("#layer");if(!lay)return;
+  const pct=n?Math.round(Math.min(i,n)/n*100):0,avg=C.done>=3?Math.max(10000,(Date.now()-C.t0)/C.done):25000,rest=Math.max(0,n-i),min=Math.max(1,Math.round(avg*rest/60000));
+  const head='<div class="cpth"><button class="cptx" data-act="cptClose" aria-label="Fermer le comptage"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button><div class="cptpr"><span class="cptbar"><i style="width:'+pct+'%"></i></span><span class="cptn">'+(i<n?'<b>'+(i+1)+'</b> / '+n+' · environ '+min+'\u00a0min':'Terminé')+'</span></div></div>';
+  if(i>=n){const ec=C.ec||[];lay.innerHTML='<div class="cpt" role="dialog" aria-modal="true" aria-label="Inventaire terminé">'+head+'<div class="cptc fin"><div class="cptok"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Inventaire terminé</h2><p>'+(ec.length?'<b>'+ec.length+' écart'+(ec.length>1?'s':'')+' à regarder</b> : '+ec.slice(0,4).map(e=>esc(e.nom)+' ('+(e.d>0?'+':'−')+nfr(Math.abs(e.d))+')').join(", ")+(ec.length>4?'…':'')+'.':'Aucun écart important : le stock calculé était juste.')+'</p><div class="cptf">'+(S.guideSess?'<button class="btn primary big" data-act="cptRep">Voir le rapport d\'écarts</button>':'')+'<button class="btn big" data-act="cptClose">Fermer</button></div></div></div>';return}
+  const p=ps[i],pc=p.parCarton>1?p.parCarton:0,pb=p.parBoite>1&&!(pc&&p.parBoite>=pc)?p.parBoite:0,cat=CATS[catOf(p)]||"Autre";
+  const row=(id,l,sub)=>'<div class="cptr"><label for="'+id+'"><b>'+l+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</label><div class="cpts"><button type="button" data-act="cptPm" data-id="'+id+'" data-v="-1" aria-label="Un de moins : '+l+'">−</button><input id="'+id+'" type="number" min="0" inputmode="numeric" placeholder="0" aria-label="'+l+'"><button type="button" data-act="cptPm" data-id="'+id+'" data-v="1" aria-label="Un de plus : '+l+'">+</button></div></div>';
+  lay.innerHTML='<div class="cpt" role="dialog" aria-modal="true" aria-label="Inventaire, produit par produit">'+head+'<div class="cptc'+(anim?' '+anim:'')+'" data-id="'+esc(p.id)+'"><span class="cptcat" style="--c:var('+(CATCOL[catOf(p)]||"--muted")+')">'+esc(cat)+'</span><div class="cptb">'+badge(p)+'</div><h2>'+esc(p.nom)+'</h2><p class="note">Compte ce qu\'il y a '+(lieux().length>1?'dans <b>'+esc(lieuNom(S.invLieu))+'</b>':'dans le stock')+'.</p>'
+    +'<div class="cptrs">'+(pc?row("cpC","Cartons pleins","de "+nfr(pc)):"")+(pb?row("cpB","Boîtes pleines","de "+nfr(pb)):"")+row("cpU",pc||pb?"Unités en vrac":"Unités","")+'</div>'
+    +'<p class="cptt" id="cptT" aria-live="polite">Total : <b>0</b> unité</p><div class="cpte" id="cptE" aria-live="polite"></div>'
+    +'<div class="cptf"><button class="btn big" data-act="cptSkip">Passer</button><button class="btn primary big" data-act="cptOk">Valider</button></div><p class="note cptsw">Glisse la carte vers la gauche pour passer.</p></div></div>';
+  const card=lay.querySelector(".cptc");let x0=null,dx=0;
+  card.addEventListener("pointerdown",e=>{if(e.target.closest("button,input"))return;x0=e.clientX;dx=0;card.setPointerCapture(e.pointerId)});
+  card.addEventListener("pointermove",e=>{if(x0==null)return;dx=Math.min(0,e.clientX-x0);card.style.transform="translateX("+dx+"px) rotate("+(dx/40)+"deg)"});
+  card.addEventListener("pointerup",()=>{if(x0==null)return;x0=null;if(dx<-90){const sk=lay.querySelector('[data-act="cptSkip"]');if(sk)sk.click()}else card.style.transform=""});}
+function cptQte(){const ps=cptPs(),p=ps[S.invIdx];if(!p)return null;const v=id=>{const e=document.getElementById(id);return e?e.value:""},c=v("cpC"),b=v("cpB"),u=v("cpU");
+  return {p,vide:c===""&&b===""&&u==="",q:Math.round(num(c)*(p.parCarton>1?p.parCarton:0)+num(b)*(p.parBoite>1?p.parBoite:0)+num(u))}}
+function cptTot(){const r=cptQte(),t=document.getElementById("cptT");if(r&&t)t.innerHTML='Total : <b>'+esc(fmtQ(r.p,r.q))+'</b>'}
+document.addEventListener("input",e=>{if(e.target&&/^cp[CBU]$/.test(e.target.id))cptTot()});
+async function cptValider(){const r=cptQte();if(!r)return;const E=document.getElementById("cptE");
+  if(r.vide){E.innerHTML='<span class="cpe warn">Indique ce que tu as compté, ou passe ce produit.</span>';return}
+  const p=r.p,st=computeStats(),theo=(st[p.id]&&st[p.id].byLieu[S.invLieu])||0,d=r.q-Math.round(theo),gros=Math.abs(d)>20&&Math.abs(d)>0.5*Math.max(theo,1);
+  if(gros&&S.cpt.conf!==p.id){S.cpt.conf=p.id;E.innerHTML='<span class="cpe crit">Tu as compté <b>'+esc(fmtQ(p,r.q))+'</b>, l\'appli attendait '+esc(fmtQ(p,theo))+'. Recompte, ou touche encore Valider pour confirmer.</span>';return}
+  S.cpt.conf=null;if(!S.guideSess)S.guideSess="inv"+uid();await write("set","mouvements/"+uid(),{t:Date.now(),type:"inventaire",produit:p.id,qte:r.q,theorique:theo,lieu:S.invLieu,session:S.guideSess});
+  const pet=Math.abs(d)<=Math.max(2,theo*0.05);if(!pet)S.cpt.ec.push({nom:p.nom,d});S.cpt.done++;S.invIdx++;
+  E.innerHTML=d===0?'<span class="cpe ok">Pile juste</span>':'<span class="cpe '+(pet?'ok':'warn')+'">'+(d>0?'+':'−')+esc(fmtQ(p,Math.abs(d)))+' par rapport au calcul</span>';
+  const card=document.querySelector(".cptc");if(card)card.classList.add("valide");
+  const red=matchMedia("(prefers-reduced-motion: reduce)").matches;setTimeout(()=>{const c=document.querySelector(".cptc");if(c&&!red)c.classList.add("sort");setTimeout(()=>{drawCpt(red?"":"entre");render()},red?0:260)},red?500:900)}
 /* Réglages */
 /* Fonctions en plus : chacune s'allume ou s'éteint. Éteinte, sa rubrique disparaît des Réglages ; rien n'est effacé.
    Sans choix enregistré, une fonction déjà utilisée est considérée comme allumée. */
@@ -3963,7 +4035,7 @@ function foldPanels(html){
       const hd=document.createElement("div");hd.innerHTML=regSearchBox()+'<p class="note" style="margin:8px 2px 0">'+(n?n+" rubrique"+(n>1?"s":"")+" pour « "+esc(S.regQ.trim())+" »":"Rien trouvé pour « "+esc(S.regQ.trim())+" ».")+'</p>';t.content.prepend(...hd.childNodes);P.forEach(el=>{if(el.isConnected||el.parentNode)open.add(keyOf(el))})}
     else if(S.regGrp==null||S.regGrp===""){const G=REG_GRP.map(()=>[]);P.forEach(el=>{const g=regG(keyOf(el));if(g>=0){G[g].push(keyOf(el));el.remove()}});
       const hd=document.createElement("div");hd.innerHTML=regSearchBox();t.content.prepend(...hd.childNodes);
-      const tl=document.createElement("div");tl.className="regtiles";tl.innerHTML=REG_GRP.map(([n],i)=>G[i].length?'<button class="regtile" data-act="regGrp" data-v="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+REG_IC[i]+'</svg><span><b>'+esc(n)+'</b><small>'+esc(G[i].join(" · "))+'</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>':'').join("");t.content.appendChild(tl)}
+      const tl=document.createElement("div");tl.className="regtiles";tl.innerHTML=REG_GRP.map(([n],i)=>G[i].length?'<button class="regtile" data-act="regGrp" data-v="'+i+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+REG_IC[i]+'</svg><span><b>'+esc(n)+'</b><small>'+esc(n==="Fonctions en plus"?"Passages, kits maison, saisonnalité, prêts, alertes, écran : à allumer si besoin":G[i].join(" · "))+'</small></span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>':'').join("");t.content.appendChild(tl)}
     else{const g=+S.regGrp;P.forEach(el=>{if(regG(keyOf(el))!==g)el.remove()});const rest=[...t.content.children].filter(isP);if(rest.length===1)open.add(keyOf(rest[0]));
       const hd=document.createElement("div");hd.innerHTML='<div class="regback"><button class="btn small" data-act="regGrp" data-v="">← Réglages</button><h2>'+esc((REG_GRP[g]||[""])[0])+'</h2></div>';t.content.prepend(...hd.childNodes)}}
   if(wide){const P=[...t.content.children].filter(el=>isP(el)&&hit(el)),key=keyOf;[...t.content.children].filter(el=>isP(el)&&!hit(el)).forEach(el=>el.remove());
@@ -4622,6 +4694,7 @@ document.addEventListener("click",async e=>{
     await saveConfig({faits:F});if(!was)toast("C'est fait : rangé jusqu'à lundi",async()=>{const G={...(cfg().faits||{})};delete G[key];await saveConfig({faits:G})});break}
   case "alAll":S.alAll=!S.alAll;render();break;
   case "frJ":S.frJ=+b.dataset.v;render();break;
+  case "jfTy":S.jf.ty=b.dataset.v;S.jf.n=(window.innerWidth||0)<900?40:120;render();break;
   case "mvtGo":{const k=b.dataset.v==="lot"?"lot":"mvt-entree";if(k!=="lot")S.openD[k]=true;render(true);setTimeout(()=>{const box=document.getElementById("mvtForms"),d=b.dataset.v==="lot"?box&&box.querySelector("details"):box&&box.querySelector('[data-k="mvt-entree"]');if(d){d.open=true;d.scrollIntoView({block:"start",behavior:"smooth"})}},60);break}
   case "asayr":S.asayr=b.dataset.v;render();break;
   case "asaCopy":{const el=document.getElementById("asa-"+b.dataset.v),v=el?String(el.value):"";if(!v){toast("Case vide");break}try{await navigator.clipboard.writeText(v);toast("Copié : "+(v.length>40?v.slice(0,40)+"…":v))}catch(e){el.select&&el.select();toast("Sélectionné : fais Copier")}b.textContent="Copié ✓";b.classList.add("ok");setTimeout(()=>{b.textContent="Copier";b.classList.remove("ok")},1600);break}
@@ -4783,6 +4856,12 @@ document.addEventListener("click",async e=>{
   case "jReset":S.jf={ty:"",p:"",per:"",n:120};render();break;
   case "invLieu":S.invLieu=id;render();break;
   case "invSkip":S.invIdx++;render();break;
+  case "cptGo":S.cpt={t0:Date.now(),done:0,ec:[]};drawCpt("entre");break;
+  case "cptOk":await cptValider();break;
+  case "cptSkip":{S.cpt&&(S.cpt.conf=null);S.invIdx++;const c=document.querySelector(".cptc");const red=matchMedia("(prefers-reduced-motion: reduce)").matches;if(c&&!red){c.classList.add("sort");await new Promise(r=>setTimeout(r,240))}drawCpt(red?"":"entre");render();break}
+  case "cptPm":{const e=document.getElementById(b.dataset.id);if(e){e.value=Math.max(0,num(e.value,0)+(+b.dataset.v));cptTot()}break}
+  case "cptClose":$("#layer").innerHTML="";render();break;
+  case "cptRep":$("#layer").innerHTML="";S.invRep=S.guideSess;render();break;
   case "bonExp":{const st=computeStats(),f=b.dataset.v,ps=prodsActifs().filter(p=>st[p.id].suggere>0&&st[p.id].moy>0&&(fournNom(p)||"Sans fournisseur")===f),Rw=bonRows(ps,st);
     openExport({titre:"Bon de commande : "+f,nom:"bon-de-commande-"+slug(f),pdf:()=>bonPdf(f,ps,st),csv:()=>tablesCsv("Bon de commande : "+f,"",[{titre:"",head:Rw[0],rows:Rw.slice(1)}]),texte:()=>bonTexte(f,ps,st)});break}
   case "rcDay":S.rcSel=S.rcSel===b.dataset.v?null:b.dataset.v;render();break;
