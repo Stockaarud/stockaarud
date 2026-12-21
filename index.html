@@ -954,6 +954,13 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 @media (max-width:380px){.frj{min-height:66px;padding:6px 0}.frd{font-size:1.0625rem}.fri{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.alert.part,.alert.fait0 .f0{animation:none}}
 .afh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.netb{display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:0.875rem;line-height:1.4;animation:fadeUp .3s ease both}.netb svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}.netb.off{background:var(--warn-soft);border-color:var(--warn)}.netb.off svg{color:var(--warn)}.netb.ok{background:var(--good-soft);border-color:var(--good)}.netb.ok svg{color:var(--good);stroke-width:3}
+.terr.terr-att{margin:8px 0 0 13px;padding-left:16px;border-left:2px dashed var(--line)}
+.tile.deja{box-shadow:inset 0 0 0 2px var(--good)}.tile .dj{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:2px;padding:2px 7px 2px 4px;border-radius:99px;background:var(--good);color:#fff;font-size:0.6875rem;font-weight:700}.tile .dj svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.tile.deja .sq{visibility:hidden}
+.tcat{margin:18px 2px 6px;font-size:0.8125rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.sheetx{align-self:center;color:var(--muted);min-height:40px}
+.terr-n.rebond{animation:rebond .35s cubic-bezier(.3,1.6,.5,1)}@keyframes rebond{40%{transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.netb{animation:none}}
 .lire.in{display:inline;min-height:0;padding:0 0 0 4px;font-size:inherit}
 table.xt td.n{cursor:pointer}table.xt .xcol,table.xt tr.xon td{background:color-mix(in srgb,var(--accent) 10%,transparent)!important}table.xt td.xon{outline:2px solid var(--fg);outline-offset:-2px;font-weight:800}
 .xtip{position:absolute;z-index:5;background:var(--fg);color:var(--bg);border-radius:10px;padding:6px 10px;font-size:0.8125rem;display:flex;flex-direction:column;pointer-events:none;box-shadow:0 6px 16px -8px rgb(0 0 0/.5);animation:cpeIn .2s ease both;white-space:nowrap}
@@ -1401,7 +1408,7 @@ S.passN={};
 const passMine=act=>{const id=passId(act);return id in S.passN?S.passN[id]:(terrainAll().find(x=>x.id===id)||{}).qte||0};
 function terrainBar(){const act=S.activite;if(!act||act.startsWith("__"))return "";const pOn=terrainOn("passages"),rOn=terrainOn("recup");if(!pOn&&!rOn)return "";
   const mine=passMine(act),snap=(terrainAll().find(x=>x.id===passId(act))||{}).qte||0,tot=passagesJour(act)-snap+mine;
-  return '<div class="terr">'+(pOn?'<div class="terr-p"><span class="terr-l">Passages aujourd\'hui <small>'+esc(actNom(act))+'</small>'+(tot!==mine?' <small>('+tot+' avec les collègues)</small>':'')+'</span><button class="terr-b" data-act="passMoins" aria-label="Un passage de moins"'+(mine?"":" disabled")+'>−</button><b class="terr-n" aria-live="polite">'+mine+'</b><button class="terr-b plus" data-act="passPlus" aria-label="Un passage de plus">+</button></div>':'')
+  return '<div class="terr terr-att">'+(pOn?'<div class="terr-p"><span class="terr-l">Passages aujourd\'hui <small>'+esc(actNom(act))+'</small>'+(tot!==mine?' <small>('+tot+' avec les collègues)</small>':'')+'</span><button class="terr-b" data-act="passMoins" aria-label="Un passage de moins"'+(mine?"":" disabled")+'>−</button><b class="terr-n" aria-live="polite">'+mine+'</b><button class="terr-b plus" data-act="passPlus" aria-label="Un passage de plus">+</button></div>':'')
    +(rOn?'<button class="btn small" data-act="recupOpen">Matériel récupéré</button>':'')+'</div>'}
 /* Détail facultatif des passages (genre, âge, quartier…) : le responsable stock choisit les catégories, l'équipe touche une case par catégorie */
 const PC_PRESETS=[["genre","Genre",["Homme","Femme","Non-binaire","Ne sait pas"]],["age","Âge",["Moins de 18 ans","18-25 ans","26-40 ans","41-60 ans","Plus de 60 ans"]],["quartier","Quartier",[]],["nouv","Première venue",["Oui","Non"]]];
@@ -1789,6 +1796,16 @@ applyTheme();
 function topRang(){const j=today(),k=S.activite||"",T=ls.get("topJour",null);if(T&&T.j===j&&T.a===k&&Array.isArray(T.r))return T.r;
   const f={};for(const m of S.mvts)if(m.type==="sortie"&&m.activite===S.activite)f[m.produit]=(f[m.produit]||0)+1;
   const r=Object.keys(f).sort((a,b)=>f[b]-f[a]);if(S.mvts.length||S.dbState==="ok")ls.set("topJour",{j,a:k,r});return r}
+/* D3 : le chiffre des passages rebondit, le téléphone vibre un peu */
+document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="passPlus"],[data-act="passMoins"]');if(!b)return;try{navigator.vibrate&&navigator.vibrate(b.dataset.act==="passPlus"?18:8)}catch(_){}
+  setTimeout(()=>{const n=document.querySelector(".terr-n");if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.classList.remove("rebond");void n.offsetWidth;n.classList.add("rebond")}},80)});
+/* D2 : sans réseau, on dit que rien n'est perdu ; au retour du réseau, on dit que tout est parti */
+function reseauEquipe(){const off=!navigator.onLine,n=S.queue.length;
+  if(off||n){S.netWas=true;return '<div class="netb'+(off?' off':'')+'" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5a12 12 0 0 1 16 0M7 13a7.5 7.5 0 0 1 10 0M10.2 16.4a2.6 2.6 0 0 1 3.6 0"/>'+(off?'<path d="M4 4l16 16"/>':'')+'</svg><span><b>'+(off?'Pas de réseau.':'Envoi en cours…')+'</b> '+(n?n+' saisie'+(n>1?'s':'')+' gardée'+(n>1?'s':'')+' sur ce téléphone'+(off?(n>1?', elles partiront toutes seules':', elle partira toute seule')+' au retour du réseau.':'.'):'Tu peux continuer à noter : tout est gardé sur ce téléphone.')+'</span></div>'}
+  if(S.netWas){S.netWas=false;S.netOk=Date.now();setTimeout(()=>render(),5200)}
+  if(S.netOk&&Date.now()-S.netOk<5000)return '<div class="netb ok" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Réseau revenu.</b> Tout est envoyé.</span></div>';
+  return ""}
+addEventListener("online",()=>render());addEventListener("offline",()=>render());
 function viewEquipe(st){
   const acts=activitesActives(),L=lieux();
   if(!S.lieu||!L.find(l=>l.id===S.lieu))S.lieu=(principal()||{}).id;
@@ -1796,6 +1813,7 @@ function viewEquipe(st){
   if((S.dbState==="loading"||S.dbState==="slow")&&!S.produits.size)return h+'<div class="label" style="color:var(--muted);font-weight:400">Chargement du stock…</div><div class="grid">'+'<div class="skel"></div>'.repeat(6)+'</div>';
   if(!S.config&&S.dbState==="ok")h+='<div class="empty">Stockaarud n\'est pas encore configuré. Le responsable stock ajoute les activités et le matériel dans l\'espace du responsable stock, puis l\'équipe peut saisir ses sorties ici.'+(S.isAdmin?'<button class="btn primary" style="margin-top:10px" data-act="wzStart">Lancer l\'installation guidée</button>':'')+'</div>';
   if(L.length>1)h+='<div class="label">Où es-tu ?</div><div class="chips">'+L.map(l=>'<button class="chip lieuchip" data-act="lieu" data-id="'+esc(l.id)+'" aria-pressed="'+(S.lieu===l.id)+'"><span>'+esc(l.nom)+'<small>'+lieuKind(l)+'</small></span></button>').join("")+'</div><p class="note" style="margin-top:6px">Le matériel est pris dans ce stock. Ce téléphone s\'en souvient.</p>';
+  h+=reseauEquipe();
   const has=S.activite&&actCycle().includes(S.activite);h+=actBar()+(has?terrainBar():'');
   if(!acts.length&&S.config)h+='<p class="note">Aucune activité pour l\'instant : le responsable stock les crée dans Réglages.</p>';
   // tri : les plus sortis pour cette activité d'abord
@@ -1804,7 +1822,8 @@ function viewEquipe(st){
   ps.sort((a,b)=>(freq[b.id]||0)-(freq[a.id]||0)||a.nom.localeCompare(b.nom,"fr"));
   h+='<div class="quoi'+(S.activite?'':' attente')+'">';
   h+='<div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="label" role="heading" aria-level="2" style="margin:0"><span class="stepn">2</span>Quoi ?</div></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Chercher : paille, capotes, nalox…" value="'+esc(S.query)+'" aria-label="Chercher un produit"></div>';
-  const tile=p=>{const s=st[p.id],sl=s.byLieu[S.lieu]||0,DB=doneBits(p.id);return '<button class="tile'+(sl>0&&s.etat!=="crit"&&s.etat!=="warn"?" calm":"")+DB.c+'" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')'+DB.v+'" data-act="pick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="sq" aria-hidden="true"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">épuisé</b>':s.etat==="crit"||s.etat==="warn"?'<b style="color:var(--'+s.etat+')">'+(s.etat==="crit"?"bas · ":"")+esc(fmtQ(p,sl,1))+'</b>':'<b style="font-weight:600">'+esc(fmtQ(p,sl,1))+'</b>')+'</span><span class="nm">'+esc(p.nom)+'</span><span class="st"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">Stock épuisé</b>':(s.etat==="crit"?'<b style="color:var(--crit)">stock bas</b>, ':s.etat==="warn"?'<b style="color:var(--warn)">à surveiller</b>, ':"")+'reste '+esc(fmtQ(p,sl)))+'</span>'+DB.o+'</button>'};
+  const MJ=new Map();for(const e of mesGet()){if(new Date(e.t).toISOString().slice(0,10)!==today())continue;MJ.set(e.prod,(MJ.get(e.prod)||0)+1)}
+  const tile=p=>{const s=st[p.id],sl=s.byLieu[S.lieu]||0,DB=doneBits(p.id),nj=MJ.get(p.id)||0;return '<button class="tile'+(sl>0&&s.etat!=="crit"&&s.etat!=="warn"?" calm":"")+(nj?" deja":"")+DB.c+'" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')'+DB.v+'" data-act="pick" data-id="'+esc(p.id)+'"'+(nj?' aria-description="Déjà noté aujourd\'hui"':'')+'>'+badge(p)+(nj?'<span class="dj" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>noté</span>':'')+'<span class="sq" aria-hidden="true"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">épuisé</b>':s.etat==="crit"||s.etat==="warn"?'<b style="color:var(--'+s.etat+')">'+(s.etat==="crit"?"bas · ":"")+esc(fmtQ(p,sl,1))+'</b>':'<b style="font-weight:600">'+esc(fmtQ(p,sl,1))+'</b>')+'</span><span class="nm">'+esc(p.nom)+'</span><span class="st"><span class="dot '+(sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(sl<=0?'<b style="color:var(--crit)">Stock épuisé</b>':(s.etat==="crit"?'<b style="color:var(--crit)">stock bas</b>, ':s.etat==="warn"?'<b style="color:var(--warn)">à surveiller</b>, ':"")+'reste '+esc(fmtQ(p,sl)))+'</span>'+DB.o+'</button>'};
   const grid=a=>'<div class="grid">'+a.map(tile).join("")+'</div>';
   const catBody=(k,a)=>{const gs=[...new Set(a.map(p=>p.groupe).filter(Boolean))].sort((x,y)=>x.localeCompare(y,"fr"));if(!gs.length)return grid(a);
     let o='<div class="subs">';for(const g of gs){const b=a.filter(p=>p.groupe===g),lw=b.filter(p=>(st[p.id].byLieu[S.lieu]||0)<=0||st[p.id].etat==="crit").length;
@@ -1816,6 +1835,7 @@ function viewEquipe(st){
     const KA=kitsActifs();if(KA.length)h+='<details class="cat"'+dk("cat-kits",true)+' style="--cat:var(--brand-2)"><summary><span class="cic">'+iconSvg("kit")+'</span><span class="ct">Kits maison</span><span class="cn">'+KA.length+'</span></summary><div class="grid">'+KA.map(k=>kitTile(k,st)).join("")+'</div></details>';
     const top=ps.filter(p=>freq[p.id]).slice(0,6);
     if(top.length&&ps.length>8)h+='<details class="cat"'+dk("cat-top",true)+'><summary><span class="ct">Les plus utilisés'+(S.activite&&!S.activite.startsWith("__")?" pour « "+esc(actNom(S.activite))+" »":"")+'</span><span class="cn">'+top.length+'</span></summary>'+grid(top)+'</details>';
+    if(top.length&&ps.length>8)h+='<div class="tcat">Tout le matériel, par catégorie</div>';
     for(const k of Object.keys(CATS)){const a=ps.filter(p=>catOf(p)===k).sort((x,y)=>x.nom.localeCompare(y.nom,"fr"));if(!a.length)continue;
       const low=a.filter(p=>(st[p.id].byLieu[S.lieu]||0)<=0||st[p.id].etat==="crit").length;
       h+='<details class="cat"'+dk("cat-"+k,ps.length<=12)+' style="--cat:var('+(CATCOL[k]||"--muted")+')"><summary><span class="cic">'+iconSvg(catIcon(k))+'</span><span class="ct">'+CATS[k]+'</span>'+(low?'<span class="pill crit">'+low+' stock bas</span>':'')+'<span class="cn">'+a.length+'</span></summary>'+catBody(k,a)+'</details>'}
@@ -1917,7 +1937,7 @@ function drawSheet(){
    +'<div class="note" id="qtyNote" style="text-align:center">'+esc(p.kit?kitNote(p.kit,sheet.n||0):qtyNote(p,sheet.mode,sheet.n||0))+'</div>'
    +'<div class="quick" role="group" aria-label="Ajouter">'+[5,10,20,50].map(n=>'<button data-act="qadd" data-v="'+esc(n)+'" aria-label="Ajouter '+n+'">+'+n+'</button>').join("")+'</div>'
    +(sheet.confirm?'<div class="confirm">Grosse quantité : '+esc(sheet.n+" "+(sheet.mode==="unite"?"unités":plur(sheet.mode,sheet.n))+(sheet.mode!=="unite"?", soit "+(sheet.n*factor(p,sheet.mode)).toLocaleString("fr-FR")+" unités":""))+'. C\'est bien ça ?</div>':'')
-   +'<button class="btn primary big" data-act="valider">'+(sheet.confirm?"Oui, valider":"Valider")+'</button><button class="btn big" data-act="cancelSheet" style="min-height:46px">Annuler</button>'
+   +'<button class="btn primary big" data-act="valider">'+(sheet.confirm?"Oui, valider":"Valider")+'</button><button class="link sheetx" data-act="cancelSheet">Fermer sans noter</button>'
    +(!dep&&!trans&&!perte&&!p.kit?'<button class="link" data-act="rupture" style="align-self:center;color:var(--crit)">Il n\'y en a plus'+(lieux().length>1?' au '+esc(lieuNom(S.lieu)):'')+' : signaler une rupture</button>':'')+'</div></div>';
   L.innerHTML=h;
 }
