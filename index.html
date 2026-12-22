@@ -305,6 +305,16 @@ td.n,th.n{text-align:right}
 .auto dt{color:var(--muted)}.auto dd{margin:0;font-variant-numeric:tabular-nums}
 .whatif{margin-top:12px;padding:12px;border-radius:10px;background:var(--surface-2)}
 .whatif input[type=number],.whatif input[type=date]{min-height:40px;padding:6px 8px}
+.wih{display:block;margin-bottom:6px}.wirow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}.wig{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.whatif #pvQ{width:84px}.whatif #pvD{width:auto;max-width:170px}
+.wir{width:100%;margin:12px 0 2px;min-height:28px;padding:0;border:0;accent-color:var(--accent);background:none}
+.pvl2{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.pvc{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:52px;cursor:pointer;transition:border-color .15s,background .15s}
+.pvc:hover{border-color:var(--accent)}.pvc.on{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.pvmore>summary{cursor:pointer;font-weight:700;color:var(--accent);padding:10px 2px;min-height:44px}.pvmore>.pvl2{margin-top:0}
+.pvcn{min-width:0}.pvcn b{display:block;font-weight:700}.pvcn small{display:block;color:var(--muted);font-size:0.8125rem}.pvc .pill{flex:none;white-space:nowrap}
+::view-transition-old(pv-c){animation:pvo .22s ease both}::view-transition-new(pv-c){animation:pvi .32s ease both}
+@keyframes pvo{to{opacity:0;transform:translateX(-12px)}}@keyframes pvi{from{opacity:0;transform:translateX(16px)}}
 .wiout{margin:8px 0 2px;padding-left:18px;font-size:0.875rem;display:flex;flex-direction:column;gap:2px}
 .recap{margin-top:18px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
 .recap summary,.why summary{min-height:44px}
@@ -4521,12 +4531,14 @@ function simulate(p,st,ov,scen){
 const dayDate=d=>new Date(Date.now()+d*DAY);
 const fmtDay=d=>dayDate(d).toLocaleDateString("fr-FR",{day:"numeric",month:"short"});
 const PVS={};
+const rDans=d=>d<=0?"rupture aujourd'hui":"rupture dans "+d+" j";
 function tabPrev(st){
   const ps=prodsActifs().filter(p=>st[p.id]);
   if(!ps.length)return '<div class="empty">Aucun produit actif.</div>';
   if(!S.prev.prod||!S.produits.get(S.prev.prod)){const sims0=ps.map(p=>simulate(p,st)).sort((a,b)=>(a.orders[0]?a.orders[0].d:999)-(b.orders[0]?b.orders[0].d:999));S.prev.prod=sims0[0].p.id}
   const sims=ps.map(p=>simulate(p,st));let base=sims.find(x=>x.p.id===S.prev.prod),sim=base;
   const ov=S.prev.ov;if(ov&&ov.prod===S.prev.prod)sim=simulate(base.p,st,ov);else{S.prev.ov=null}
+  PVS.ctx={st,base};
   const maxHist=Math.max(...sims.map(x=>x.B.histDays));
   const seg='<div class="seg" role="group">'+[["actuel","Ces 3 mois"],["an","L\'an dernier"],["pct","Autre ± %"]].map(([v,l])=>'<button data-act="pv-scen" data-v="'+esc(v)+'" aria-pressed="'+(S.prev.scen===v)+'"'+(v==="an"&&maxHist<300?' disabled title="Il faut environ un an d\'historique"':'')+'>'+l+'</button>').join("")+'</div>';
   const scLab=S.prev.scen==="actuel"?"Ces 3 mois":S.prev.scen==="an"?"L'an dernier":(S.prev.pct>0?"+":"")+S.prev.pct+" %",unLab=S.unit==="boite"?"en boîtes":S.unit==="carton"?"en cartons":"en unités";
@@ -4540,9 +4552,9 @@ function tabPrev(st){
   if(0)h+='<div class="kpis"><div class="kpi"><div class="v">'+nOrd+'</div><div class="k">commande'+(nOrd>1?"s":"")+' à passer sur les 3 prochains mois, tous produits</div></div><div class="kpi"><div class="v">'+(cost>0?eur(cost):"—")+'</div><div class="k">coût estimé sur 3 mois'+(cost>0?"":" (prix à saisir)")+'</div></div><div class="kpi"><div class="v" style="color:'+(nRupt?"var(--crit)":"inherit")+'">'+nRupt+'</div><div class="k">rupture'+(nRupt>1?"s":"")+' possible'+(nRupt>1?"s":"")+'</div></div></div>';
   // graphique produit
   const ord=sim.orders[0];
-  const msg=sim.B.base<=0&&S.prev.scen!=="an"?"Pas de sorties récentes : rien à prévoir pour ce produit.":(sim.rupt!=null?(sim.rupt===0?"Stock déjà insuffisant : rupture possible dès aujourd'hui.":"Rupture possible vers le "+fmtDay(sim.rupt).replace(/\.$/,"")+"."):(ord?(ord.d===0?"À commander dès aujourd'hui":"Prochaine commande vers le "+fmtDay(ord.d).replace(/\.$/,""))+" : "+fmtQ(sim.p,ord.q)+".":"Aucune commande nécessaire sur 3 mois."));
+  const msg=sim.B.base<=0&&S.prev.scen!=="an"?"Pas de sorties récentes : rien à prévoir pour ce produit.":(sim.rupt!=null?(sim.rupt===0?"Stock déjà insuffisant : rupture possible dès aujourd'hui.":"Rupture possible vers le "+fmtDay(sim.rupt).replace(/\.$/,"")+" (dans "+sim.rupt+" jour"+(sim.rupt>1?"s":"")+")."):(ord?(ord.d===0?"À commander dès aujourd'hui":"Prochaine commande vers le "+fmtDay(ord.d).replace(/\.$/,""))+" : "+fmtQ(sim.p,ord.q)+".":"Aucune commande nécessaire sur 3 mois."));
   const pvC=(window.innerWidth||0)<900&&!S.openD["pv-chart"];
-  h+='<div class="panel pvfold'+(pvC?' closed':'')+'" id="pvChart" style="margin-top:14px">'+((window.innerWidth||0)<900?'<button class="pvfh" data-act="pvFold" aria-expanded="'+!pvC+'"><span><b>Stock prévu, produit par produit</b><small>La courbe d\'un produit et « et si je commande… »</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':'')+'<div class="row" style="justify-content:space-between"><h2>Stock prévu</h2><select id="pvProd" aria-label="Produit" style="width:auto;max-width:100%">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sim.p.id?" selected":"")+'>'+esc(p.nom)+'</option>').join("")+'</select></div>'
+  h+='<div class="panel pvfold'+(pvC?' closed':'')+'" id="pvChart" style="margin-top:14px">'+((window.innerWidth||0)<900?'<button class="pvfh" data-act="pvFold" aria-expanded="'+!pvC+'"><span><b>Stock prévu, produit par produit</b><small>La courbe d\'un produit et « et si je commande… »</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':'')+'<div class="row" style="justify-content:space-between">'+((window.innerWidth||0)<900?'':'<h2>Stock prévu</h2>')+'<select id="pvProd" aria-label="Produit" style="width:auto;max-width:100%">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sim.p.id?" selected":"")+'>'+esc(p.nom)+'</option>').join("")+'</select></div>'
    +'<p style="margin:8px 0 0;font-weight:600;color:'+(sim.rupt!=null?"var(--crit)":"var(--fg)")+'">'+esc(msg)+'</p>'
    +(dispDiv(sim.p)[0]===1&&S.unit!=="unite"?'<p class="note">Ce produit n\'a pas de contenance de carton ou de boîte : il s\'affiche en unités. Tu peux la renseigner dans Réglages › Matériel.</p>':'<p class="note">Quantités en '+(dispDiv(sim.p)[1]==="unite"?"unités":(dispDiv(sim.p)[1]==="carton"?"cartons de ":"boîtes de ")+dispDiv(sim.p)[0])+'.</p>')
    +(sim.B.histDays<60?'<p class="note">Moins de deux mois d\'historique pour ce produit : prévision indicative.</p>':'')
@@ -4551,9 +4563,13 @@ function tabPrev(st){
    +'<div class="legend"><span><i style="background:var(--accent)"></i>Stock prévu</span><span><i style="background:var(--accent);opacity:.25"></i>Fourchette probable</span><span><i style="background:var(--warn)"></i>Point de commande</span><span><i style="background:var(--brand-2)"></i>Commande</span><span><i style="background:var(--good)"></i>Livraison</span>'+(sim!==base?'<span><i style="background:var(--muted)"></i>Sans ton changement</span>':'')+'</div>'+narrate(sim)+'</div>';
   // tableau récapitulatif
   const rows=[...sims].sort((a,b)=>(a.rupt??999)-(b.rupt??999)||(a.orders[0]?a.orders[0].d:999)-(b.orders[0]?b.orders[0].d:999));
-  h+='<div class="panel" style="margin-top:14px"><h2>Produit par produit</h2><p class="note">Commandes passées au fil de l\'eau, au rythme de chaque fournisseur.</p><details class="why" style="margin-top:10px"><summary>Voir le tableau</summary><div class="tw"><table class="resp"><thead><tr><th>Produit</th><th class="n">Conso prévue sur 3 mois</th><th class="n">Nb de commandes</th><th class="n">Première</th><th class="n">Total commandé sur 3 mois</th><th class="n">Coût sur 3 mois</th><th class="n">Rupture</th></tr></thead><tbody>'
-   +rows.map(x=>'<tr><td><button class="link" data-act="pv-prod" data-id="'+esc(x.p.id)+'" style="text-align:left">'+esc(x.p.nom)+'</button></td><td class="n">'+esc(fmtQ(x.p,x.cons))+'</td><td class="n">'+x.orders.length+'</td><td class="n">'+(x.orders[0]?(x.orders[0].d===0?"aujourd'hui":fmtDay(x.orders[0].d)):"—")+'</td><td class="n">'+(x.q?esc(fmtQ(x.p,x.q)):"—")+'</td><td class="n">'+(x.cost?eur(x.cost):"—")+'</td><td class="n">'+(x.rupt!=null?'<span class="pill crit">'+fmtDay(x.rupt)+'</span>':'<span class="pill good">non</span>')+'</td></tr>').join("")
-   +'</tbody></table></div></details><p class="note" style="margin-top:8px">Hypothèse : chaque commande est passée selon le rythme du fournisseur (au besoin ou à date fixe) et livrée après son délai. Les commandes déjà en cours sont prises en compte.</p></div>';
+  const nxt=x=>x.orders[0]?(x.orders[0].d===0?"à commander aujourd'hui":"à commander le "+fmtDay(x.orders[0].d).replace(/\.$/,"")):"rien à commander";
+  h+='<div class="panel" id="pvList" style="margin-top:14px"><h2>Produit par produit</h2><p class="note">Les ruptures d\'abord. Touche un produit pour voir sa courbe.</p><div class="pvl2">'
+   +(()=>{const urg=x=>x.rupt!=null||(x.orders[0]&&x.orders[0].d<=14)||x.p.id===sim.p.id,nU=Math.max(5,rows.filter(urg).length),card=x=>{const on=x.p.id===sim.p.id,idle=x.B.base<=0&&S.prev.scen!=="an";return '<button class="pvc'+(on?' on':'')+'" data-act="pv-prod" data-id="'+esc(x.p.id)+'"'+(on?' aria-current="true"':'')+'><span class="pvcn"><b>'+esc(x.p.nom)+'</b><small>'+(idle?"pas de sorties récentes":esc(nxt(x))+(x.orders.length>1?" · "+x.orders.length+" commandes sur 3 mois":""))+'</small></span>'+(x.rupt!=null?'<span class="pill crit">'+rDans(x.rupt)+'</span>':'<span class="pill good">ok</span>')+'</button>'},top=rows.filter((x,i)=>i<nU||x.p.id===sim.p.id),rest=rows.filter(x=>!top.includes(x));
+     return top.map(card).join("")+(rest.length?'<details class="pvmore"><summary>Voir les '+rest.length+' autres produits, sans urgence</summary><div class="pvl2">'+rest.map(card).join("")+'</div></details>':'')})()
+   +'</div><details class="why" style="margin-top:10px"><summary>Toutes les colonnes</summary><div class="tw"><table class="resp"><thead><tr><th>Produit</th><th class="n">Sorties prévues (3 mois)</th><th class="n">Commandes à passer (3 mois)</th><th class="n">Prochaine commande</th><th class="n">Total à commander (3 mois)</th><th class="n">Coût (3 mois)</th><th class="n">Rupture</th></tr></thead><tbody>'
+   +rows.map(x=>'<tr><td><button class="link" data-act="pv-prod" data-id="'+esc(x.p.id)+'" style="text-align:left">'+esc(x.p.nom)+'</button></td><td class="n">'+esc(fmtQ(x.p,x.cons))+'</td><td class="n">'+x.orders.length+'</td><td class="n">'+(x.orders[0]?(x.orders[0].d===0?"aujourd'hui":fmtDay(x.orders[0].d)):"—")+'</td><td class="n">'+(x.q?esc(fmtQ(x.p,x.q)):"—")+'</td><td class="n">'+(x.cost?eur(x.cost):"—")+'</td><td class="n">'+(x.rupt!=null?'<span class="pill crit">'+rDans(x.rupt)+'</span>':'<span class="pill good">non</span>')+'</td></tr>').join("")
+   +'</tbody></table></div></details><p class="note" style="margin-top:8px">Calcul : chaque commande suit le rythme de son fournisseur et arrive après son délai. Les commandes déjà en cours sont comptées.</p></div>';
   return h;
 }
 /* Frise des 3 mois : vert = stock suffisant, orange = sous la sécurité, rouge = rupture, repères jaunes = commandes */
@@ -4630,19 +4646,21 @@ function whatIf(base,sim){
   const p=base.p,[div,dk]=dispDiv(p),ul=dk==="carton"?"cartons":dk==="boite"?"boîtes":"unités";
   const ov=S.prev.ov&&S.prev.ov.prod===p.id?S.prev.ov:null,first=base.orders[0];
   const d0=ov?ov.d:(first?first.d:0),q0=ov?ov.q:(first?first.q:0),auto=ov?ov.auto:true;
-  let h='<div class="whatif"><div class="row" style="gap:8px"><b>Et si je commande</b><input id="pvQ" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="'+esc(Math.round(q0/div))+'" style="width:84px" aria-label="Quantité"><span>'+ul+' le</span><input id="pvD" type="date" min="'+today()+'" max="'+dayDate(H_PREV-1).toISOString().slice(0,10)+'" value="'+esc(dayDate(d0).toISOString().slice(0,10))+'" style="width:auto" aria-label="Date de la commande"></div>'
+  const qd=Math.round(q0/div),sug=first?Math.round(first.q/div):qd,qmax=Math.max(10,Math.ceil(Math.max(sug*3,qd*1.5)));
+  let h='<div class="whatif"><b class="wih">Et si je commande</b><div class="wirow"><span class="wig"><input id="pvQ" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" value="'+esc(qd)+'" aria-label="Quantité"> '+ul+'</span><span class="wig">le <input id="pvD" type="date" min="'+today()+'" max="'+dayDate(H_PREV-1).toISOString().slice(0,10)+'" value="'+esc(dayDate(d0).toISOString().slice(0,10))+'" aria-label="Date de la commande"></span></div>'
+   +'<input type="range" id="pvR" class="wir" min="0" max="'+qmax+'" step="1" value="'+esc(Math.min(qd,qmax))+'" aria-label="Quantité commandée, à faire glisser"'+(sug?' style="--sug:'+(sug/qmax*100).toFixed(1)+'%"':'')+'>'
    +'<label class="row note" style="gap:6px;margin-top:6px"><input type="checkbox" id="pvAuto" style="width:20px;min-height:20px"'+(auto?" checked":"")+'> puis commandes suivantes automatiques</label>';
   if(sim!==base){
     const nb=x=>x.orders.filter(o=>!o.ov).find(o=>o.d>(ov?ov.d:-1));
     const n1=nb(sim),n0=base.orders.find(o=>o.d>(ov?ov.d:-1)&&o!==base.orders[0])||base.orders[1];
     const items=[];
-    items.push(sim.rupt!=null?'<span style="color:var(--crit)">rupture possible vers le '+fmtDay(sim.rupt).replace(/\.$/,"")+'</span>':'pas de rupture prévue'+(base.rupt!=null?' (au lieu d\'une rupture vers le '+fmtDay(base.rupt).replace(/\.$/,"")+')':''));
+    items.push(sim.rupt!=null?'<span style="color:var(--crit)">'+(sim.rupt===0?"rupture possible dès aujourd'hui":'rupture possible vers le '+fmtDay(sim.rupt).replace(/\.$/,""))+'</span>':'pas de rupture prévue'+(base.rupt!=null?' (au lieu d\'une rupture vers le '+fmtDay(base.rupt).replace(/\.$/,"")+')':''));
     if(auto)items.push(n1?'commande suivante vers le '+fmtDay(n1.d).replace(/\.$/,""):'pas d\'autre commande sur 3 mois');
     items.push('stock le plus bas : '+esc(fmtQ(p,Math.max(0,sim.minStock))));
     items.push('stock dans 3 mois : '+esc(fmtQ(p,sim.pts[sim.pts.length-1].v)));
     if(num(p.prix)>0)items.push('coût sur 3 mois : '+eur(sim.cost)+' ('+(sim.cost>=base.cost?"+":"−")+eur(Math.abs(sim.cost-base.cost))+')');
     h+='<ul class="wiout">'+items.map(x=>'<li>'+x+'</li>').join("")+'</ul><button class="link" data-act="pv-reset">Revenir à la suggestion</button>';
-  } else h+='<p class="note" style="margin:6px 0 0">'+(first?'<b>'+esc(fmtQ(p,first.q))+'</b> : la quantité proposée si tu commandes '+(first.d===0?"aujourd\'hui":"le "+fmtDay(first.d).replace(/\.$/,""))+', '+pourJ({couv:base.delai+base.per})+', selon cette projection (l\'onglet Commandes, lui, part de la moyenne des '+cfg().fenetre+' dernières semaines et d\'aujourd\'hui). ':'')+'Change la quantité ou la date pour voir l\'effet sur le stock.</p>';
+  } else h+='<p class="note" style="margin:6px 0 0">'+(first?'<b>'+esc(fmtQ(p,first.q))+'</b> : la quantité proposée, '+pourJ({couv:base.delai+base.per})+'. ':'')+'Fais glisser pour voir la courbe changer.</p>'+(first?'<details class="why"><summary>Pourquoi pas le même chiffre que dans Commandes ?</summary><p class="note">Ici, la quantité vient de cette projection sur 3 mois. L\'onglet Commandes, lui, part de la moyenne des '+cfg().fenetre+' dernières semaines et du stock d\'aujourd\'hui.</p></details>':'');
   return h+'</div>';
 }
 function narrate(sim){
@@ -4688,8 +4706,8 @@ function prevChart(sim,ghost,key){key=key||"pv";
   h+='<line x1="'+X0+'" x2="'+X1+'" y1="'+y(sim.ss)+'" y2="'+y(sim.ss)+'" stroke="var(--crit)" stroke-width="1.5" stroke-dasharray="2 4"/>';
   if(ghost)h+='<polyline points="'+ghost.pts.map(t=>x(t.d)+","+y(t.v)).join(" ")+'" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4" stroke-linejoin="round"/>';
   h+='<polyline points="'+P.map(t=>x(t.d)+","+y(t.v)).join(" ")+'" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linejoin="round"/>';
-  if(sim.rupt!=null){const r=P.filter(t=>t.v<0);h+='<line x1="'+x(r[0].d)+'" x2="'+x(r[r.length-1].d)+'" y1="'+(Y1-1)+'" y2="'+(Y1-1)+'" stroke="var(--crit)" stroke-width="5" stroke-linecap="round"/>'}
-  for(const o of sim.orders)h+='<line x1="'+x(o.d)+'" x2="'+x(o.d)+'" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--brand-2)" stroke-width="1.5" stroke-opacity=".55"/><path d="M'+(x(o.d)-6)+' '+(Y0-2)+' l12 0 l-6 9z" fill="var(--brand-2)" stroke="var(--brand-ink)" stroke-width="1"/>';
+  for(const o of sim.orders)h+='<line x1="'+x(o.d)+'" x2="'+x(o.d)+'" y1="'+(Y0+8)+'" y2="'+Y1+'" stroke="var(--brand-2)" stroke-width="1" stroke-opacity=".35"/><path d="M'+(x(o.d)-5)+' '+(Y0)+' l10 0 l-5 7z" fill="var(--brand-2)" stroke="var(--brand-ink)" stroke-width=".8"/>';
+  if(sim.rupt!=null){const r=P.filter(t=>t.v<0),a=x(r[0].d),b=Math.max(x(r[r.length-1].d),a+4);h+='<rect class="pvrz" x="'+a+'" y="'+Y0+'" width="'+(b-a)+'" height="'+(Y1-Y0)+'" fill="var(--crit)" fill-opacity=".12"/><line x1="'+a+'" x2="'+b+'" y1="'+(Y1-1)+'" y2="'+(Y1-1)+'" stroke="var(--crit)" stroke-width="6" stroke-linecap="round"/><text x="'+Math.min(a+4,X1-60)+'" y="'+(Y1-10)+'" font-size="12" font-weight="700" fill="var(--crit)">Rupture</text>'}
   for(const dl of sim.deliv){const t=P.find(q=>q.d===dl.d)||P[0];h+='<circle cx="'+x(dl.d)+'" cy="'+y(t.v)+'" r="5" fill="var(--good)" stroke="var(--surface)" stroke-width="2"/>'}
   PVS[key]={sim,div,X0,W,Y0,Y1,top,band,PW:VW};
   return '<svg id="'+key+'Svg" data-pv="'+esc(key)+'" viewBox="0 0 '+VW+' 240" role="img" aria-label="Stock prévu sur 3 mois">'+h+'<line id="'+key+'Rule" x1="0" x2="0" y1="'+Y0+'" y2="'+Y1+'" stroke="var(--muted)" stroke-dasharray="3 3" visibility="hidden"/><circle id="'+key+'Dot" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="3" visibility="hidden"/><rect x="'+(X0-10)+'" y="0" width="'+(W+20)+'" height="'+(Y1+4)+'" fill="transparent"/></svg>';
@@ -4733,6 +4751,14 @@ document.addEventListener("input",e=>{const t=e.target;if(!t)return;
   if(t.id==="wzQ"&&!document.querySelector("details.wzc")){S.wzQ=t.value;if(S.wzQ.trim()){draw();const i=document.getElementById("wzQ");if(i){i.focus();const n=i.value.length;try{i.setSelectionRange(n,n)}catch(_){}}}return}
   if(t.id==="wzQ"){S.wzQ=t.value;const q=norm(t.value).trim();let tot=0;document.querySelectorAll("details.wzc").forEach(d=>{let n=0;d.querySelectorAll(".wzg").forEach(g=>{let m=0;g.querySelectorAll(".chip").forEach(c=>{const ok=!q||c.dataset.n.includes(q);c.hidden=!ok;if(ok)m++});g.hidden=!m;n+=m});d.hidden=!!q&&!n;if(q&&n)d.open=true;tot+=n});const z=document.getElementById("wzNone");if(z)z.hidden=tot>0}
 });
+function pvLive(q){const C=PVS.ctx,PV=PVS.pv;if(!C||!PV)return;const div=PV.div,ov={...(S.prev.ov||{})};ov.q=q*div;const dd=val("pvD");ov.d=dd?Math.max(0,Math.min(H_PREV-1,Math.round((new Date(dd+"T12:00")-new Date(today()+"T12:00"))/DAY))):0;const a=document.getElementById("pvAuto");ov.auto=a?a.checked:true;ov.prod=S.prev.prod;
+  const sim=simulate(C.base.p,C.st,ov),w=document.getElementById("pvWrap"),i=document.getElementById("pvQ");if(i)i.value=q;
+  if(w){const sv=w.querySelector("svg");if(sv)sv.outerHTML=prevChart(sim,C.base)}const nr=document.querySelector("#pvChart .narr");if(nr)nr.outerHTML=narrate(sim);
+  const m=document.querySelector("#pvChart>p[style*='font-weight:600']");if(m){m.textContent=sim.rupt!=null?(sim.rupt===0?"Stock déjà insuffisant : rupture possible dès aujourd'hui.":"Rupture possible vers le "+fmtDay(sim.rupt).replace(/\.$/,"")+" (dans "+sim.rupt+" jour"+(sim.rupt>1?"s":"")+")."):"Pas de rupture prévue avec cette commande.";m.style.color=sim.rupt!=null?"var(--crit)":"var(--good)"}
+  S.prev.ov=ov}
+let pvRF=0;
+document.addEventListener("input",e=>{if(e.target.id==="pvR"){const v=+e.target.value;cancelAnimationFrame(pvRF);pvRF=requestAnimationFrame(()=>pvLive(v))}});
+document.addEventListener("change",e=>{if(e.target.id==="pvR"){S.prev.ov=null;pvLive(+e.target.value);applyWhatIf()}});
 document.addEventListener("input",e=>{if(e.target.id==="pvQ"){clearTimeout(pvQT);pvQT=setTimeout(()=>{pvQT=0;applyWhatIf()},450)}});
 document.addEventListener("focusin",e=>{if(e.target.id==="qty")setTimeout(()=>{try{e.target.select()}catch(_){}} ,0)});
 document.addEventListener("keydown",e=>{if(e.target.id==="qty"&&e.key==="Enter"){e.preventDefault();valider()}});
@@ -5211,7 +5237,8 @@ document.addEventListener("click",async e=>{
   case "pv-scen":S.prev.scen=b.dataset.v;render();break;
   case "pv-open":S.prev.prod=id;S.prev.ov=null;S.prev.scen="actuel";S.ctab="prev";render();window.scrollTo({top:0,behavior:"smooth"});break;
   case "pv-reset":S.prev.ov=null;render();break;
-  case "pv-prod":S.prev.prod=id;S.prev.ov=null;S.openD["pv-chart"]=true;render(true);setTimeout(()=>{const c=document.getElementById("pvChart");if(c)c.scrollIntoView({behavior:"smooth",block:"start"})},60);break;
+  case "pv-prod":{const go=()=>{S.prev.prod=id;S.prev.ov=null;S.openD["pv-chart"]=true;render(true)};const c0=document.getElementById("pvChart");if(c0)c0.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    if(vtOk()&&c0){const R=document.documentElement;setTimeout(()=>{const w=document.getElementById("pvWrap");if(w)w.style.viewTransitionName="pv-c";R.dataset.vt="pv";try{const t=document.startViewTransition(()=>{go();const w2=document.getElementById("pvWrap");if(w2)w2.style.viewTransitionName="pv-c"});t.finished.finally(()=>{delete R.dataset.vt;const w3=document.getElementById("pvWrap");if(w3)w3.style.viewTransitionName=""})}catch(e){delete R.dataset.vt;go()}},280)}else go();break}
   case "pvFold":S.openD["pv-chart"]=!S.openD["pv-chart"];render();break;
   case "pvG":S.prev.grp.d=+b.dataset.v;S.prev.cell=null;S.prev.vague=1;render();break;
   case "pvGP":S.prev.grp.per=+b.dataset.v;S.prev.cell=null;S.prev.vague=1;render();break;
