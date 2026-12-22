@@ -998,6 +998,21 @@ table.xt td.n{cursor:pointer}table.xt .xcol,table.xt tr.xon td{background:color-
 .dlabs{display:flex;gap:8px;flex:1 1 100%}.dlab{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.dlab small{font-size:0.75rem;color:var(--muted);font-weight:600}.dlab input{width:100%}
 .fdel{flex-basis:100%;font-size:0.8125rem;color:var(--good);font-weight:600}.fdelr{flex-basis:100%;display:flex;justify-content:flex-end;padding-top:6px;margin-top:4px;border-top:1px dashed var(--line)}
 .sauvst{display:flex;flex-direction:column;gap:2px;margin:6px 0 10px;padding:10px 14px;border-radius:12px;border:1px solid var(--line)}.sauvst.ok{background:var(--good-soft)}.sauvst.ok b{color:var(--good)}.sauvst.warn{background:var(--warn-soft)}.sauvst.warn b{color:var(--warn)}.sauvst small{color:var(--muted)}
+.sheet{position:relative}.shx{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--surface-2);color:var(--fg);display:grid;place-items:center;cursor:pointer;z-index:2}.shx svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}.shx:hover{background:var(--line)}
+.sheet:has(>.shx)>h2{padding-right:48px}
+.shbtn{flex-wrap:wrap}.shbtn>.btn.primary{flex:1 1 200px}.shdel{align-self:center;color:var(--crit);font-weight:700;min-height:44px}
+@media(max-width:520px){.form.f1{grid-template-columns:1fr}.form.f1 label:first-child input{max-width:100%}}
+.mvrap{margin:-6px 0 0;padding:10px 12px;border-radius:10px;background:var(--surface-2);font-size:0.875rem;line-height:1.4}.mvrap small{color:var(--muted)}
+.mvap{margin:0;padding:10px 12px;border-radius:10px;border:1px dashed var(--line);font-size:0.875rem;line-height:1.5}.mvap:empty{display:none}.mvap>span{display:block;font-size:0.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.fxapp{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:10px;background:var(--surface-2)}.fxapp span{color:var(--muted);font-size:0.875rem}.fxapp b{font:800 1.25rem var(--display)}
+.fxdiff{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0;padding:10px 12px;border-radius:10px;font-size:0.9375rem;animation:fxin .25s ease}.fxdiff b{font:800 1.25rem var(--display)}
+.fxdiff.ok{background:var(--good-soft);color:var(--good)}.fxdiff.up{background:var(--accent-soft)}.fxdiff.down{background:var(--warn-soft)}
+@keyframes fxin{from{opacity:0;transform:translateY(-4px)}}
+.fxwhy{border:0;margin:0;padding:0}.fxwhy .chips{flex-wrap:wrap;overflow:visible}.fxwhy legend{font-size:0.8125rem;color:var(--muted);margin-bottom:6px;padding:0}.fxwhy legend span{opacity:.8}.fxwhy .chip input{position:absolute;opacity:0;pointer-events:none}.fxwhy .chip:has(input:checked){background:var(--accent);color:var(--accent-ink,#fff);border-color:var(--accent)}.fxwhy .chip:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.reatot{margin:0;padding:10px 12px;border-radius:10px;background:var(--accent-soft);font-size:0.9375rem}
+.expf{display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:var(--surface-2)}.expi{flex:none;width:44px;height:54px;border-radius:6px;border:2px solid var(--accent);display:grid;place-items:end center;padding-bottom:6px;font:800 0.75rem var(--display);color:var(--accent);background:var(--surface)}.expf b{display:block;word-break:break-all}.expf small{display:block;color:var(--muted);font-size:0.8125rem;margin-top:2px}
+.stampfly{position:fixed;left:50%;top:38%;z-index:999;padding:8px 18px;border:4px solid var(--good);border-radius:8px;color:var(--good);background:color-mix(in srgb,var(--surface) 88%,transparent);font:900 1.5rem var(--display);text-transform:uppercase;letter-spacing:.04em;pointer-events:none;animation:stampfly 1.4s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes stampfly{0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.8)}18%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1)}}
 .stamp-ok{align-self:flex-start;margin-bottom:6px;padding:4px 10px;border:2.5px solid var(--good);border-radius:6px;color:var(--good);font:800 0.9375rem var(--display);text-transform:uppercase;transform:rotate(-3deg);animation:ctamp .45s cubic-bezier(.2,.8,.2,1) both}
 .pcch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pcc{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:0.875rem}.pcc button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.125rem;cursor:pointer}.pcc button:hover{background:var(--crit-soft);color:var(--crit)}
 .pcadd{display:flex;gap:6px;margin-top:8px}.pcadd input{flex:1;min-width:0}
@@ -1926,7 +1941,8 @@ function closeSheet(){const b=document.querySelector("#layer .sheet-back");const
   b.classList.remove("enter");b.classList.add("leave");setTimeout(()=>{if(!sheet)drawSheet()},170)}
 let lastFocus=null;
 /* titre de fenêtre : focus pour les lecteurs d'écran, sans cadre visible */
-function focusDialog(){const d=document.querySelector("#layer [role=dialog]");if(!d)return;d.setAttribute("tabindex","-1");const h=d.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}else d.focus({preventScroll:true})}
+function focusDialog(){const d=document.querySelector("#layer [role=dialog]");if(!d)return;
+  if(d.classList.contains("sheet")&&!d.querySelector(".shx")){const c=d.querySelector('[data-act="expClose"]')?"expClose":d.querySelector('button[data-act="closeLayer"]')?"closeLayer":null;if(c){const x=document.createElement("button");x.className="shx";x.dataset.act=c;x.setAttribute("aria-label","Fermer");x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';d.prepend(x)}}d.setAttribute("tabindex","-1");const h=d.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}else d.focus({preventScroll:true})}
 let lastFocusSel="";
 function keepFocus(){const a=document.activeElement;lastFocusSel="";try{if(a&&a.dataset&&a.dataset.act)lastFocusSel='[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+CSS.escape(a.dataset.id)+'"]':"")+(a.dataset.v?'[data-v="'+CSS.escape(a.dataset.v)+'"]':"");else if(a&&a.id)lastFocusSel="#"+CSS.escape(a.id)}catch(e){}return a}
 function restoreFocus(){let el=lastFocus&&lastFocus.isConnected?lastFocus:null;if(!el&&lastFocusSel)try{el=document.querySelector("#app "+lastFocusSel)||document.querySelector("header.top "+lastFocusSel)}catch(e){}if(el)try{el.focus({preventScroll:true})}catch(e){}lastFocus=null;lastFocusSel=""}
@@ -2101,7 +2117,8 @@ const dtLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneO
 function openMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const p=S.produits.get(m.produit)||{};
   const lab={sortie:"Sortie",depannage:"Prêt / don",transfert:"Transfert",reception:"Réception (livraison)",entree:"Entrée hors commande",inventaire:"Inventaire / correction",perte:"Perte / casse",rupture:"Rupture signalée"};
-  let h='<h2>Modifier : '+esc(lab[m.type]||m.type)+'</h2><p class="note" style="margin:0">La modification est notée dans le journal. Le stock et les calculs se mettent à jour aussitôt.</p><div class="form">'
+  const da=new Date(m.t),qui=m.type==="sortie"?((cfg().activites.find(a=>a.id===m.activite)||{}).nom||""):((cfg().lieux.find(l=>l.id===m.lieu)||{}).nom||"");
+  let h='<h2>Modifier : '+esc(lab[m.type]||m.type)+'</h2><p class="mvrap"><b>'+esc(fmtQ(p,m.qte))+' · '+esc(p.nom||"?")+'</b>'+(qui?' · '+esc(qui):'')+'<br><small>noté le '+esc(da.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+' à '+esc(da.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+'</small></p><div class="form f1" data-mv="'+esc(m.id)+'">'
    +'<label>Date et heure<input id="emT" type="datetime-local" value="'+esc(dtLocal(m.t))+'"></label>'
    +'<label>Produit<select id="emP">'+prodsActifs().concat([...S.produits.values()].filter(x=>x.actif===false)).map(x=>'<option value="'+esc(x.id)+'"'+(x.id===m.produit?" selected":"")+'>'+esc(x.nom)+'</option>').join("")+'</select></label>'
    +'<label>Quantité en unités'+(p.parCarton>1?' <span class="note">(1 carton = '+p.parCarton+')</span>':'')+'<input id="emQ" type="text" inputmode="numeric" value="'+esc(Math.round(m.qte))+'"></label>'
@@ -2110,17 +2127,34 @@ function openMvt(id){
   if(m.type==="perte")h+='<label>Motif<select id="emM">'+MOTIFS.map(([k,l])=>'<option value="'+esc(k)+'"'+(k===m.motif?" selected":"")+'>'+l+'</option>').join("")+'</select></label>';
   if(m.type==="reception"||m.type==="entree")h+='<label>Péremption<input id="emD" type="date" value="'+esc(m.peremption||"")+'"></label>';
   if(m.type==="transfert")h+='<label>Vers<select id="emV">'+cfg().lieux.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===m.vers?" selected":"")+'>'+esc(l.nom)+'</option>').join("")+'</select></label>';
-  h+='</div><div class="row"><button class="btn primary" data-act="saveMvt" data-id="'+esc(m.id)+'">Enregistrer la correction</button><button class="btn" data-act="closeLayer">Annuler</button><button class="btn danger" data-act="delMvtL" data-id="'+esc(m.id)+'" style="margin-left:auto">Supprimer</button></div>';
-  modal(h,"Modifier un mouvement");
+  h+='</div><p class="mvap" id="mvAp" aria-live="polite"></p><div class="row shbtn"><button class="btn primary" data-act="saveMvt" data-id="'+esc(m.id)+'">Enregistrer la correction</button><button class="btn" data-act="closeLayer">Annuler</button></div><button class="link shdel" data-act="delMvtL" data-id="'+esc(m.id)+'">Supprimer ce mouvement</button>';
+  modal(h,"Modifier un mouvement");mvApercu();
 }
+/* D2 : ce que la correction change au stock, avant d'enregistrer */
+const MV_SIG={sortie:-1,depannage:-1,perte:-1,reception:1,entree:1};
+function mvApercu(){const z=document.getElementById("mvAp"),f=document.querySelector("[data-mv]");if(!z||!f)return;const m=allMvts().find(x=>x.id===f.dataset.mv);const sg=m&&MV_SIG[m.type];if(!sg){z.hidden=true;return}
+  const st=computeStats(),nq=Math.round(num(val("emQ"),NaN)),np=val("emP"),nl=val("emL");if(!(nq>=0)){z.textContent="";return}
+  const nm=id=>(S.produits.get(id)||{}).nom||"?",ln=id=>(cfg().lieux.find(l=>l.id===id)||{}).nom||"",cur=(pid,lid)=>((st[pid]&&st[pid].byLieu[lid])||0);
+  const D={};const add=(pid,lid,d)=>{const k=pid+"|"+lid;D[k]=(D[k]||0)+d};add(m.produit,m.lieu,-sg*m.qte);add(np,nl,sg*nq);
+  const L=Object.entries(D).filter(([,d])=>Math.round(d)!==0).map(([k,d])=>{const [pid,lid]=k.split("|"),p=S.produits.get(pid)||{},a=cur(pid,lid);return nm(pid)+" · "+ln(lid)+" : <b>"+esc(fmtQ(p,a))+" → "+esc(fmtQ(p,a+d))+"</b>"});
+  z.hidden=false;z.innerHTML=L.length?'<span>Stock après correction</span>'+L.join("<br>"):'<span>Stock après correction</span>inchangé'}
+document.addEventListener("input",e=>{if(/^em[QPL]$/.test(e.target.id||""))mvApercu()});
+document.addEventListener("change",e=>{if(/^em[QPL]$/.test(e.target.id||""))mvApercu()});
+/* D1 : total compté et écart avec l'appli, en direct */
+function fxDiff(){const a=document.getElementById("fxApp"),z=document.getElementById("fxDiff");if(!a||!z)return;const p=S.produits.get(a.dataset.id);if(!p)return;
+  const cc=val("fxC")||"",bb=val("fxB")||"",uu=val("fxU")||"";const lid=val("fxL")||(principal()||{}).id,theo=(computeStats()[p.id].byLieu[lid])||0;const t=document.getElementById("fxTheo");if(t)t.textContent=fmtQ(p,theo);
+  if(cc===""&&bb===""&&uu===""){z.hidden=true;return}const q=Math.round(num(cc)*(p.parCarton>1?p.parCarton:0)+num(bb)*(p.parBoite>1?p.parBoite:0)+num(uu)),d=q-Math.round(theo);
+  z.hidden=false;z.className="fxdiff "+(d===0?"ok":d>0?"up":"down");z.innerHTML='<b>'+esc(fmtQ(p,q))+'</b><span>'+(d===0?"pareil que l'appli":esc(fmtQ(p,Math.abs(d)))+(d>0?" de plus":" de moins")+" que l'appli")+'</span>'}
+document.addEventListener("input",e=>{if(/^fx[CBU]$/.test(e.target.id||""))fxDiff()});
+document.addEventListener("change",e=>{if(e.target.id==="fxL")fxDiff()});
 async function saveMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const q=Math.round(num(val("emQ"),NaN));if(!(q>=0)){toast("Indique une quantité valide");return}
   const t=Date.parse(val("emT"));const up={qte:q,produit:val("emP"),lieu:val("emL"),t:isFinite(t)?t:m.t,corrige:true,corrigeLe:Date.now()};
   if(document.getElementById("emA"))up.activite=val("emA");if(document.getElementById("emM"))up.motif=val("emM");if(document.getElementById("emD"))up.peremption=val("emD");if(document.getElementById("emV"))up.vers=val("emV");
-  const oldQ=m.qte,typ=m.type,cmdId=m.commande;
-  $("#layer").innerHTML="";await write("update","mouvements/"+id,up);
+  const oldQ=m.qte,typ=m.type,cmdId=m.commande,prev={};for(const k of Object.keys(up))prev[k]=m[k]===undefined?null:m[k];
+  $("#layer").innerHTML="";restoreFocus();await write("update","mouvements/"+id,up);
   if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)+q-oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}
-  toast("Correction enregistrée");
+  toast("Correction enregistrée",async()=>{await write("update","mouvements/"+id,prev);if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)-q+oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}render()});
 }
 function openCmd(id){
   const c=S.cmds.find(x=>x.id===id);if(!c)return;const p=S.produits.get(c.produit)||{};
@@ -2128,7 +2162,7 @@ function openCmd(id){
 }
 function openFix(id){
   const p=S.produits.get(id);if(!p)return;const st=computeStats(),L=lieux(),lid=(principal()||{}).id,theo=st[id].byLieu[lid]||0,pc=p.parCarton>1?p.parCarton:0,pb=p.parBoite>1&&!(pc&&p.parBoite>=pc)?p.parBoite:0;
-  modal('<h2>Corriger le stock : '+esc(p.nom)+'</h2><p class="note" style="margin:0">Indique ce qu\'il y a réellement. Stockaarud enregistre une correction et recalcule tout à partir de là. Stock actuel selon l\'appli : '+esc(fmtQ(p,theo))+'.</p><div class="form">'+(L.length>1?'<label>Lieu<select id="fxL">'+L.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nom)+'</option>').join("")+'</select></label>':'')+(pc?'<label>Cartons pleins<input id="fxC" type="text" inputmode="numeric"></label>':'')+(pb?'<label>Boîtes pleines<input id="fxB" type="text" inputmode="numeric"></label>':'')+'<label>'+(pc||pb?"Unités en vrac":"Unités")+'<input id="fxU" type="text" inputmode="numeric"></label></div><div class="row"><button class="btn primary" data-act="saveFix" data-id="'+esc(p.id)+'">Enregistrer le stock réel</button><button class="btn" data-act="closeLayer">Annuler</button></div>',"Corriger le stock");
+  modal('<h2>Corriger le stock : '+esc(p.nom)+'</h2><div class="fxapp" id="fxApp" data-id="'+esc(id)+'"><span>Selon l\'appli</span><b id="fxTheo">'+esc(fmtQ(p,theo))+'</b></div><p class="note" style="margin:0">Compte ce qu\'il y a vraiment et écris-le. L\'appli repart de ce chiffre.</p><div class="form">'+(L.length>1?'<label>Lieu<select id="fxL">'+L.map(l=>'<option value="'+esc(l.id)+'">'+esc(l.nom)+'</option>').join("")+'</select></label>':'')+(pc?'<label>Cartons pleins<input id="fxC" type="text" inputmode="numeric"></label>':'')+(pb?'<label>Boîtes pleines<input id="fxB" type="text" inputmode="numeric"></label>':'')+'<label>'+(pc||pb?"Unités en vrac":"Unités")+'<input id="fxU" type="text" inputmode="numeric"></label></div><p class="fxdiff" id="fxDiff" aria-live="polite" hidden></p><fieldset class="fxwhy"><legend>Pourquoi l\'écart ? <span>(facultatif)</span></legend><div class="chips chips-row">'+[["comptage","Recompté"],["casse","Casse ou perte"],["oubli","Sortie pas notée"],["autre","Autre"]].map(([k,l])=>'<label class="chip"><input type="radio" name="fxM" value="'+k+'"> '+l+'</label>').join("")+'</div></fieldset><div class="row shbtn"><button class="btn primary" data-act="saveFix" data-id="'+esc(p.id)+'">Enregistrer le stock réel</button><button class="btn" data-act="closeLayer">Annuler</button></div>',"Corriger le stock");
 }
 function backupData(){return {stockaarud:1,version:1,date:new Date().toISOString(),config:S.config,produits:[...S.produits.values()],mouvements:S.mvts.concat(S.terrain||[]),commandes:S.cmds,signalements:S.sigs}}
 async function downloadBackup(){await download("stockaarud-sauvegarde-"+today()+".json",JSON.stringify(backupData()),"application/json");if(S.isAdmin)try{await saveConfig({derniereSauvegarde:Date.now()})}catch(e){}S.sauvTamp=Date.now()}
@@ -2995,7 +3029,8 @@ function openExport(o){EXP={...o,blob:null,err:false};lastFocus=keepFocus();draw
   if(o.pdf)Promise.resolve().then(o.pdf).then(d=>{if(EXP&&EXP.titre===o.titre){if(!d){EXP.err=true}else EXP.blob=d instanceof Blob?d:pdfBlob(d);drawExport()}}).catch(()=>{if(EXP){EXP.err=true;drawExport()}})}
 function drawExport(){if(!EXP)return;const e=EXP,share=canShareFiles(),wait=e.pdf&&!e.blob&&!e.err;
   $("#layer").innerHTML='<div class="sheet-back" data-act="expClose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Exporter"><h2>'+esc(e.titre)+'</h2>'
-   +'<div class="expg">'+(e.pdf?'<button class="btn" data-act="expPdf"'+(wait||e.err?" disabled":"")+'>'+PRINT_ICO+(wait?"PDF en préparation…":e.err?"PDF indisponible":"Télécharger le PDF")+'</button>':'')
+   +'<div class="expf"><span class="expi" aria-hidden="true">'+(e.pdf?'PDF':'CSV')+'</span><span><b>'+esc((e.nom||"stockaarud")+"-"+today()+(e.pdf?".pdf":".csv"))+'</b><small>'+esc(e.desc||(e.pdf?"Un document A4, prêt à imprimer ou à envoyer.":"Un tableau à ouvrir dans un tableur."))+(e.csv&&e.pdf?" Le tableur (CSV) contient les mêmes chiffres.":"")+'</small></span></div>'
+   +'<div class="expg">'+(e.pdf?'<button class="btn" data-act="expPdf"'+(wait||e.err?" disabled":"")+'>'+PRINT_ICO+(wait?"PDF en préparation…":e.err?"PDF indisponible":"Télécharger le PDF")+'</button>':'')+(e.err?'<p class="note" style="margin:0;color:var(--crit)">Le PDF n\'a pas pu être préparé. Vérifie la connexion, puis ferme et rouvre cette fenêtre.</p>':'')
    +(e.csv?'<button class="btn" data-act="expCsv">Télécharger le tableur (CSV)</button>':'')
    +(e.pdf&&share?'<button class="btn primary" data-act="expShare"'+(wait||e.err?" disabled":"")+'>'+SHARE_ICO+'Envoyer le PDF…</button>':'')
    +(e.texte?'<button class="btn" data-act="expWa">WhatsApp</button><button class="btn" data-act="expMail">E-mail</button>':'')+'</div>'
@@ -3470,8 +3505,13 @@ function reaAlerts(st0){const A=[];for(const R of reassorts(st0)){
   A.push([urg?"crit":"warn",'<b>Réassort à faire : '+esc(R.l.nom)+'</b>. '+R.it.length+' produit'+(R.it.length>1?'s':'')+' à monter depuis '+esc(R.P.nom)+' : '+top+(R.it.length>2?'…':'')+'.'+(part.length?' <span class="reap">Réassort partiel pour '+part.length+' produit'+(part.length>1?'s':'')+' : '+esc(R.P.nom)+' n\'en a pas assez, la commande au fournisseur complétera.</span>':''),{a:"reaPrep",id:R.l.id,l:"Préparer le réassort"}])}return A}
 function openReassort(lid){const st0=computeStats(),R=reassorts(st0).find(x=>x.l.id===lid);if(!R){toast("Plus rien à réassortir ici");return}lastFocus=keepFocus();
   $("#layer").innerHTML='<div class="sheet-back enter" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Préparer le réassort"><h2>Réassort : '+esc(R.l.nom)+'</h2><p class="note" style="margin:-4px 0 0">Depuis '+esc(R.P.nom)+'. Quantités en unités, pour tenir jusqu\'au prochain réassort. Mets 0 pour ne pas monter un produit.</p>'
-   +'<div class="rea">'+R.it.map(x=>'<div class="rear"><span class="rean">'+badge(x.p)+'<span><b>'+esc(x.p.nom)+'</b><small>'+(x.s.stock<=0?"épuisé au "+esc(R.l.nom):Math.floor(x.s.autonomie)+" j d'autonomie")+' · '+esc(R.P.nom)+' : '+esc(fmtQ(x.p,x.dispo))+(x.q<x.need?' <em>(il en faudrait '+esc(fmtQ(x.p,x.need))+')</em>':'')+'</small></span></span><input type="number" min="0" inputmode="numeric" id="rq-'+esc(x.p.id)+'" value="'+x.q+'" max="'+x.dispo+'" aria-label="Quantité à monter, '+esc(x.p.nom)+'"></div>').join("")+'</div>'
+   +'<div class="rea">'+R.it.map(x=>'<div class="rear"><span class="rean">'+badge(x.p)+'<span><b>'+esc(x.p.nom)+'</b><small>'+(x.s.stock<=0?"épuisé au "+esc(R.l.nom):Math.floor(x.s.autonomie)+" j d'autonomie")+' · '+esc(R.P.nom)+' : '+esc(fmtQ(x.p,x.dispo))+(x.q<x.need?' <em>(il en faudrait '+esc(fmtQ(x.p,x.need))+')</em>':'')+'</small></span></span><input type="number" min="0" inputmode="numeric" id="rq-'+esc(x.p.id)+'" value="'+x.q+'" max="'+x.dispo+'" aria-label="Quantité à monter, '+esc(x.p.nom)+'"></div>').join("")+'</div><p class="reatot" id="reaTot" aria-live="polite">'+reaTot(R)+'</p>'
    +'<button class="btn primary big" data-act="reaOk" data-id="'+esc(lid)+'">Noter le réassort</button><div class="row"><button class="btn" data-act="reaCopy" data-id="'+esc(lid)+'">Copier la liste</button><button class="btn" data-act="closeLayer">Annuler</button></div></div></div>';setTimeout(focusDialog,30)}
+/* D3 : ce que ça fait à porter */
+function reaTot(R){let car=0,u=0,n=0;for(const x of R.it){const el=document.getElementById("rq-"+x.p.id),q=Math.max(0,Math.round(num(el?el.value:x.q,0)));if(!q)continue;n++;if(x.p.parCarton>1)car+=q/x.p.parCarton;else u+=q}
+  if(!n)return "Rien à monter pour l'instant.";const c=Math.round(car*2)/2;return 'En tout : <b>'+n+' produit'+(n>1?'s':'')+'</b>'+(car>0?', '+(c<1?"<b>moins d'un carton</b>":"environ <b>"+String(c).replace(".",",")+' carton'+(c>1?'s':'')+"</b>")+' à monter':'')+(u>0?(car>0?' et ':', ')+u+' unité'+(u>1?'s':'')+' en vrac':'')+'.'}
+document.addEventListener("input",e=>{if(/^rq-/.test(e.target.id||"")){const z=document.getElementById("reaTot"),b=document.querySelector('[data-act="reaOk"]');if(z&&b){const R=reassorts(computeStats()).find(x=>x.l.id===b.dataset.id);if(R)z.innerHTML=reaTot(R)}}});
+function stampOk(t){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const e=document.createElement("div");e.className="stampfly";e.setAttribute("aria-hidden","true");e.textContent=t+" ✓";document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}
 function reaLines(lid){const st0=computeStats(),R=reassorts(st0).find(x=>x.l.id===lid);if(!R)return null;return {R,L:R.it.map(x=>{const el=document.getElementById("rq-"+x.p.id);return {x,q:Math.max(0,Math.min(x.dispo,Math.round(num(el&&el.value,0))))}}).filter(y=>y.q>0)}}
 /* Jours habituels d'une activité où rien n'a été noté : souvent un oubli de saisie */
 function joursMuets(){const now=new Date();now.setHours(0,0,0,0);const T0=now.getTime(),seen=new Set(),A=activitesActives();if(!A.length)return [];
@@ -4836,7 +4876,8 @@ document.addEventListener("click",async e=>{
   case "fixStock":openFix(id);break;
   case "saveFix":{const p=S.produits.get(id);const cc=val("fxC"),bb=val("fxB"),uu=val("fxU");if(cc===""&&bb===""&&uu===""){toast("Indique le stock réel");break}
     const lid=val("fxL")||(principal()||{}).id,theo=computeStats()[id].byLieu[lid]||0,qte=Math.round(num(cc)*(p.parCarton>1?p.parCarton:0)+num(bb)*(p.parBoite>1?p.parBoite:0)+num(uu));
-    $("#layer").innerHTML="";await write("set","mouvements/"+uid(),{t:Date.now(),type:"inventaire",produit:id,qte,theorique:theo,lieu:lid,correction:true});toast("Stock corrigé : "+fmtQ(p,qte));break}
+    const mo=(document.querySelector('input[name="fxM"]:checked')||{}).value,fid=uid(),rec={t:Date.now(),type:"inventaire",produit:id,qte,theorique:theo,lieu:lid,correction:true};if(mo)rec.motif=mo;
+    $("#layer").innerHTML="";restoreFocus();await write("set","mouvements/"+fid,rec);toast("Stock corrigé : "+fmtQ(p,qte),async()=>{S.queue=S.queue.filter(o=>o.path!=="mouvements/"+fid);ls.set("queue",S.queue);await write("delete","mouvements/"+fid);render()});break}
   case "backup":await downloadBackup();break;
   case "wipe":if(!S.db){toast("Pas de données partagées dans cette vue");break}wipeStep1(b.dataset.v);break;
   case "wipe2":wipeStep2(b.dataset.v);break;
@@ -4891,7 +4932,7 @@ document.addEventListener("click",async e=>{
   case "reaCopy":{const r=reaLines(id);if(!r||!r.L.length){toast("Rien à copier");break}const t="Réassort "+r.R.l.nom+" (depuis "+r.R.P.nom+"), "+fmtDate(Date.now())+"\n"+r.L.map(y=>"- "+y.x.p.nom+" : "+fmtQ(y.x.p,y.q)).join("\n");try{await navigator.clipboard.writeText(t);toast("Liste copiée")}catch(e){toast("Copie impossible sur cet appareil")}break}
   case "reaOk":{const r=reaLines(id);if(!r||!r.L.length){toast("Indique au moins une quantité");break}$("#layer").innerHTML="";restoreFocus();const ids=[];
     for(const y of r.L){const mid=uid();ids.push(mid);await write("set","mouvements/"+mid,{t:Date.now(),type:"transfert",produit:y.x.p.id,qte:y.q,lieu:r.R.P.id,vers:r.R.l.id})}
-    toast("Réassort noté : "+r.L.length+" produit"+(r.L.length>1?"s":"")+" vers "+r.R.l.nom,async()=>{for(const mid of ids){S.queue=S.queue.filter(o=>o.path!=="mouvements/"+mid);await write("delete","mouvements/"+mid)}ls.set("queue",S.queue);render()});render();break}
+    stampOk("Réassort noté");toast("Réassort noté : "+r.L.length+" produit"+(r.L.length>1?"s":"")+" vers "+r.R.l.nom,async()=>{for(const mid of ids){S.queue=S.queue.filter(o=>o.path!=="mouvements/"+mid);await write("delete","mouvements/"+mid)}ls.set("queue",S.queue);render()});render();break}
   case "wzTop":S.wzTop=b.dataset.v==="1";render();break;
   case "relance":{const a=cfg().activites.find(x=>x.id===id),t="Petit rappel : pensez à noter dans Stockaarud ce que vous prenez dans le stock pour "+(a?a.nom.toLowerCase():"l'activité")+". Ça nous évite les ruptures. Merci !";try{await navigator.clipboard.writeText(t);toast("Rappel copié : colle-le dans le groupe de l'équipe")}catch(e){toast(t)}break}
   case "alCmd":S.ctab="cmd";S.tabMore=false;render(true);setTimeout(()=>{const i=document.getElementById("cq-"+id),r=i&&(i.closest(".prop")||i.closest("tr"));if(r){r.scrollIntoView({block:"center",behavior:"smooth"});r.classList.add("flash");setTimeout(()=>r.classList.remove("flash"),1800)}},60);break;
