@@ -36,7 +36,7 @@
   const params = new URLSearchParams(location.search);
   const urlCode = (params.get("code") || "").trim().toUpperCase();
   // La base du CAARUD voyage dans le lien d'invitation : ?b=<projet>&k=<clé publique>
-  const pB = (params.get("b") || "").trim(), pK = (params.get("k") || "").trim();
+  const pB = (params.get("b") || "").trim(), pK = (params.get("k") || "").trim(), pN = (params.get("n") || "").replace(/[<>]/g, "").trim().slice(0, 60);
   /* Un lien ne peut désigner qu'un projet Supabase (ou la base prévue par config.js), et ne remplace jamais la base en cours sans demander. */
   const linkUrl = b => { b = String(b || "").trim(); if (/^[a-z0-9]{20}$/i.test(b)) return "https://" + b.toLowerCase() + ".supabase.co"; const u = b.replace(/\/+$/, ""); if (/^https:\/\/[a-z0-9]{20}\.supabase\.co$/i.test(u)) return u.toLowerCase(); if (CFG.supabaseUrl && u === String(CFG.supabaseUrl).replace(/\/+$/, "")) return u; return ""; };
   const keyOk = k => /^[A-Za-z0-9._-]{20,600}$/.test(k);
@@ -44,11 +44,11 @@
   let linkOk = false;
   if (pB && pK) {
     const u = linkUrl(pB);
-    if (u && keyOk(pK) && (!autreBase(u) || confirm("Ce lien ouvre la base d'un autre CAARUD que celui de cet appareil. Continuer ?"))) { LS.set("url", u); LS.set("key", pK); addBase(u, pK); LS.del("local"); linkOk = true; }
+    if (u && keyOk(pK) && (!autreBase(u) || confirm("Ce lien ouvre la base d'un autre CAARUD que celui de cet appareil. Continuer ?"))) { LS.set("url", u); LS.set("key", pK); addBase(u, pK, pN); LS.del("local"); linkOk = true; }
   }
   if (urlCode && (linkOk || !(pB && pK))) { LS.set("pendingCode", urlCode); LS.set("pendingFor", refOf(LS.get("url", "") || CFG.supabaseUrl || "")); }
   const cameFromUrl = !!(urlCode && linkOk);
-  if (urlCode || pB || pK) history.replaceState(null, "", location.pathname + location.hash);
+  if (urlCode || pB || pK || pN) history.replaceState(null, "", location.pathname + location.hash);
 
   let sbUrl = LS.get("url", "") || CFG.supabaseUrl || "";
   let sbKey = (LS.get("url", "") ? LS.get("key", "") : "") || CFG.supabaseKey || "";
@@ -87,6 +87,15 @@
   #skb details.pb{font-size:14px;color:var(--muted,#53645d)}#skb details.pb summary{cursor:pointer;min-height:44px;display:flex;align-items:center}#skb details.pb p{margin:4px 0}
   #skb details.inst{margin-top:0}#skb details.inst>summary{list-style:none;display:flex;flex-direction:column;gap:2px;min-height:44px;justify-content:center}#skb details.inst>summary::-webkit-details-marker{display:none}#skb details.inst>summary b{font:800 17px var(--display,"Archivo",sans-serif);color:var(--fg,#14201d)}#skb details.inst>summary b::after{content:" ›";color:var(--muted,#53645d)}#skb details.inst[open]>summary b::after{content:" ⌄"}#skb details.inst>summary small{font-weight:400;color:var(--muted,#53645d);font-size:14px}#skb details.inst[open]>summary{margin-bottom:6px}
   #skb .cmain{border:2px solid var(--accent,#1f4d3a)}
+  #skb .equ{border:2px solid var(--brand-2,#f2b705)}#skb .ou{margin:-4px 2px;font-size:14px;color:var(--muted,#53645d);font-weight:700}
+  #skb .otp{position:relative;height:58px}#skb .otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;z-index:2;cursor:text}
+  #skb .otp .cells{display:flex;gap:6px;justify-content:center;height:100%}#skb .otp .cells span{flex:1;max-width:46px;border:2px solid var(--line,#d0dbd5);border-radius:10px;display:grid;place-items:center;font:800 24px var(--display,"Archivo",sans-serif);background:var(--surface,#fff);transition:border-color .15s,transform .15s}
+  #skb .otp .cells span.on{border-color:var(--fg,#14201d)}#skb .otp .cells span.cur{border-color:var(--accent,#1f4d3a);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent,#1f4d3a) 25%,transparent)}
+  #skb .otp .cells span.on:last-of-type{animation:skbIn .2s ease}@keyframes skbIn{from{transform:scale(.8)}}
+  #skb .scanb{display:inline-flex;align-items:center;justify-content:center;gap:8px}#skb .scanb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+  #skb .scanv{position:fixed;inset:0;z-index:5;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;color:#fff}#skb .scanv video{width:min(90vw,420px);aspect-ratio:1;object-fit:cover;border-radius:18px;border:3px solid var(--brand-2,#f2b705)}
+  #skb .ens{color:var(--fg,#14201d)}#skb .spin{display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:skbSp .8s linear infinite;vertical-align:-2px}@keyframes skbSp{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){#skb .spin,#skb .otp .cells span{animation:none}}
   #skb .alt{background:none;border:0;color:var(--accent,#1f4d3a);text-decoration:underline;font:inherit;cursor:pointer;padding:10px 0;min-height:44px;text-align:left}`;
   let ov = null;
   function show(html) {
@@ -120,9 +129,9 @@
     const st = (n, t, body) => `<div class="step"><span class="n">${n}</span><div><b class="t">${t}</b>${body}</div></div>`;
     const lk = (href, t) => `<a class="btn small" href="${href}" target="_blank" rel="noopener">${t}</a>`;
     const hasLocal = !!localStorage.getItem("skb:local:cache");
-    show((LOCAL ? `<div class="card"><h2>Passer en ligne</h2><p>Crée la base de ton CAARUD ci-dessous : 3 minutes, même depuis ce téléphone. À la fin, tout ce que tu as saisi sur cet appareil y sera envoyé, et tu pourras inviter l'équipe.</p><button class="alt" id="sBack">Plus tard : revenir à l'appli</button></div>` : `<div class="card cmain"><h2>${hasLocal ? "Reprendre Stockaarud" : "Commencer avec Stockaarud"}</h2><ul class="gains"><li><span aria-hidden="true">📦</span>Les commandes se calculent toutes seules</li><li><span aria-hidden="true">🔔</span>Une alerte avant chaque rupture</li><li><span aria-hidden="true">📊</span>Les chiffres du rapport d'activité en un clic</li></ul><p>Aucun compte à créer pour commencer : ton stock est gardé sur cet appareil. Le jour où tu veux que l'équipe note depuis ses téléphones, tu passes en ligne en 3 minutes, et tout ce que tu as saisi est repris.</p><button class="btn primary big" id="sLocal">${hasLocal ? "Reprendre sur cet appareil" : "Commencer"}</button><details class="pb"><summary>Bon à savoir</summary><p>Tant que tu n'es pas en ligne, tout reste sur cet appareil : un seul appareil, et tout est perdu s'il casse ou si l'historique du navigateur est effacé. L'appli te le rappelle et propose une sauvegarde.</p></details>
+    show((LOCAL ? "" : `<div class="card equ"><h2>Tu fais partie d'une équipe ?</h2><p>Scanne le QR code de l'affiche avec l'appareil photo de ton téléphone, ou ouvre le lien envoyé par ton responsable stock. Tout se règle tout seul.</p></div><p class="ou">ou, si tu installes Stockaarud pour ton CAARUD :</p>`) + (LOCAL ? `<div class="card"><h2>Passer en ligne</h2><p>Crée la base de ton CAARUD ci-dessous : 3 minutes, même depuis ce téléphone. À la fin, tout ce que tu as saisi sur cet appareil y sera envoyé, et tu pourras inviter l'équipe.</p><button class="alt" id="sBack">Plus tard : revenir à l'appli</button></div>` : `<div class="card cmain"><h2>${hasLocal ? "Reprendre Stockaarud" : "Commencer avec Stockaarud"}</h2><ul class="gains"><li><span aria-hidden="true">📦</span>Les commandes se calculent toutes seules</li><li><span aria-hidden="true">🔔</span>Une alerte avant chaque rupture</li><li><span aria-hidden="true">📊</span>Les chiffres du rapport d'activité en un clic</li></ul><p>Aucun compte à créer pour commencer : ton stock est gardé sur cet appareil. Le jour où tu veux que l'équipe note depuis ses téléphones, tu passes en ligne en 3 minutes, et tout ce que tu as saisi est repris.</p><button class="btn primary big" id="sLocal">${hasLocal ? "Reprendre sur cet appareil" : "Commencer"}</button><details class="pb"><summary>Bon à savoir</summary><p>Tant que tu n'es pas en ligne, tout reste sur cet appareil : un seul appareil, et tout est perdu s'il casse ou si l'historique du navigateur est effacé. L'appli te le rappelle et propose une sauvegarde.</p></details>
       <a class="demo" href="https://stockaarud.github.io/demo/" target="_blank" rel="noopener">Voir d'abord la démo, avec un CAARUD fictif ›</a>
-      <a class="demo" href="https://stockaarud.github.io/docs/presentation-direction-stockaarud.pdf" target="_blank" rel="noopener">Une page pour convaincre ta direction (PDF) ›</a></div>`) + `<div class="card"><h2>Tu fais partie d'une équipe ?</h2><p>Scanne le QR code donné par ton responsable stock, ou ouvre le lien qu'il t'a envoyé. Tout se règle tout seul.</p></div>
+      <a class="demo" href="https://stockaarud.github.io/docs/presentation-direction-stockaarud.pdf" target="_blank" rel="noopener">Une page pour convaincre ta direction (PDF) ›</a></div>`) + `
       ${LOCAL ? `<div class="card">` : `<details class="card inst"${msg || oaMsg || sbKey ? " open" : ""}><summary><b>Installer directement en ligne</b><small>Si l'équipe doit noter dès le premier jour. 3 minutes.</small></summary>`}
       <p>Chaque CAARUD a sa propre base de données, gratuite, que personne d'autre ne voit.</p>
       ${OA_OK ? `<p>Le plus simple : connecte ton compte Supabase (gratuit, tu peux le créer au passage). Stockaarud y crée la base et la règle tout seul, en 2 à 3 minutes. Ça marche aussi depuis un téléphone.</p>
@@ -268,43 +277,77 @@
     })();
   }
 
+  /* L'arrivée d'un collègue : le nom du CAARUD, le code en cases, rien pour le responsable stock au premier plan */
+  const baseNom = () => { const e = (LS.get("bases", []) || []).find(x => refOf(x.u) === base); return e && e.n ? e.n : ""; };
+  const SCAN_OK = "BarcodeDetector" in window && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  let autoDone = false, scanStream = null;
   function screenLogin(msg) {
-    const pc = LS.get("pendingFor", base) === base ? LS.get("pendingCode", "") : "";
-    show(`<div class="card"><h2>${pc ? "Rejoindre l'équipe" : "Je fais partie de l'équipe"}</h2><p>${pc ? "Ton code est déjà rempli. Appuie sur le bouton." : "Entre le code donné par ton responsable stock, ou scanne son QR code."}</p>
-      <input id="tC" class="code" maxlength="10" autocomplete="off" autocapitalize="characters" inputmode="text" value="${esc(pc)}" aria-label="Code d'équipe">
-      <div class="err" role="alert" id="tE">${esc(msg || "")}</div><button class="btn primary big" id="tGo">Rejoindre l'équipe</button></div>
-      <button class="alt" id="cShow">J'ai un compte responsable stock avec e-mail</button>
-      <div class="card" id="cCard" hidden><h2>Responsable stock avec un compte</h2>
+    const pc = LS.get("pendingFor", base) === base ? LS.get("pendingCode", "") : "", nm = baseNom();
+    show(`<div class="card jn"><h2>${nm ? "Rejoindre l'équipe de " + esc(nm) : "Rejoindre l'équipe"}</h2>
+      <p>${pc ? "Ton code est déjà rempli." : "Entre le code donné par ton responsable stock."} Pas de compte, pas de mot de passe.</p>
+      <div class="otp" id="tOtp"><input id="tC" maxlength="10" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" inputmode="text" value="${esc(pc)}" aria-label="Code d'équipe, 6 caractères ou plus"><div class="cells" aria-hidden="true"></div></div>
+      <div class="err" role="alert" id="tE">${esc(msg || "")}</div><button class="btn primary big" id="tGo">Rejoindre l'équipe</button>
+      ${SCAN_OK ? `<button class="btn big scanb" id="tScan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg>Scanner le QR code</button>` : ""}
+      <p class="fine">Pas de code ? Scanne le QR code de l'affiche avec l'appareil photo de ton téléphone, ou demande le lien à ton responsable stock.</p>
+      <p class="fine ens"><b>Ensuite, pour noter :</b> Où ? Quoi ? Combien ? C'est tout.</p></div>
+      <div class="scanv" id="tScV" hidden><video id="tVid" playsinline muted></video><p>Vise le QR code de l'affiche.</p><button class="btn big" id="tScX">Fermer</button></div>
+      <details class="pb"><summary>Ça ne marche pas ?</summary><p>Vérifie que le téléphone a du réseau, puis redemande le lien ou le QR code à ton responsable stock : un code peut avoir expiré.</p></details>
+      <details class="pb"><summary>Tu es responsable stock ?</summary>
+      <div class="card" style="margin-top:6px"><h2>Responsable stock avec un compte</h2>
       <label>Adresse e-mail<input id="cM" type="email" autocomplete="username"></label>
       <label>Mot de passe<input id="cP" type="password" autocomplete="current-password"></label>
       <div class="err" role="alert" id="cE"></div><button class="btn big" id="cGo">Se connecter</button>
-      </div>
-      <details class="pb"><summary>Un problème de connexion ?</summary><p>Vérifie le réseau, puis redemande le lien ou le QR code à ton responsable stock.</p><button class="alt" id="cfg">Changer de base de données</button></details>`);
-    $("#tC").onkeydown = e => { if (e.key === "Enter") $("#tGo").click(); };
-    // ouverte depuis l'icône de l'écran d'accueil avec le code dans l'adresse : on rejoint tout seul
-    if (pc && !msg && cameFromUrl && (navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches))) setTimeout(() => { const g = $("#tGo"); if (g) g.click(); }, 300);
+      <button class="alt" id="cfg">Changer de base de données</button></div></details>`);
+    /* D3 : le code en cases */
+    const inp = $("#tC"), cells = $("#tOtp .cells");
+    const paint = () => { const v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ""); if (v !== inp.value) inp.value = v; const n = Math.max(6, Math.min(10, v.length));
+      cells.innerHTML = Array.from({ length: n }, (_, k) => `<span class="${k < v.length ? "on" : ""}${k === v.length && document.activeElement === inp ? " cur" : ""}">${esc(v[k] || "")}</span>`).join(""); };
+    inp.addEventListener("input", paint); inp.addEventListener("focus", paint); inp.addEventListener("blur", paint); paint();
+    inp.onkeydown = e => { if (e.key === "Enter") $("#tGo").click(); };
     $("#cP").onkeydown = e => { if (e.key === "Enter") $("#cGo").click(); };
     $("#cfg").onclick = () => screenSetup();
-    $("#tGo").onclick = async () => {
-      const code = $("#tC").value.trim().toUpperCase(), b = $("#tGo");
-      if (code.length < 4) { $("#tE").textContent = "Entre le code (6 à 10 caractères)."; return; }
-      busy(b, true);
+    /* D2 : sans réseau, on réessaie tout seul au retour du réseau */
+    let attente = false;
+    const go = async () => {
+      const code = inp.value.trim().toUpperCase(), b = $("#tGo");
+      if (code.length < 4) { $("#tE").textContent = "Entre le code (6 à 10 caractères)."; inp.focus(); return; }
+      if (!navigator.onLine) { attendre(); return; }
+      busy(b, true); b.textContent = "On te connecte à l'équipe…";
       try {
         let { data: s } = await sb.auth.getSession();
         if (!s.session) { const r = await sb.auth.signInAnonymously(); if (r.error) throw r.error; }
         const { data, error } = await sb.rpc("rejoindre", { p_code: code });
         if (error) throw error;
-        if (!data) { busy(b, false); $("#tE").textContent = "Code inconnu, désactivé ou expiré. Demande un nouveau lien au responsable stock."; return; }
-        LS.del("pendingCode"); BK.set("code", code); await enter();
-      } catch (e) { busy(b, false); $("#tE").textContent = netMsg(e, "La connexion a échoué. Vérifie que les connexions anonymes sont activées dans Supabase."); }
+        if (!data) { busy(b, false); $("#tE").textContent = "Ce code ne marche plus : il est inconnu, désactivé ou expiré. Demande un nouveau lien ou le QR code au responsable stock."; return; }
+        LS.del("pendingCode"); BK.set("code", code); BK.set("accueil", 1); await enter();
+      } catch (e) { busy(b, false); if (!navigator.onLine || /fetch|network/i.test((e && e.message) || "")) { attendre(); return; } $("#tE").textContent = netMsg(e, "La connexion a échoué. Réessaie dans un instant."); }
     };
+    const attendre = () => { if (attente) return; attente = true; const b = $("#tGo"); b.disabled = true; b.innerHTML = '<span class="spin" aria-hidden="true"></span>On réessaie dès que le réseau revient…'; $("#tE").textContent = "";
+      addEventListener("online", () => { attente = false; const g = $("#tGo"); if (g) { g.disabled = false; g.textContent = "Rejoindre l'équipe"; go(); } }, { once: true }); };
+    $("#tGo").onclick = go;
+    /* A : le lien contient le code, on rejoint tout seul en ouvrant la page */
+    if (pc && !msg && cameFromUrl && !autoDone) { autoDone = true; setTimeout(go, 250); }
+    /* B : le scanner dans l'appli (Android, Chrome) */
+    if (SCAN_OK) {
+      const stop = () => { if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; } const v = $("#tScV"); if (v) v.hidden = true; };
+      $("#tScX").onclick = stop;
+      $("#tScan").onclick = async () => {
+        let det; try { det = new BarcodeDetector({ formats: ["qr_code"] }); } catch (e) { $("#tE").textContent = "Le scanner ne marche pas sur ce téléphone : utilise l'appareil photo."; return; }
+        try { scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }); } catch (e) { $("#tE").textContent = "L'appareil photo n'est pas autorisé. Utilise l'appareil photo du téléphone, ou tape le code."; return; }
+        const v = $("#tVid"); v.srcObject = scanStream; $("#tScV").hidden = false; await v.play().catch(() => {});
+        const tick = async () => { if (!scanStream) return; try { const r = await det.detect(v); const t = r && r[0] && r[0].rawValue; if (t) { stop(); let u = null; try { u = new URL(t); } catch (e) {}
+          if (u && u.origin === location.origin && u.searchParams.get("b")) { location.href = t; return; }
+          const c = u ? u.searchParams.get("code") : (/^[A-Z0-9]{4,10}$/i.test(t) ? t : ""); if (c) { inp.value = c.toUpperCase(); paint(); go(); } else $("#tE").textContent = "Ce QR code n'est pas celui de Stockaarud."; return; } } catch (e) {}
+          requestAnimationFrame(tick) };
+        tick();
+      };
+    }
     $("#cGo").onclick = async () => {
       const b = $("#cGo"); busy(b, true);
       const { error } = await sb.auth.signInWithPassword({ email: $("#cM").value.trim(), password: $("#cP").value });
       if (error) { busy(b, false); $("#cE").textContent = /invalid/i.test(error.message) ? "E-mail ou mot de passe incorrect." : netMsg(error); return; }
       await enter(true);
     };
-    $("#cShow").onclick = () => { $("#cCard").hidden = false; $("#cShow").hidden = true; $("#cM").focus(); };
   }
 
   function screenSignup() {
@@ -589,7 +632,8 @@
   /* ---------- Outils pour l'écran « Accès et appareils » ---------- */
   function inviteLink(code) {
     const m = /^https:\/\/([a-z0-9-]+)\.supabase\.co$/i.exec(sbUrl);
-    return location.origin + location.pathname + "?b=" + encodeURIComponent(m ? m[1] : sbUrl) + "&k=" + encodeURIComponent(sbKey) + (code ? "&code=" + encodeURIComponent(code) : "");
+    const e = (LS.get("bases", []) || []).find(x => refOf(x.u) === base), n = e && e.n ? "&n=" + encodeURIComponent(e.n) : "";
+    return location.origin + location.pathname + "?b=" + encodeURIComponent(m ? m[1] : sbUrl) + "&k=" + encodeURIComponent(sbKey) + (code ? "&code=" + encodeURIComponent(code) : "") + n;
   }
   function qrSvg(text) {
     if (typeof qrcode !== "function") return "";
@@ -609,6 +653,7 @@
     inviteLink, qrSvg, logout,
     installLink() { if (LOCAL || !sbUrl) return ""; const c = BK.get("code", ""); return inviteLink(c || undefined).replace(location.origin, ""); },
     bases, switchBase, addLink, setName,
+    accueil() { const v = BK.get("accueil", 0); if (v) BK.del("accueil"); return !!v; },
     forget(r) { if (r === base) logout(); else forgetLocal(r); }
   });
 

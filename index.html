@@ -954,6 +954,9 @@ details.cat{border-radius:18px}details.cat .tile{border-radius:8px}
 @media (max-width:380px){.frj{min-height:66px;padding:6px 0}.frd{font-size:1.0625rem}.fri{width:12px;height:12px}}
 @media (prefers-reduced-motion:reduce){.alert.part,.alert.fait0 .f0{animation:none}}
 .afh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 0 6px}
+.accq{text-align:center}.accl{width:58px;height:58px;margin:4px auto 8px;border-radius:50%;background:var(--good);color:#fff;display:grid;place-items:center}.accl svg{width:32px;height:32px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.accq h2{margin:0 0 4px;font:800 1.375rem var(--display);text-wrap:balance}.acs{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px;text-align:left}.acs li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;background:var(--surface-2)}.acs .acn{flex:none;width:30px;height:30px;border-radius:50%;background:var(--brand-2);color:var(--brand-ink);display:grid;place-items:center;font-weight:800}.acs li>span:last-child{display:flex;flex-direction:column}.acs small{color:var(--muted)}
+.accq.anim .accl{animation:f0in .5s cubic-bezier(.2,.8,.2,1) both}.accq.anim .acs li{animation:fadeUp .4s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*140ms + 200ms)}
 .netb{display:flex;align-items:flex-start;gap:10px;margin:10px 0 4px;padding:10px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:0.875rem;line-height:1.4;animation:fadeUp .3s ease both}.netb svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:1px}.netb.off{background:var(--warn-soft);border-color:var(--warn)}.netb.off svg{color:var(--warn)}.netb.ok{background:var(--good-soft);border-color:var(--good)}.netb.ok svg{color:var(--good);stroke-width:3}
 .terr.terr-att{margin:8px 0 0 13px;padding-left:16px;border-left:2px dashed var(--line)}
 .tile.deja{box-shadow:inset 0 0 0 2px var(--good)}.tile .dj{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:2px;padding:2px 7px 2px 4px;border-radius:99px;background:var(--good);color:#fff;font-size:0.6875rem;font-weight:700}.tile .dj svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}.tile.deja .sq{visibility:hidden}
@@ -1666,6 +1669,7 @@ function draw(){
   if(S.view==="coordo")axesLisibles($("#app"));
   if(S.animCharts&&Date.now()-S.animCharts<2000){S.animCharts=0;animCharts($("#app"))}
   document.querySelectorAll(".subnav,.tw,.svnav,.chips").forEach((el,i)=>{const k=(el.className)+i;if(keepX[k])el.scrollLeft=keepX[k]});
+  if(!S.accVu&&S.dbState==="ok"&&window.SKB&&window.SKB.accueil){S.accVu=1;if(window.SKB.accueil())accueilEquipe()}
   if(draw.fresh&&S.view==="coordo"&&S.ctab==="stats"){svNomVT();statsFx();const on=$(".svnav [aria-pressed=\"true\"]");if(on&&on.scrollIntoView&&innerWidth<900)on.scrollIntoView({block:"nearest",inline:"nearest"})}
   {const r=document.querySelector(".actdeck"),on=r&&r.querySelector(".adc.on");if(on){const a=r.getBoundingClientRect(),b=on.getBoundingClientRect();r.scrollLeft+=b.left+b.width/2-(a.left+a.width/2)}}
   {const sv=document.querySelector(".svnav"),on=sv&&sv.querySelector('[aria-pressed="true"]');if(on){const l=on.offsetLeft-sv.offsetLeft,r=l+on.offsetWidth;if(l<sv.scrollLeft)sv.scrollLeft=l-8;else if(r>sv.scrollLeft+sv.clientWidth)sv.scrollLeft=r-sv.clientWidth+8}}
@@ -1796,6 +1800,10 @@ applyTheme();
 function topRang(){const j=today(),k=S.activite||"",T=ls.get("topJour",null);if(T&&T.j===j&&T.a===k&&Array.isArray(T.r))return T.r;
   const f={};for(const m of S.mvts)if(m.type==="sortie"&&m.activite===S.activite)f[m.produit]=(f[m.produit]||0)+1;
   const r=Object.keys(f).sort((a,b)=>f[b]-f[a]);if(S.mvts.length||S.dbState==="ok")ls.set("topJour",{j,a:k,r});return r}
+/* D1 : l'accueil d'un collègue qui vient de rejoindre l'équipe, une seule fois */
+function accueilEquipe(){const nm=(cfg().nomStructure||"").trim()||cfg().nomStock||"",red=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const et=(n,t,d)=>'<li style="--i:'+n+'"><span class="acn">'+n+'</span><span><b>'+t+'</b><small>'+d+'</small></span></li>';
+  $("#layer").innerHTML='<div class="sheet-back enter" data-act="closeLayer"><div class="sheet accq'+(red?'':' anim')+'" role="dialog" aria-modal="true" aria-label="Bienvenue"><div class="accl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>Bienvenue dans l\'équipe'+(nm?' de '+esc(nm):'')+'</h2><p class="note">Ce téléphone est prêt. Pour noter ce que tu prends dans le stock :</p><ol class="acs">'+et(1,"Où ?","l\'activité, gardée pour la journée")+et(2,"Quoi ?","touche le matériel")+et(3,"Combien ?","tape la quantité, puis Valider")+'</ol><p class="note">Pas de compte, et ça marche même sans réseau.</p><button class="btn primary big" style="width:100%" data-act="closeLayer">C\'est parti</button></div></div>'}
 /* D3 : le chiffre des passages rebondit, le téléphone vibre un peu */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest('[data-act="passPlus"],[data-act="passMoins"]');if(!b)return;try{navigator.vibrate&&navigator.vibrate(b.dataset.act==="passPlus"?18:8)}catch(_){}
   setTimeout(()=>{const n=document.querySelector(".terr-n");if(n&&!matchMedia("(prefers-reduced-motion: reduce)").matches){n.classList.remove("rebond");void n.offsetWidth;n.classList.add("rebond")}},80)});
