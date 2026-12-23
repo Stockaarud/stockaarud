@@ -1037,6 +1037,9 @@ kbd{font:700 0.6875rem var(--body);padding:2px 6px;border:1px solid var(--line);
 .pvlire dl{display:grid;grid-template-columns:max-content 1fr;gap:6px 12px;margin:8px 0 0;font-size:0.875rem}.pvlire dt{font-weight:700}.pvlire dd{margin:0;color:var(--muted)}@media(max-width:520px){.pvlire dl{grid-template-columns:1fr;gap:2px}.pvlire dd{margin-bottom:6px}}
 .dnav button{min-height:42px}.dnav .dtl b{font-weight:600}.dnav button[aria-pressed="true"] .dtl b{font-weight:700}
 .panel>h2+.note,.panel>.row:first-child+.note{margin-top:0;font-size:0.875rem}
+.pjban{margin:12px 0 4px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--accent) 12%,var(--surface))}.pjban .pjour{margin:2px 0 0}.pjd{font-size:0.8125rem;font-weight:600;color:var(--muted)}
+.alerts .alert.crit,.alerts .alert.warn,.afh+.alerts .alert.warn,.afh+.alerts .alert.crit,.afdone .alert.warn{background:var(--surface);border-color:var(--line)}
+.astat{display:inline-block;width:max-content;padding:2px 9px;border-radius:999px;margin-bottom:4px}.astat.crit{background:var(--crit-soft);color:var(--crit)}.astat.warn{background:var(--warn-soft);color:color-mix(in srgb,var(--warn) 55%,var(--fg))}
 .stamp-ok{align-self:flex-start;margin-bottom:6px;padding:4px 10px;border:2.5px solid var(--good);border-radius:6px;color:var(--good);font:800 0.9375rem var(--display);text-transform:uppercase;transform:rotate(-3deg);animation:ctamp .45s cubic-bezier(.2,.8,.2,1) both}
 .pcch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.pcc{display:inline-flex;align-items:center;gap:2px;padding:4px 4px 4px 12px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);font-size:0.875rem}.pcc button{width:28px;height:28px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:1.125rem;cursor:pointer}.pcc button:hover{background:var(--crit-soft);color:var(--crit)}
 .pcadd{display:flex;gap:6px;margin-top:8px}.pcadd input{flex:1;min-width:0}
@@ -1088,8 +1091,8 @@ body.npad-on .cpt{padding-bottom:300px}
 
 /* F2 : une alerte de la semaine est une carte claire ; seul ce qui est épuisé garde le fond plein */
 .afh+.alerts .alert.crit:not(.fort),.afh+.alerts .alert.warn,.afdone .alert.crit,.afdone .alert.warn{background:var(--surface)}
-.afh+.alerts .alert.crit:not(.fort),.afdone .alert.crit{border-color:color-mix(in srgb,var(--crit) 60%,var(--line))}
-.afh+.alerts .alert.warn,.afdone .alert.warn{border-color:color-mix(in srgb,var(--warn) 60%,var(--line))}
+.afh+.alerts .alert.crit:not(.fort),.afdone .alert.crit{border-color:var(--line)}
+.afh+.alerts .alert.warn,.afdone .alert.warn{border-color:var(--line)}
 .alert.crit .afait{color:var(--crit)}.alert.warn .afait{color:var(--warn)}
 .alert.crit .afait[aria-checked="true"],.alert.warn .afait[aria-checked="true"]{color:#fff}
 .alert .astat{display:block;font-size:0.75rem;font-weight:700;letter-spacing:.02em;margin-bottom:2px}
@@ -3657,7 +3660,8 @@ function phraseJour(todo,st){const nU=todo.filter(o=>o.a[0]==="crit").length,nS=
   let mn=Infinity;if(st)for(const p of prodsActifs()){const s=st[p.id];if(!s||!(s.moy>0)||s.stock<=0||aFaire.noms.has(p.nom))continue;if(isFinite(s.autonomie))mn=Math.min(mn,s.autonomie)}
   const parts=[];if(nU)parts.push('<b class="pj-u">'+nU+' urgence'+(nU>1?'s':'')+'</b>');if(nS)parts.push('<b>'+nS+' chose'+(nS>1?'s':'')+' à surveiller</b>');
   const debut=parts.length?parts.join(" et ")+'.':'<b class="pj-ok">Rien d\'urgent cette semaine.</b>';
-  return '<p class="pjour">'+debut+(isFinite(mn)?' '+(parts.length?'Le reste tient':'Tout tient')+' au moins <b>'+Math.max(0,Math.floor(mn))+'\u00a0jours</b>.':'')+'</p>'}
+  const dj=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  return '<div class="pjban"><span class="pjd">'+esc(dj.charAt(0).toUpperCase()+dj.slice(1))+'</span><p class="pjour">'+debut+(isFinite(mn)?' '+(parts.length?'Le reste tient':'Tout tient')+' au moins <b>'+Math.max(0,Math.floor(mn))+'\u00a0jours</b>.':'')+'</p></div>'}
 /* B : la semaine en frise — livraisons attendues, commande groupée, ruptures prévues, péremptions */
 function semaineFrise(st){const t0=new Date();t0.setHours(0,0,0,0);const T0=t0.getTime(),E=[...Array(7)].map(()=>[]);const jd=t=>Math.floor((t-T0)/DAY);
   for(const c of S.cmds){if(c.statut==="recue")continue;const p=S.produits.get(c.produit);if(!p)continue;const d=jd(c.t+delaiOf(p)*DAY);if(d<0)E[0].push({k:"liv",t:"Livraison en retard : "+p.nom});else if(d<7)E[d].push({k:"liv",t:"Livraison attendue : "+p.nom})}
@@ -3776,7 +3780,7 @@ function asaText(){const y=asaYear(),c=cfg(),rep=(c.asaRep||{})[y]||{},prev=(c.a
    si le problème est toujours là la semaine suivante, elle revient d'elle-même. */
 const wkNow=()=>Math.floor((Date.now()/DAY+3)/7);
 function alKey(k,t,x){const b=(String(t).match(/<b>([^<]*)<\/b>/)||[])[1]||String(t).replace(/<[^>]+>/g,"").slice(0,48);return (x&&x.a||k)+"|"+b}
-function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(!fort&&(k==="crit"||k==="warn")?'<span class="astat">'+(k==="crit"?"Urgent":"À surveiller")+'</span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
+function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(k==="crit"||k==="warn"?'<span class="astat '+k+'">'+(k==="crit"?"Urgent":"À surveiller")+'</span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
 function aFaire(al,st){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W),done=L.filter(o=>F[o.key]===W);
   aFaire.noms=new Set(todo.map(o=>(String(o.a[1]).match(/<b>([^<]*)<\/b>/)||[])[1]).filter(Boolean));
   if(!L.length)return invDejaFait()?'<div class="alerts"><div class="alert info">Rien à faire : tout est au-dessus du point de commande.</div></div>':'';
