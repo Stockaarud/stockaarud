@@ -1216,6 +1216,7 @@ body.scan-on{overflow:hidden}
 @media (min-width:700px){.etqi{grid-template-columns:auto minmax(0,1fr) auto}.etqi .row{grid-column:3;grid-row:1/3;align-self:center;margin:0}}
 .etq-des{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 8px;cursor:pointer}.etq-des input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
 .confirm.neg{background:var(--warn-soft);color:var(--fg);font-weight:600}
+.dejan{display:flex;align-items:center;gap:10px;border-radius:10px;padding:10px 12px;background:var(--good-soft);color:var(--fg);font-size:0.9375rem;font-weight:600}.dejan svg{flex:none;width:20px;height:20px}
 .ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -2089,6 +2090,7 @@ function drawSheet(){
    +(sheet.part==="__autre"?'<input id="autreAsso" style="margin-top:8px" placeholder="Nom de l\'asso" value="'+esc(sheet.autre)+'" autocomplete="off">':'')+'</div>';
   if(perte)h+='<div><div class="label" style="margin-top:0">Que s\'est-il passé ?</div><div class="chips">'+MOTIFS.map(([k,l])=>'<button class="chip" data-act="motif" data-id="'+esc(k)+'" aria-pressed="'+(sheet.motif===k)+'">'+l+'</button>').join("")+'</div></div>';
   if(trans)h+='<div><div class="label" style="margin-top:0">Vers</div><div class="chips">'+lieux().filter(l=>l.id!==S.lieu).map(l=>'<button class="chip" data-act="vers" data-id="'+esc(l.id)+'" aria-pressed="'+(sheet.vers===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div></div>';
+  if(!dep&&!trans&&!perte){const dj=dejaMoi(p);if(dj)h+='<div class="dejan" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+esc(dj)+'</span></div>'}
   h+='<div class="label" style="margin:0"><span class="stepn">3</span>Combien ?</div>'+(!dep&&!trans&&!perte&&!p.kit?'<p class="note skrap">Note ce que tu prends dans le stock, pas chaque objet donné.</p>':'');
   const M=modesOf(p);if(M.length>1)h+='<div class="toggle" role="group">'+M.map(k=>'<button data-act="mode" data-v="'+esc(k)+'" aria-pressed="'+(sheet.mode===k)+'">'+PACK_L[k]+(k!=="unite"?' <span class="note">('+factor(p,k)+')</span>':'')+'</button>').join("")+'</div>';
   h+='<div class="stepper"><button data-act="minus" aria-label="Moins">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="'+esc((sheet.n||""))+'" aria-label="Quantité"><button data-act="plus" aria-label="Plus">+</button></div>'
@@ -2107,6 +2109,11 @@ function dejaNote(p,qte,n){const lim=Date.now()-36e5,moi=new Set(mesGet().map(e=
   for(const m of allMvts()){if(m.type!=="sortie"||m.t<lim||m.activite!==S.activite||m.lieu!==S.lieu||moi.has(m.id)||(m.lot&&moi.has(m.lot)))continue;
     if(p.kit?m.kit===p.kit.id&&num(m.kitN,0)===n:!m.kit&&m.produit===p.id&&m.qte===qte)b=m}
   return b?Math.max(0,Math.round((Date.now()-b.t)/6e4)):null}
+/* Rappel sans blocage : ce téléphone a déjà noté ce produit pour cette activité dans la demi-heure (étiquette scannée deux fois, doute) */
+function dejaMoi(p){const lim=Date.now()-18e5,moi=new Set(mesGet().map(e=>e.id)),K=new Map();
+  for(const m of allMvts())if(m.type==="sortie"&&m.t>=lim&&m.activite===S.activite&&num(m.qte,0)>0){if(p.kit){if(m.kit===p.kit.id&&moi.has(m.lot))K.set(m.lot,{t:m.t,q:num(m.kitN,0)})}else if(!m.kit&&m.produit===p.id&&moi.has(m.id))K.set(m.id,{t:m.t,q:num(m.qte,0)})}
+  if(!K.size)return "";const L=[...K.values()],q=L.reduce((x,o)=>x+o.q,0),mn=Math.max(0,Math.round((Date.now()-Math.max(...L.map(o=>o.t)))/6e4));
+  return (L.length>1?"Déjà noté "+L.length+" fois, la dernière ":"Déjà noté ")+(mn<1?"à l'instant":"il y a "+mn+"\u00a0min")+" : "+(p.kit?q+" kit"+(q>1?"s":""):fmtQ(p,q).replace(/\.$/,""))+(L.length>1?" en tout":"")+"."}
 /* Ce qui est pris dépasse ce que l'appli croit avoir */
 function passeNeg(){const s=sheet;if(!s||s.ent||!(s.n>0))return false;const st=computeStats(),L=s.p.kit?kitItems(s.p.kit).map(i=>[i.p,s.n*num(i.q,1)]):[[s.p.id,s.n*factor(s.p,s.mode)]];
   return L.some(([id,q])=>{const x=st[id],b=x?num(x.byLieu[S.lieu],0):0;return x&&x.vu&&b>=0&&q>b})}
