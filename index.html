@@ -1211,6 +1211,9 @@ body.scan-on{overflow:hidden}
 .ramd.neuf{animation:ramIn .34s cubic-bezier(.2,.8,.2,1) both}.ramd.neuf .rtk i{animation:ramPl 1s .2s cubic-bezier(.3,.75,.2,1) both}}
 @keyframes ramAv{from{transform:translateX(18px)}}@keyframes ramRe{from{transform:translateX(-18px)}}
 @keyframes ramCol{from{transform:translateX(-26px)}}@keyframes ramIn{from{transform:translateY(-10px)}}@keyframes ramPl{from{height:var(--b)}}
+.etqi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;margin-top:14px}.etqi>svg{width:36px;height:36px;color:var(--accent);grid-row:span 2}
+.etqi h2{font-size:1.0625rem;margin:0}.etqi p{margin:2px 0 0}.etqi .row{grid-column:1/-1;gap:8px;flex-wrap:wrap;margin-top:8px}.etqi .btn{min-height:44px}
+@media (min-width:700px){.etqi{grid-template-columns:auto minmax(0,1fr) auto}.etqi .row{grid-column:3;grid-row:1/3;align-self:center;margin:0}}
 .ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -2342,6 +2345,9 @@ async function etiquettesPdf(){
     const cy=ty+(T.length-1)*lh+4.6;doc.setFillColor(...(ETQ_COL[e.col]||ETQ_COL["--muted"]));doc.circle(tx+1.05,cy-0.95,1.05,"F");
     doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(83,100,93);doc.text(doc.splitTextToSize(lat(e.cat),tw-3.4)[0]||"",tx+3.3,cy)});
   return doc.output("blob")}
+/* Une seule proposition, à l'accueil du responsable : le scanner est éteint par défaut, encore faut-il savoir qu'il existe */
+function etqInvite(){if(plusOn("scan")||cfg().etqNon||(window.SKB&&window.SKB.local)||!invDejaFait()||etiqListe().length<5)return "";
+  return '<div class="panel etqi">'+SCAN_ICO+'<div><h2>Coller des étiquettes QR sur tes cartons ?</h2><p class="note">L\'équipe scanne l\'étiquette avec son téléphone et tombe sur le bon produit, sans chercher.</p></div><div class="row"><button class="btn small primary" data-act="etqOui">Activer et voir la planche</button><button class="btn small" data-act="etqNon">Non merci</button></div></div>'}
 function etiqPanel(){if(!plusOn("scan"))return "";const L=etiqListe(),n=L.length,pg=Math.max(1,Math.ceil(n/21)),ex=L[0];
   return '<div class="panel" style="margin-top:14px"><h2>Étiquettes QR</h2><p class="note">Un QR code par produit, à coller sur l\'étagère ou le carton.</p>'
    +'<ol class="etq"><li><b>Imprime la planche</b> : '+n+' étiquette'+(n>1?"s":"")+' sur '+pg+' page'+(pg>1?"s":"")+' A4, 21 par page.</li><li><b>Colle la feuille</b> près du stock, ou découpe les étiquettes pour les coller sur chaque étagère.</li><li><b>L\'équipe touche Scanner</b>, à côté de la recherche, et vise l\'étiquette : la fiche du produit s\'ouvre.</li></ol>'
@@ -4140,6 +4146,7 @@ function tabBord(st0){
    else if(!used&&dep>0)k+='<button class="kpi kl" data-act="goBilan"><span class="v">'+kIco("bud")+eur(dep)+'</span><span class="k">dépensés cette année</span></button>';
    if(!used){const nP=perimRisques(st).filter(x=>x.risque>0).length;if(nP&&!aTodo.has("alDon"))k+='<button class="kpi kl" data-act="goPerim"><span class="v">'+kIco("per")+nP+'</span><span class="k">lot'+(nP>1?"s":"")+' qui risque'+(nP>1?"nt":"")+' de périmer</span></button>'}
    if(k)h+='<div class="kpis bk">'+k+'</div>'}
+  if(!VL)h+=etqInvite();
   const rank={crit:0,warn:1,good:2,mute:3};
   const sorted=[...ps].sort((x,y)=>{const a=st[x.id],b=st[y.id];const ra=a.stock<0?-1:rank[a.etat],rb=b.stock<0?-1:rank[b.etat];return ra-rb||(b.ess?1:0)-(a.ess?1:0)||a.autonomie-b.autonomie||x.nom.localeCompare(y.nom,"fr")});
   h+='<div class="bgrid one"><div class="bcol">';
@@ -5197,7 +5204,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset&&t.dataset.asal){const m={...(cfg().asaLieu||{})};m[t.dataset.asal]=t.value;await saveConfig({asaLieu:m})}
   if(t.dataset&&t.dataset.asa&&t.tagName==="SELECT")asaSave(t.dataset.asa,t.value);
   if(t.id==="asaImp"&&t.files&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d.valeurs!=="object")throw 0;const y=num(d.annee,asaYear()),c=cfg(),all={...(c.asaRep||{})};all[y]={...(all[y]||{}),...d.valeurs};await saveConfig({asaRep:all});S.asayr=y;toast(Object.keys(d.valeurs).length+" cases importées pour "+y)}catch(e){toast("Fichier non reconnu")}t.value=""}
-  if(t.dataset&&t.dataset.plus){const k=t.dataset.plus,P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P[k]=t.checked;await saveConfig({plus:P});const n=(PLUS_F.find(x=>x[0]===k)||[])[1];toast(t.checked?n+" : allumé, la rubrique est dans les Réglages":n+" : éteint, rien n\'est effacé")}
+  if(t.dataset&&t.dataset.plus){const k=t.dataset.plus,P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P[k]=t.checked;await saveConfig(k==="scan"?{plus:P,etqNon:true}:{plus:P});const n=(PLUS_F.find(x=>x[0]===k)||[])[1];toast(t.checked?n+" : allumé, la rubrique est dans les Réglages":n+" : éteint, rien n\'est effacé")}
   if(t.id==="chartProd"){S.chartProd=t.value;render()}
   if(t.id==="jfT"||t.id==="jfP"||t.id==="jfD"){S.jf[{jfT:"ty",jfP:"p",jfD:"per"}[t.id]]=t.value;S.jf.n=120;render()}
   if(t.id==="svY"){S.svy=t.value;render()}
@@ -5408,6 +5415,8 @@ document.addEventListener("click",async e=>{
   case "scanOpen":scanOpen();break;
   case "scanClose":scanClose();break;
   case "scanTorch":scanTorch(b);break;
+  case "etqOui":{const P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P.scan=true;await saveConfig({plus:P,etqNon:true});regVa("Étiquettes QR");setTimeout(()=>toast("Scanner activé pour toute l'équipe"),500);break}
+  case "etqNon":await saveConfig({etqNon:true});toast("D'accord. Tu peux l'activer plus tard : Réglages, Fonctions en plus",()=>saveConfig({etqNon:false}));break;
   case "etqPdf":{const t0=b.innerHTML;b.disabled=true;b.textContent="Préparation…";try{await downloadBlob("stockaarud-etiquettes-qr.pdf",await etiquettesPdf())}catch(err){toast("PDF pas créé\u202f: le module PDF n\'a pas pu se charger. Vérifie le réseau, puis réessaie."+errC(err))}b.disabled=false;b.innerHTML=t0;break}
   case "kitAdd":{const K=kitsFromForm();K.push({id:"k"+uid().slice(0,8),nom:"Kit "+(K.length+1),items:[{p:"",q:1}],actif:true});await saveConfig({kits:K});break}
   case "kitDel":{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Sûr ? Toucher encore";break}await saveConfig({kits:kitsFromForm().filter(k=>k.id!==id)});toast("Kit supprimé");break}
