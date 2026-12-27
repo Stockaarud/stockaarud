@@ -1192,7 +1192,26 @@ body.scan-on{overflow:hidden}
 .scn-lamp[aria-pressed="true"]{background:#f2b705;border-color:#f2b705;color:#14201d}
 @media (orientation:landscape) and (max-height:520px){#scan{--v:min(40vw,46vh)}.scn-bas{gap:8px}}
 @media (prefers-reduced-motion:reduce){#scan{animation:none}.scn-vis i{transition:none}}
-.raml{display:grid;gap:2px}.ramr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px}.ramr:last-child{border-bottom:0}.ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
+.raml{display:grid;gap:2px}.ramr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px}.ramr:last-child{border-bottom:0}.wkb{margin-top:16px}
+.rams{display:grid;gap:14px}.rams>*{min-width:0}
+.ramt{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:stretch;background:var(--surface-2);border-radius:14px;padding:4px}
+.ramt button{border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;border-radius:11px;padding:8px 10px;min-height:64px;display:grid;gap:1px;align-content:center;min-width:0}
+.ramt button[aria-expanded=true]{background:var(--surface)}
+.ramt small{font-size:0.8125rem;color:var(--muted)}.ramt b{font-size:1rem;line-height:1.25;overflow-wrap:anywhere;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.ramt .rv{font-size:0.8125rem;font-variant-numeric:tabular-nums}
+.ramfl{align-self:center;width:40px;height:24px;overflow:visible;color:var(--muted)}.ramfl .col{color:var(--fg)}
+.ramfin{position:sticky;bottom:-60px;z-index:2;background:var(--surface);padding:10px 0 60px;margin-bottom:-60px}.ramfin .btn{width:100%;min-height:50px}
+.ramd{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--good-soft);min-width:0}
+.ramd+.ramd{margin-top:8px}.ramd .rn{flex:1;min-width:0;display:grid;gap:1px}.ramd small{font-size:0.8125rem;font-variant-numeric:tabular-nums}
+.rtk{flex:none;position:relative;width:24px;height:34px;border:2px solid currentColor;border-top-width:0;border-radius:0 0 7px 7px;overflow:hidden}
+.rtk i{position:absolute;left:0;right:0;bottom:0;height:var(--a);background:var(--good)}
+@media (prefers-reduced-motion:no-preference){
+.rams.av{animation:ramAv .24s cubic-bezier(.2,.8,.2,1) both}.rams.re{animation:ramRe .24s cubic-bezier(.2,.8,.2,1) both}
+.rams.av .ramfl .col{animation:ramCol .7s .12s cubic-bezier(.3,.7,.2,1) both}
+.ramd.neuf{animation:ramIn .34s cubic-bezier(.2,.8,.2,1) both}.ramd.neuf .rtk i{animation:ramPl 1s .2s cubic-bezier(.3,.75,.2,1) both}}
+@keyframes ramAv{from{transform:translateX(18px)}}@keyframes ramRe{from{transform:translateX(-18px)}}
+@keyframes ramCol{from{transform:translateX(-26px)}}@keyframes ramIn{from{transform:translateY(-10px)}}@keyframes ramPl{from{height:var(--b)}}
+.ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
 .etq-lab{display:flex;gap:10px;align-items:center;background:#fff;color:#14201d;border:1.5px dashed var(--field);border-radius:8px;padding:8px 12px 8px 8px;width:min(100%,270px)}
@@ -2041,7 +2060,7 @@ function focusDialog(){const d=document.querySelector("#layer [role=dialog]");if
   if(d.classList.contains("sheet")&&!d.querySelector(".shx")){const c=d.querySelector('[data-act="expClose"]')?"expClose":d.querySelector('button[data-act="closeLayer"]')?"closeLayer":null;if(c){const x=document.createElement("button");x.className="shx";x.dataset.act=c;x.setAttribute("aria-label","Fermer");x.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';d.prepend(x)}}d.setAttribute("tabindex","-1");const h=d.querySelector("h2");if(h){h.setAttribute("tabindex","-1");h.focus({preventScroll:true})}else d.focus({preventScroll:true})}
 let lastFocusSel="";
 function keepFocus(){const a=document.activeElement;lastFocusSel="";try{if(a&&a.dataset&&a.dataset.act)lastFocusSel='[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+CSS.escape(a.dataset.id)+'"]':"")+(a.dataset.v?'[data-v="'+CSS.escape(a.dataset.v)+'"]':"");else if(a&&a.id)lastFocusSel="#"+CSS.escape(a.id)}catch(e){}return a}
-function restoreFocus(){let el=lastFocus&&lastFocus.isConnected?lastFocus:null;if(!el&&lastFocusSel)try{el=document.querySelector("#app "+lastFocusSel)||document.querySelector("header.top "+lastFocusSel)}catch(e){}if(el)try{el.focus({preventScroll:true})}catch(e){}lastFocus=null;lastFocusSel=""}
+function restoreFocus(){if(!document.querySelector("#layer [role=dialog]"))$("#app").inert=false;let el=lastFocus&&lastFocus.isConnected?lastFocus:null;if(!el&&lastFocusSel)try{el=document.querySelector("#app "+lastFocusSel)||document.querySelector("header.top "+lastFocusSel)}catch(e){}if(el)try{el.focus({preventScroll:true})}catch(e){}lastFocus=null;lastFocusSel=""}
 let histOpen=false,histSkip=false;
 window.addEventListener("popstate",()=>{if(histSkip){histSkip=false;return}if(SCN.ram||!document.querySelector("#layer [role=dialog]"))return;histOpen=false;S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else{stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
 new MutationObserver(()=>{const has=!!document.querySelector("#layer [role=dialog]");
@@ -2139,40 +2158,61 @@ const ramActs=pid=>cfg().activites.filter(a=>{const D=ramDispo(a.id);return pid?
 function ramOpen(pid){const A=ramActs(pid);if(!A.length)return false;if(!sheet)lastFocus=keepFocus();sheet=null;const a=A.find(x=>x.id===S.activite)||(A.length===1?A[0]:null);ramS={act:a?a.id:null,only:pid||null,p:null,q:"",lieu:(lieux().find(l=>l.id===S.lieu)||principal()||{}).id};if(pid)ramPick(pid);else drawRam();return true}
 /* Produit touché, écrit ou scanné. S'il n'est pas sorti pour l'activité choisie, on redemande l'activité au lieu de se tromper. */
 function ramPick(pid){const p=S.produits.get(pid);if(!p||!ramS)return false;const A=ramActs(pid);if(!A.length)return false;
-  if(!A.some(a=>a.id===ramS.act))ramS.act=A.length===1?A[0].id:null;ramS.p=pid;ramUnite();drawRam();return true}
+  if(!A.some(a=>a.id===ramS.act))ramS.act=A.length===1?A[0].id:null;ramS.p=pid;ramS.edit=null;ramUnite();drawRam("av");return true}
 function ramTot(){return ramS.act?(ramDispo(ramS.act).get(ramS.p)||{}).n||0:0}
 function ramUnite(){const p=S.produits.get(ramS.p),max=ramTot();ramS.mode=max?modesOf(p).slice().reverse().find(k=>factor(p,k)<=max&&max%factor(p,k)===0)||"unite":"unite";ramS.n=1}
 function ramMax(){return Math.floor(ramTot()/factor(S.produits.get(ramS.p),ramS.mode))}
 function ramListe(){const r=ramS,D=ramDispo(r.act),q=r.q.trim(),L=D=>[...D].map(([id,o])=>[S.produits.get(id),o]).filter(([p])=>!q||matches(p,q)).sort((a,b)=>b[1].t-a[1].t);
   const li=A=>A.map(([p,o])=>'<button type="button" class="ri ramr" data-act="ramPick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="rn"><b>'+esc(p.nom)+'</b><small>sorti en '+RAM_J+' jours : '+esc(fmtQ(p,o.n))+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join("");
   const a=L(D),x=q&&r.act?L(ramDispo(null)).filter(([p])=>!D.has(p.id)):[];
-  return li(a)+(x.length?'<p class="note" style="margin:12px 0 2px">Sorti pour une autre activité :</p>'+li(x):'')+(a.length||x.length?'':'<p class="note" style="margin:8px 0">Rien à ce nom n\'est sorti ces '+RAM_J+' derniers jours.</p>')}
-function drawRam(){const r=ramS;if(!r)return;const A=ramActs(r.p),first=!r.vu,L=lieux();r.vu=true;
+  return li(a)+(x.length?'<p class="note" style="margin:12px 0 2px">Sorti pour une autre activité :</p>'+li(x):'')+(a.length||x.length?'':'<p class="note" style="margin:8px 0">'+(q?'Rien à ce nom n\'est sorti':'Rien d\'autre n\'est sorti pour cette activité')+' ces '+RAM_J+' derniers jours.</p>')}
+const ramStk=(pid,l)=>((computeStats()[pid]||{byLieu:{}}).byLieu[l])||0;
+function ramFait(o,neuf){const mx=Math.max(1,o.b,o.a),pc=v=>Math.round(Math.max(5,Math.min(86,Math.max(0,v)/mx*86)))+"%";
+  return '<div class="ramd'+(neuf?' neuf':'')+'"><span class="rtk" aria-hidden="true" style="--b:'+pc(o.b)+';--a:'+pc(o.a)+'"><i></i></span><span class="rn"><b>'+esc(o.nom)+'</b><small>'+esc(o.saisi)+' de retour. '+esc(o.lieu)+' : '+nfr(o.b)+' → '+nfr(o.a)+'</small></span><button type="button" class="btn small" data-act="ramUndo" data-id="'+esc(o.id)+'" aria-label="Annuler le retour : '+esc(o.nom)+'">Annuler</button></div>'}
+const RAM_BOX='<g class="col"><rect x="1" y="5" width="14" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M1 9.5h14M8 5v4.5" fill="none" stroke="currentColor" stroke-width="2"/></g>';
+function drawRam(sens){const r=ramS;if(!r)return;const A=ramActs(r.p),first=!r.vu,L=lieux(),fait=r.fait||(r.fait=[]);r.vu=true;
   let h='<div class="sheet-back'+(first?' enter':'')+'" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Ramener au stock">';
-  const choix='<div><div class="label" style="margin-top:0">Depuis quelle activité ?</div><div class="chips">'+A.map(a=>'<button class="chip" data-act="ramAct" data-id="'+esc(a.id)+'" aria-pressed="'+(a.id===r.act)+'">'+esc(a.nom)+'</button>').join("")+'</div></div>'
-   +(L.length>1?'<div><div class="label" style="margin-top:0">Vers quel stock ?</div><div class="chips">'+L.map(l=>'<button class="chip" data-act="ramLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(r.lieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div></div>':'');
-  if(!r.p)h+='<h2>Ramener au stock</h2>'+choix+'<div><div class="label" style="margin-top:0">Qu\'est-ce qui revient ?</div><div class="qrow"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ramS" type="search" inputmode="search" autocomplete="off" placeholder="Chercher un produit" value="'+esc(r.q)+'" aria-label="Chercher ce qui revient"></div>'+(scanOn()?'<button type="button" class="scanb" data-act="ramScan" aria-label="Scanner une étiquette" title="Scanner une étiquette">'+SCAN_ICO+'</button>':'')+'</div><div class="raml" id="ramL" aria-live="polite">'+ramListe()+'</div></div>';
-  else{const p=S.produits.get(r.p),tot=ramTot();h+='<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2><div class="note" style="margin:-2px 0 0">Ramener au stock</div></div></div>'+choix;
-    if(!r.act)h+='<p class="note" style="margin:0">Choisis l\'activité pour indiquer la quantité.</p>';
-    else{const mx=ramMax(),M=modesOf(p).filter(k=>factor(p,k)<=tot);if(!M.includes("unite"))M.push("unite");r.n=Math.min(mx,Math.max(1,r.n));const u=r.n*factor(p,r.mode);
-    h+=(M.length>1?'<div class="toggle" role="group" aria-label="Unité de compte">'+M.map(k=>'<button data-act="ramMode" data-v="'+k+'" aria-pressed="'+(k===r.mode)+'">'+(k==="unite"?"Unité":k==="boite"?"Boîte":"Carton")+(k==="unite"?'':' <small>('+factor(p,k)+')</small>')+'</button>').join("")+'</div>':'')
+  const chAct='<div class="chips">'+A.map(a=>'<button class="chip" data-act="ramAct" data-id="'+esc(a.id)+'" aria-pressed="'+(a.id===r.act)+'">'+esc(a.nom)+'</button>').join("")+'</div>',
+   chLieu='<div class="chips">'+L.map(l=>'<button class="chip" data-act="ramLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(r.lieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div>',
+   lab=t=>'<div class="label" style="margin-top:0">'+t+'</div>',cl='<div class="rams'+(sens?' '+sens:'')+'">';
+  if(!r.p){h+='<h2>'+(fait.length?'Autre chose à ramener ?':'Ramener au stock')+'</h2>'+cl
+     +(fait.length?'<div>'+fait.map(o=>{const n=!o.vu;o.vu=true;return ramFait(o,n)}).join("")+'</div>':'')
+     +(A.length?'<div>'+lab("Depuis quelle activité ?")+chAct+'</div>'+(L.length>1?'<div>'+lab("Vers quel stock ?")+chLieu+'</div>':'')
+     +'<div>'+lab("Qu'est-ce qui revient ?")+'<div class="qrow"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="ramS" type="search" inputmode="search" autocomplete="off" placeholder="Chercher un produit" value="'+esc(r.q)+'" aria-label="Chercher ce qui revient"></div>'+(scanOn()?'<button type="button" class="scanb" data-act="ramScan" aria-label="Scanner une étiquette" title="Scanner une étiquette">'+SCAN_ICO+'</button>':'')+'</div><div class="raml" id="ramL" aria-live="polite">'+ramListe()+'</div></div>':'<p class="note" style="margin:0">Il ne reste rien à ramener.</p>')
+     +'</div><div class="ramfin"><button class="btn big'+(fait.length?' primary':'')+'" data-act="closeLayer">'+(fait.length?'Terminé':'Annuler')+'</button></div>'}
+  else{const p=S.produits.get(r.p),tot=ramTot(),ln=(L.find(l=>l.id===r.lieu)||{}).nom||lieuNom(r.lieu);
+    h+='<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2><div class="note" style="margin:-2px 0 0">Ramener au stock</div></div></div>'+cl;
+    if(!r.act)h+='<div>'+lab("Depuis quelle activité ?")+chAct+'</div>'+(L.length>1?'<div>'+lab("Vers quel stock ?")+chLieu+'</div>':'');
+    else{const mx=ramMax(),M=modesOf(p).filter(k=>factor(p,k)<=tot);if(!M.includes("unite"))M.push("unite");r.n=Math.min(mx,Math.max(1,r.n));
+    const cote=(k,t,n,ok)=>ok?'<button type="button" data-act="ramEdit" data-v="'+k+'" aria-expanded="'+(r.edit===k)+'"><small>'+t+'</small><b>'+esc(n)+'</b><span class="rv" id="ramV'+k+'"></span></button>':'<button type="button" disabled style="cursor:default;color:inherit;opacity:1"><small>'+t+'</small><b style="text-decoration:none">'+esc(n)+'</b><span class="rv" id="ramV'+k+'"></span></button>';
+    h+='<div><div class="ramt">'+cote("a","Depuis",actNom(r.act),A.length>1)+'<svg class="ramfl" viewBox="0 0 40 24" aria-hidden="true"><path d="M21 12h15M31.5 7.5 36 12l-4.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'+RAM_BOX+'</svg>'+cote("l","Vers",ln,L.length>1)+'</div>'
+     +(r.edit?'<div style="margin-top:10px">'+(r.edit==="a"?chAct:chLieu)+'</div>':'')+'</div>'
+     +(M.length>1?'<div class="toggle" role="group" aria-label="Unité de compte">'+M.map(k=>'<button data-act="ramMode" data-v="'+k+'" aria-pressed="'+(k===r.mode)+'">'+(k==="unite"?"Unité":k==="boite"?"Boîte":"Carton")+(k==="unite"?'':' <small>('+factor(p,k)+')</small>')+'</button>').join("")+'</div>':'')
      +'<div class="stepper"><button data-act="ramN" data-v="-1" aria-label="Moins">−</button><input id="ramQ" type="number" inputmode="numeric" min="1" max="'+mx+'" step="1" value="'+r.n+'" aria-label="Quantité ramenée"><button data-act="ramN" data-v="1" aria-label="Plus">+</button></div>'
-     +'<div class="note" id="ramT" style="text-align:center">'+ramTxt(p,tot,u)+'</div>'
-     +'<div class="quick"><button data-act="ramTout">Tout ('+esc(fmtQ(p,tot))+')</button></div>'
-     +'<button class="btn primary big" data-act="ramOk">Remettre au stock</button>'}}
-  h+=(r.p&&!r.only?'<button class="btn big" data-act="ramBack" style="min-height:46px">Retour à la liste</button>':'<button class="btn big" data-act="closeLayer" style="min-height:46px">Annuler</button>')+'</div></div>';
-  const o=document.querySelector("#layer .sheet"),sc=o&&!r.p?o.scrollTop:0;$("#layer").innerHTML=h;focusDialog();if(sc)document.querySelector("#layer .sheet").scrollTop=sc}
+     +'<div class="quick"><button data-act="ramTout">Tout ramener ('+esc(fmtQ(p,tot))+')</button></div>'
+     +'<button class="btn primary big" data-act="ramOk">Remettre au stock</button>'}
+    h+=(!r.only?'<button class="btn big" data-act="ramBack" style="min-height:46px">Retour à la liste</button>':'<button class="btn big" data-act="closeLayer" style="min-height:46px">Annuler</button>')+'</div>'}
+  h+='</div></div>';
+  const o=document.querySelector("#layer .sheet"),sc=o&&!r.p&&!sens?o.scrollTop:0;$("#layer").innerHTML=h;focusDialog();if(r.p&&r.act)ramMaj();if(sc)document.querySelector("#layer .sheet").scrollTop=sc}
+/* Les chiffres du trajet suivent la quantité, sans redessiner la fenêtre */
+function ramMaj(n){const r=ramS;if(!r||!r.p||!r.act)return;const p=S.produits.get(r.p),tot=ramTot(),mx=ramMax(),v=n==null?r.n:n,u=Math.min(tot,Math.max(0,v)*factor(p,r.mode)),b=ramStk(r.p,r.lieu),
+  t=(i,x)=>{const z=document.getElementById(i);if(z)z.textContent=x};t("ramVa","sorties : "+nfr(tot)+"\u00a0→\u00a0"+nfr(tot-u));t("ramVl","en stock : "+nfr(b)+"\u00a0→\u00a0"+nfr(b+u));
+  const q=k=>document.querySelector('#layer [data-act="ramN"][data-v="'+k+'"]');if(q(-1))q(-1).disabled=v<=1;if(q(1))q(1).disabled=v>=mx;const T=document.querySelector('#layer [data-act="ramTout"]');if(T)T.setAttribute("aria-pressed",String(u>=tot))}
+async function ramUndo(id){mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);const r=ramS;if(r&&r.fait)r.fait=r.fait.filter(o=>o.id!==id);
+  const w=write("delete","mouvements/"+id);if(ramS&&!ramS.p&&document.querySelector('#layer [aria-label="Ramener au stock"]'))drawRam();await w;render()}
 document.addEventListener("input",e=>{if(e.target.id!=="ramS"||!ramS)return;ramS.q=e.target.value;const z=document.getElementById("ramL");if(z)z.innerHTML=ramListe()});
-function ramTxt(p,tot,u){return u>=tot?"Tout revient : plus rien n'est compté pour cette activité.":"Il restera "+esc(fmtQ(p,tot-u))+" pour cette activité."}
 function ramLire(){const i=document.getElementById("ramQ");if(i&&ramS)ramS.n=Math.min(ramMax(),Math.max(1,Math.round(num(i.value,1))))}
-document.addEventListener("input",e=>{if(e.target.id!=="ramQ"||!ramS)return;const p=S.produits.get(ramS.p),tot=(ramDispo(ramS.act).get(ramS.p)||{}).n||0,z=document.getElementById("ramT");if(z)z.innerHTML=ramTxt(p,tot,Math.min(tot,Math.max(0,num(e.target.value,0))*factor(p,ramS.mode)))});
-async function ramOk(){const r=ramS;if(!r||!r.p||!r.act||r.busy)return;ramLire();r.busy=true;const p=S.produits.get(r.p),tot=(ramDispo(r.act).get(r.p)||{}).n||0,q=Math.min(tot,r.n*factor(p,r.mode)),id=uid();
-  if(!(q>0)){ramS=null;return}
-  const m={t:Date.now(),type:"transfert",retour:true,produit:p.id,activite:r.act,lieu:"__retour",vers:r.lieu,qte:q},saisi=r.n+" "+(r.mode==="unite"?(r.n>1?"unités":"unité"):plur(r.mode,r.n));
-  ramS=null;$("#layer").innerHTML="";restoreFocus();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+document.addEventListener("input",e=>{if(e.target.id==="ramQ"&&ramS)ramMaj(Math.min(ramMax(),num(e.target.value,0)))});
+async function ramOk(){const r=ramS;if(!r||!r.p||!r.act||r.busy)return;ramLire();r.busy=true;const p=S.produits.get(r.p),tot=ramTot(),q=Math.min(tot,r.n*factor(p,r.mode)),id=uid();
+  if(!(q>0)){r.busy=false;return}
+  const m={t:Date.now(),type:"transfert",retour:true,produit:p.id,activite:r.act,lieu:"__retour",vers:r.lieu,qte:q},saisi=r.n+" "+(r.mode==="unite"?(r.n>1?"unités":"unité"):plur(r.mode,r.n)),b=ramStk(p.id,r.lieu);
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
   mesAdd({id,t:m.t,prod:p.id,nom:p.nom,saisi,dest:"Ramené de "+actNom(r.act),qte:q,ret:false});
-  toast("Remis au stock : "+p.nom+", "+saisi,async()=>{mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);render()});
-  await write("set","mouvements/"+id,m);render()}
+  if(r.only){ramS=null;$("#layer").innerHTML="";restoreFocus();toast("Remis au stock : "+p.nom+", "+saisi,()=>ramUndo(id));await write("set","mouvements/"+id,m);render();return}
+  /* Un sac qui revient contient souvent plusieurs produits : on reste sur la liste, avec ce qui est déjà rentré */
+  const w=write("set","mouvements/"+id,m);(r.fait||(r.fait=[])).unshift({id,nom:p.nom,saisi,lieu:lieuNom(r.lieu),b,a:b+q});r.p=null;r.q="";r.edit=null;r.busy=false;drawRam("re");
+  {let lv=document.getElementById("live");if(!lv){lv=document.createElement("div");lv.id="live";lv.className="sr";lv.setAttribute("role","status");document.body.appendChild(lv)}lv.textContent="Remis au stock : "+p.nom+", "+saisi}
+  await w;render()}
 /* Retour de matériel : on réduit la sortie d'origine, le stock et les statistiques restent justes */
 let retS=null;
 /* ---------- Étiquettes QR ----------
@@ -5378,13 +5418,15 @@ document.addEventListener("click",async e=>{
   case "retPlus":case "retMinus":case "retAll":{const e=retS&&mesGet().find(x=>x.id===retS.id);if(!e)break;const c=Math.round(num(val("retQ"),retS.n));retS.n=a==="retAll"?e.qte:Math.min(e.qte,Math.max(1,c+(a==="retPlus"?1:-1)));drawRet();break}
   case "retOk":await retOk();break;
   case "ramOpen":ramOpen();break;
-  case "ramAct":ramS.act=ramS.act===id&&!ramS.p?null:id;if(ramS.p)ramUnite();drawRam();break;
+  case "ramAct":ramS.act=ramS.act===id&&!ramS.p?null:id;ramS.edit=null;if(ramS.p)ramUnite();drawRam();break;
+  case "ramEdit":ramLire();ramS.edit=ramS.edit===b.dataset.v?null:b.dataset.v;drawRam();{const z=document.querySelector('#layer [data-act="ramEdit"][data-v="'+b.dataset.v+'"]');if(z)z.focus({preventScroll:true})}break;
+  case "ramUndo":await ramUndo(id);break;
   case "ramScan":scanOpen(true);break;
   case "ramPick":ramPick(id);break;
-  case "ramBack":ramS.p=null;ramS.q="";drawRam();break;
-  case "ramLieu":ramLire();ramS.lieu=id;drawRam();break;
+  case "ramBack":ramS.p=null;ramS.edit=null;drawRam("re");break;
+  case "ramLieu":ramLire();ramS.lieu=id;ramS.edit=null;drawRam();break;
   case "ramMode":ramS.mode=b.dataset.v;ramS.n=1;drawRam();break;
-  case "ramN":ramLire();ramS.n+=+b.dataset.v;drawRam();break;
+  case "ramN":ramLire();ramS.n=Math.min(ramMax(),Math.max(1,ramS.n+ +b.dataset.v));{const z=document.getElementById("ramQ");if(z)z.value=ramS.n}ramMaj();break;
   case "ramTout":{const p=S.produits.get(ramS.p),tot=(ramDispo(ramS.act).get(ramS.p)||{}).n||0;ramS.mode=modesOf(p).slice().reverse().find(k=>tot%factor(p,k)===0)||"unite";ramS.n=tot/factor(p,ramS.mode);drawRam();break}
   case "ramOk":await ramOk();break;
   case "theme":ls.set("theme",b.dataset.v);applyTheme();render();if(document.querySelector('#layer [aria-label="Mes CAARUD"]'))drawCaarud();break;
@@ -5395,7 +5437,7 @@ document.addEventListener("click",async e=>{
   case "expShare":if(EXP&&EXP.blob){try{await navigator.share({files:[new File([EXP.blob],expFile("pdf"),{type:"application/pdf"})],title:EXP.titre})}catch(err){if(err&&err.name!=="AbortError")toast("Partage impossible : télécharge le PDF")}}break;
   case "expWa":if(EXP)window.open("https://wa.me/?text="+encodeURIComponent(expTxt()),"_blank","noopener");break;
   case "expMail":if(EXP)location.href="mailto:?subject="+encodeURIComponent("Stockaarud : "+EXP.titre)+"&body="+encodeURIComponent(expTxt());break;
-  case "closeLayer":stopScan();retS=null;$("#layer").innerHTML="";S.editProd=null;break;
+  case "closeLayer":stopScan();retS=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus();break;
   case "caarudSheet":if(window.SKB&&window.SKB.bases)drawCaarud();break;
   case "caarudGo":{const cur=window.SKB.bases().find(x=>x.cur);if(cur&&cur.ref===id){$("#layer").innerHTML="";break}
     if(S.queue.length&&navigator.onLine)await flush();window.SKB.switchBase(id);break}
