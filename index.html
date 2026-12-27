@@ -1214,6 +1214,7 @@ body.scan-on{overflow:hidden}
 .etqi{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:start;margin-top:14px}.etqi>svg{width:36px;height:36px;color:var(--accent);grid-row:span 2}
 .etqi h2{font-size:1.0625rem;margin:0}.etqi p{margin:2px 0 0}.etqi .row{grid-column:1/-1;gap:8px;flex-wrap:wrap;margin-top:8px}.etqi .btn{min-height:44px}
 @media (min-width:700px){.etqi{grid-template-columns:auto minmax(0,1fr) auto}.etqi .row{grid-column:3;grid-row:1/3;align-self:center;margin:0}}
+.etq-des{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 8px;cursor:pointer}.etq-des input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
 .ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -2328,19 +2329,29 @@ function etiqListe(){const ord=new Map(catDefs().map((c,i)=>[c.id,i]));
   L.sort((a,b)=>a.o-b.o||a.nom.localeCompare(b.nom,"fr"));
   for(const k of kitsActifs())L.push({id:"kit:"+k.id,nom:k.nom,cat:"Kit maison",col:"--brand-2",o:100});return L}
 const ETQ_COL={"--c1":[12,106,93],"--c2":[177,96,24],"--c3":[90,85,181],"--c4":[178,58,114],"--c5":[60,121,176],"--c6":[109,123,41],"--crit":[179,51,42],"--warn":[138,82,0],"--muted":[83,100,93],"--brand-2":[242,183,5]};
+/* Le dessin (ou la photo) du produit, en image pour le PDF. Un même dessin n'est préparé qu'une fois. */
+function etqImg(src,cover){return new Promise(ok=>{const im=new Image();im.onload=()=>{try{const N=300,cv=document.createElement("canvas");cv.width=cv.height=N;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,N,N);
+  if(cover){const k=N/Math.min(im.width,im.height),w=im.width*k,h=im.height*k;x.drawImage(im,(N-w)/2,(N-h)/2,w,h)}else x.drawImage(im,0,0,N,N);ok(cv.toDataURL("image/png"))}catch(e){ok(null)}};im.onerror=()=>ok(null);im.src=src})}
+const etqSvg=k=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 64 64">'+(ICONS[k]||ICONS.carton).s+'</svg>');
+async function etqDessins(L){const M=new Map(),par={};for(const e of L){const p=S.produits.get(e.id),k=p?(p.icone||guessIcon(p)):"kit";let u=p&&p.photo?await etqImg(p.photo,true):null,a="ph-"+e.id;
+  if(!u){a="ic-"+k;u=par[k]||(par[k]=await etqImg(etqSvg(k)))}if(u)M.set(e.id,{u,a})}return M}
 async function etiquettesPdf(){
   await loadJsPdf();if(typeof qrcode!=="function")throw new Error("qr");
   const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),L=etiqListe(),COLS=3,ROWS=7,LW=70,LH=42.3,TOP=(297-ROWS*LH)/2,QR=29,PAR=COLS*ROWS;
   const lat=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u202f\u00a0]/g," ").replace(/\u03bc/g,"\u00b5").replace(/[^\x20-\x7E\u00A1-\u00FF\u0152\u0153\u2013\u2014\u2026\u20AC]/g,"").replace(/ {2,}/g," ").trim();
   doc.setProperties({title:"Étiquettes QR"+((cfg().nomStructure||"").trim()?" · "+lat(cfg().nomStructure):""),creator:"Stockaarud"});
+  const DES=S.etqDes===false?new Map():await etqDessins(L),IC=14;
   L.forEach((e,i)=>{const k=i%PAR;if(i&&!k)doc.addPage();
     if(!k){doc.setDrawColor(200,208,204);doc.setLineWidth(0.1);doc.setLineDashPattern([1,1.6],0);for(let c=1;c<COLS;c++)doc.line(c*LW,0,c*LW,297);for(let r=0;r<=ROWS;r++)doc.line(0,TOP+r*LH,210,TOP+r*LH);doc.setLineDashPattern([],0)}
     const x0=(k%COLS)*LW,y0=TOP+Math.floor(k/COLS)*LH,qx=x0+6,qy=y0+(LH-QR)/2;
     const q=qrcode(0,"M");q.addData(scanUrl(e.id));q.make();const n=q.getModuleCount(),m=QR/n;doc.setFillColor(0,0,0);
     for(let r=0;r<n;r++){let c=0;while(c<n){if(!q.isDark(r,c)){c++;continue}let c2=c;while(c2<n&&q.isDark(r,c2))c2++;doc.rect(qx+c*m,qy+r*m,(c2-c)*m,m+0.03,"F");c=c2}}
-    const tx=qx+QR+3.5,tw=x0+LW-4.5-tx;let fs=10.5,T;doc.setFont("helvetica","bold");
-    for(;;){doc.setFontSize(fs);T=doc.splitTextToSize(lat(e.nom)||"Produit",tw);const mot=Math.max(...(lat(e.nom)||"Produit").split(/[\s-]+/).map(w=>doc.getTextWidth(w)));/* jamais de mot coupé en deux */if((T.length<=4&&mot<=tw)||fs<=7)break;fs-=0.5}
-    T=T.slice(0,5);const lh=fs*0.42,h=T.length*lh+4.4,ty=y0+(LH-h)/2+fs*0.3;
+    const tx=qx+QR+3.5,tw=x0+LW-4.5-tx,ds=DES.get(e.id);let fs=ds?11:10.5,T;doc.setFont("helvetica","bold");
+    /* « 1 ml », « 16 mm » : le chiffre ne quitte jamais son unité */
+    const nom=(lat(e.nom)||"Produit").replace(/(\d) (?=(?:ml|cl|l|mm|cm|m|\u00b5m|mg|g|G|ui|UI)(?![A-Za-z\u00C0-\u00FF]))/g,"$1\u00a0");
+    for(;;){doc.setFontSize(fs);T=doc.splitTextToSize(nom,tw);const mot=Math.max(...nom.split(/[ -]+/).map(w=>doc.getTextWidth(w)));/* jamais de mot coupé en deux */if((T.length<=(ds?3:4)&&mot<=tw)||fs<=7)break;fs-=0.5}
+    T=T.slice(0,5);const lh=fs*0.42,h=T.length*lh+4.4,dh=ds?IC+2.6:0,ty=y0+(LH-h-dh)/2+dh+fs*0.3;
+    if(ds){const dy=y0+(LH-h-dh)/2;doc.addImage(ds.u,"PNG",tx+0.9,dy+0.9,IC-1.8,IC-1.8,ds.a,"FAST");doc.setDrawColor(...(ETQ_COL[e.col]||ETQ_COL["--muted"]));doc.setLineWidth(0.55);doc.roundedRect(tx,dy,IC,IC,2.6,2.6,"S")}
     doc.setTextColor(20,32,29);doc.text(T,tx,ty,{lineHeightFactor:1.19});
     const cy=ty+(T.length-1)*lh+4.6;doc.setFillColor(...(ETQ_COL[e.col]||ETQ_COL["--muted"]));doc.circle(tx+1.05,cy-0.95,1.05,"F");
     doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(83,100,93);doc.text(doc.splitTextToSize(lat(e.cat),tw-3.4)[0]||"",tx+3.3,cy)});
@@ -2351,8 +2362,9 @@ function etqInvite(){if(plusOn("scan")||cfg().etqNon||(window.SKB&&window.SKB.lo
 function etiqPanel(){if(!plusOn("scan"))return "";const L=etiqListe(),n=L.length,pg=Math.max(1,Math.ceil(n/21)),ex=L[0];
   return '<div class="panel" style="margin-top:14px"><h2>Étiquettes QR</h2><p class="note">Un QR code par produit, à coller sur l\'étagère ou le carton.</p>'
    +'<ol class="etq"><li><b>Imprime la planche</b> : '+n+' étiquette'+(n>1?"s":"")+' sur '+pg+' page'+(pg>1?"s":"")+' A4, 21 par page.</li><li><b>Colle la feuille</b> près du stock, ou découpe les étiquettes pour les coller sur chaque étagère.</li><li><b>L\'équipe touche Scanner</b>, à côté de la recherche, et vise l\'étiquette : la fiche du produit s\'ouvre.</li></ol>'
-   +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="etqPdf"'+(n?'':' disabled')+'>Télécharger la planche (PDF)</button></div>'
-   +(ex?'<div class="etq-ex"><div class="etq-lab"><span class="etq-qr">'+qrSvgApp(scanUrl(ex.id))+'</span><span class="etq-tx"><b>'+esc(ex.nom)+'</b><small>'+esc(ex.cat)+'</small></span></div><p class="note" style="margin:0;flex:1 1 180px">Voici une étiquette. Pour essayer, scanne-la sur cet écran avec un téléphone.</p></div>':'')
+   +'<label class="etq-des"><input type="checkbox" id="etqDes"'+(S.etqDes===false?'':' checked')+'>Avec le dessin de chaque produit</label>'
+    +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="etqPdf"'+(n?'':' disabled')+'>Télécharger la planche (PDF)</button></div>'
+   +(ex?'<div class="etq-ex"><div class="etq-lab"><span class="etq-qr">'+qrSvgApp(scanUrl(ex.id))+'</span><span class="etq-tx">'+(S.etqDes===false?'':S.produits.get(ex.id)?badge(S.produits.get(ex.id)):'<span class="badge" style="--cat:var(--brand-2)">'+iconSvg("kit")+'</span>')+'<b>'+esc(ex.nom)+'</b><small>'+esc(ex.cat)+'</small></span></div><p class="note" style="margin:0;flex:1 1 180px">Voici une étiquette. Pour essayer, scanne-la sur cet écran avec un téléphone.</p></div>':'')
    +'<p class="note" style="margin-bottom:0">Sur des planches autocollantes de 21 étiquettes (70 × 42,3 mm), imprime en taille réelle, sans « ajuster à la page ».</p>'
    +(scanOn()?'':'<p class="note" style="margin-bottom:0">Le bouton Scanner apparaît sur les téléphones et les tablettes, pas sur cet ordinateur.</p>')+'</div>'}
 let scanStream=null,scanRaf=0;
@@ -5204,6 +5216,7 @@ document.addEventListener("change",async e=>{
   if(t.dataset&&t.dataset.asal){const m={...(cfg().asaLieu||{})};m[t.dataset.asal]=t.value;await saveConfig({asaLieu:m})}
   if(t.dataset&&t.dataset.asa&&t.tagName==="SELECT")asaSave(t.dataset.asa,t.value);
   if(t.id==="asaImp"&&t.files&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||typeof d.valeurs!=="object")throw 0;const y=num(d.annee,asaYear()),c=cfg(),all={...(c.asaRep||{})};all[y]={...(all[y]||{}),...d.valeurs};await saveConfig({asaRep:all});S.asayr=y;toast(Object.keys(d.valeurs).length+" cases importées pour "+y)}catch(e){toast("Fichier non reconnu")}t.value=""}
+  if(t.id==="etqDes"){S.etqDes=t.checked;render();return}
   if(t.dataset&&t.dataset.plus){const k=t.dataset.plus,P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P[k]=t.checked;await saveConfig(k==="scan"?{plus:P,etqNon:true}:{plus:P});const n=(PLUS_F.find(x=>x[0]===k)||[])[1];toast(t.checked?n+" : allumé, la rubrique est dans les Réglages":n+" : éteint, rien n\'est effacé")}
   if(t.id==="chartProd"){S.chartProd=t.value;render()}
   if(t.id==="jfT"||t.id==="jfP"||t.id==="jfD"){S.jf[{jfT:"ty",jfP:"p",jfD:"per"}[t.id]]=t.value;S.jf.n=120;render()}
