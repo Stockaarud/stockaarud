@@ -1171,11 +1171,18 @@ body.scan-on{overflow:hidden}
 #scan{--v:min(70vw,42vh,320px);position:fixed;inset:0;z-index:45;overflow:hidden;background:#0b0f0d;color:#fff;animation:fadeIn .16s ease both;font-family:var(--body)}
 #scan[hidden]{display:none}
 /* un produit est ouvert : la caméra reste derrière sa fiche, sans coupure ni clignotement */
-#scan.att{z-index:35}#scan.att .scn-top,#scan.att .scn-bas{visibility:hidden}#scan.out{animation:fadeOut .15s ease both;pointer-events:none}
+#scan.att{z-index:35}#scan.att .scn-top,#scan.att .scn-bas,#scan.att .scn-fait{visibility:hidden}#scan.out{animation:fadeOut .15s ease both;pointer-events:none}
 #scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #scan :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .scn-top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
 .scn-top b{font-family:var(--display);font-size:1.125rem;text-shadow:0 1px 8px rgb(0 0 0/.9)}
+.scn-t{display:grid;gap:1px;min-width:0}.scn-act{display:flex;align-items:center;gap:7px;font-size:0.9375rem;font-weight:700;text-shadow:0 1px 8px rgb(0 0 0/.9);min-width:0}.scn-act[hidden]{display:none}
+.scn-act::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
+.scn-fait{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;color:#fff;font-size:0.9375rem;text-shadow:0 1px 8px rgb(0 0 0/.9)}.scn-fait[hidden]{display:none}
+.scn-pile{display:flex}.scn-f+.scn-f{margin-left:-10px}.scn-f{display:block;color:#14201d;text-shadow:none}.scn-f .badge{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 2px #0b0f0d}
+@media (prefers-reduced-motion:no-preference){.scn-f.neuf{animation:scnPile .5s .12s cubic-bezier(.2,.9,.25,1.12) both}}
+@keyframes scnPile{from{transform:translate(110px,230px) scale(1.7)}}
+.scn-outils{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .scn-fin{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#14201d;font:inherit;font-weight:700;cursor:pointer}
 .scn-vis{position:absolute;z-index:1;left:50%;top:47%;width:var(--v);height:var(--v);transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 200vmax rgb(8 14 11/.62)}
 .scn-vis i{position:absolute;width:40px;height:40px;border:5px solid #f2b705;transition:border-color .12s}
@@ -2177,7 +2184,7 @@ let MES_MEM=[];
 function mesGet(){if(!LSOK)return MES_MEM.filter(e=>new Date(e.t).toISOString().slice(0,10)===today());const v=ls.get(mesKey(),[]);return Array.isArray(v)?v:[]}
 function mesSet(a){if(LSOK)ls.set(mesKey(),a);else MES_MEM=a}
 function mesAdd(e){const a=mesGet();a.push(e);mesSet(a);try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith(NS+"mes:")&&k!==NS+mesKey())localStorage.removeItem(k)}}catch(_){}}
-function mesDel(id){mesSet(mesGet().filter(e=>e.id!==id))}
+function mesDel(id){mesSet(mesGet().filter(e=>e.id!==id));if(SCN.on)scanFait()}
 function livraisonsEquipe(){const enc=S.cmds.filter(enAttente);if(!enc.length)return "";
   return '<details class="recap livr"'+dk("livr",false)+'><summary><b>Une livraison est arrivée ?</b><span class="note">'+enc.length+' commande'+(enc.length>1?"s":"")+' en attente</span></summary><p class="note" style="margin:6px 0 4px">Touche le produit livré et indique ce qui est arrivé. Le stock est mis à jour tout de suite.</p>'
    +enc.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},rest=Math.max(0,c.qte-recuOf(c));return '<div class="ri">'+(p.id?badge(p):'')+'<span class="rn"><b>'+esc(p.nom)+'</b><small>commandé le '+fmtDate(c.t)+' · attendu '+esc(fmtQ(p,rest))+'</small></span><button class="btn small primary" data-act="recevoir" data-id="'+esc(c.id)+'">Arrivé</button></div>'}).join("")+'</details>'}
@@ -2297,18 +2304,27 @@ function scanPre(){if(SCN.pre||!scanOn())return;SCN.pre=1;(window.requestIdleCal
 const SCN_VISE="Vise le QR code de l'étiquette.",SCN_SUITE="Scanne le produit suivant, ou touche Terminé.";
 function scanMsg(t,warn){const m=SCN.el&&SCN.el.querySelector(".scn-msg");if(!m)return;m.textContent=t;m.classList.toggle("warn",!!warn)}
 function scanEl(){if(SCN.el)return SCN.el;const el=SCN.el=document.createElement("div");el.id="scan";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Scanner une étiquette");
-  el.innerHTML='<video muted playsinline autoplay aria-hidden="true"></video><div class="scn-top"><b>Scanner une étiquette</b><button type="button" class="scn-fin" data-act="scanClose">Terminé</button></div><div class="scn-vis" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scn-bas"><p class="scn-msg" role="status" aria-live="polite"></p><button type="button" class="scn-lamp" data-act="scanTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 6v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9z"/><path d="M12 12.5v2.5"/></svg>Lampe</button></div>';
+  el.innerHTML='<video muted playsinline autoplay aria-hidden="true"></video><div class="scn-top"><div class="scn-t"><b></b><span class="scn-act"></span></div><button type="button" class="scn-fin" data-act="scanClose">Terminé</button></div><div class="scn-fait" hidden><span class="scn-pile" aria-hidden="true"></span><b></b></div><div class="scn-vis" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scn-bas"><p class="scn-msg" role="status" aria-live="polite"></p><div class="scn-outils"><button type="button" class="scn-lamp" data-act="scanTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 6v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9z"/><path d="M12 12.5v2.5"/></svg>Lampe</button><button type="button" class="scn-lamp" data-act="scanNom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Chercher par le nom</button></div></div>';
   document.body.appendChild(el);return el}
+/* En haut du scanner : pour quelle activité on prend, et ce qui est déjà noté depuis qu'il est ouvert */
+function scanTete(){const el=SCN.el;if(!el)return;const a=S.activite,sp={__dep:"prêt ou don à une asso",__trans:"transfert depuis "+lieuNom(S.lieu),__perte:"perte ou casse"};
+  el.querySelector(".scn-t b").textContent=SCN.ram?"Ce qui revient au stock":"Scanner une étiquette";
+  const z=el.querySelector(".scn-act");z.textContent=SCN.ram?"":sp[a]||(a?"pour "+actNom(a):"l'activité se choisit après");z.style.setProperty("--c",a&&!SCN.ram?actColor(a):"transparent");z.hidden=SCN.ram}
+function scanFait(){const el=SCN.el;if(!el||!SCN.on)return;const L=SCN.ram?[]:mesGet().filter(e=>e.t>=SCN.t0),z=el.querySelector(".scn-fait"),vu=SCN.vus||(SCN.vus=new Set());z.hidden=!L.length;if(!L.length)return;
+  z.firstElementChild.innerHTML=L.slice(-5).map(e=>{const p=S.produits.get(e.prod),n=!vu.has(e.id);vu.add(e.id);return '<span class="scn-f'+(n?' neuf':'')+'">'+(p?badge(p):'<span class="badge" style="--cat:var(--brand-2)">'+iconSvg("kit")+'</span>')+'</span>'}).join("");
+  z.lastElementChild.textContent=L.length+(L.length>1?" sorties notées":" sortie notée")}
+/* Étiquette abîmée ou absente : on passe à la recherche sans détour */
+function scanNom(){const ram=SCN.ram;scanClose();const q=document.getElementById(ram?"ramS":"q");if(q){try{q.focus({preventScroll:true})}catch(e){}q.scrollIntoView({block:"center",behavior:"smooth"})}}
 function scanInert(v){for(const e of [document.getElementById("app"),document.querySelector("header.top")])if(e)e.inert=v}
 function scanIdle(){clearTimeout(SCN.idle);SCN.idle=setTimeout(()=>{if(SCN.on&&!SCN.wait){scanClose();toast("Scanner fermé : touche Scanner pour reprendre")}},60000)}
-function scanShow(suite){const el=scanEl();clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);SCN.wait=false;SCN.seenT=Date.now();el.classList.remove("ok","att","out");el.inert=false;el.hidden=false;document.body.classList.add("scan-on");scanInert(true);
+function scanShow(suite){const el=scanEl();scanTete();scanFait();SCN.showT=Date.now();clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);SCN.wait=false;SCN.seenT=Date.now();el.classList.remove("ok","att","out");el.inert=false;el.hidden=false;document.body.classList.add("scan-on");scanInert(true);
   scanMsg(suite?SCN_SUITE:SCN_VISE);scanIdle();
   if(SCN.stream)scanLoop();else scanCam();
   setTimeout(()=>{const b=el.querySelector(".scn-fin");if(b&&!el.hidden)try{b.focus({preventScroll:true})}catch(e){}},30)}
 function scanHide(){const el=SCN.el;if(el){const fin=()=>{if(!SCN.on){scanStopCam();el.hidden=true;el.classList.remove("out","att","ok");el.inert=false}};if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector("#layer [role=dialog]"))fin();else{el.classList.add("out");setTimeout(fin,150)}}document.body.classList.remove("scan-on");if(!document.querySelector("#layer [role=dialog]"))scanInert(false);clearTimeout(SCN.idle);if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}}
 function scanStopCam(){SCN.gen++;if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}if(SCN.stream){SCN.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});SCN.stream=null}
-  const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector(".scn-lamp");if(l){l.hidden=true;l.setAttribute("aria-pressed","false")}}
-function scanOpen(ram){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.ram=ram===true;document.getElementById("layer").inert=SCN.ram;SCN.last="";SCN.n=0;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
+  const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector('[data-act="scanTorch"]');if(l){l.hidden=true;l.setAttribute("aria-pressed","false")}}
+function scanOpen(ram){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.ram=ram===true;document.getElementById("layer").inert=SCN.ram;SCN.last="";SCN.n=0;SCN.t0=Date.now();SCN.vus=null;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
 function scanClose(pop){if(!SCN.on)return;SCN.on=false;const ram=SCN.ram;SCN.ram=false;document.getElementById("layer").inert=false;SCN.wait=false;clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);scanHide();if(SCN.obs){SCN.obs.disconnect();SCN.obs=null}
   if(!pop)try{if(history.state&&history.state.stk==="scan"){if(ram)histSkip=true;history.back()}}catch(e){}
   const f=document.querySelector('#app [data-act="scanOpen"]');if(f&&!document.querySelector("#layer [role=dialog]"))try{f.focus({preventScroll:true})}catch(e){}}
@@ -2325,7 +2341,7 @@ async function scanCam(){const g=++SCN.gen,el=scanEl(),v=el.querySelector("video
     SCN.stream=st;v.srcObject=st;try{await v.play()}catch(_){}
     if(lib&&!(await lib))throw new Error("nolib");
     if(g!==SCN.gen||!SCN.on)return;
-    try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};el.querySelector(".scn-lamp").hidden=!cp.torch}catch(_){}
+    try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};el.querySelector('[data-act="scanTorch"]').hidden=!cp.torch}catch(_){}
     if(!SCN.wait){scanMsg(SCN.n?SCN_SUITE:SCN_VISE);scanLoop()}
   }catch(e){if(g!==SCN.gen)return;scanStopCam();const nm=e&&e.name||"",ms=e&&e.message||"";
     scanMsg(nm==="NotAllowedError"||nm==="SecurityError"?"L'appareil photo est refusé. Donne l'accès à Stockaarud dans les réglages du téléphone, ou cherche le produit par son nom.":ms==="nolib"?"Le lecteur de QR code n'a pas pu se charger. Reconnecte-toi une fois au réseau, ou cherche le produit par son nom.":ms==="nocam"||/NotFound|Overconstrained/.test(nm)?"Pas d'appareil photo ici : cherche le produit par son nom.":"Impossible d'ouvrir l'appareil photo ici : cherche le produit par son nom.",true)}}
@@ -2357,7 +2373,10 @@ function scanLoop(){if(SCN.raf||!SCN.el)return;SCN.off=0;const v=SCN.el.querySel
   SCN.raf=requestAnimationFrame(step)}
 function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
   /* la même étiquette est restée devant l'objectif : on attend qu'elle sorte du cadre avant de la reprendre */
-  if(txt===SCN.last&&now-SCN.seenT<1500){SCN.seenT=now;return}
+  if(txt===SCN.last&&now-SCN.seenT<1500){SCN.seenT=now;
+    /* on le dit, sinon on croit que le scanner ne répond plus */
+    if(SCN.n&&now-SCN.showT>1600){const d=prodDeCode(txt),p=d&&S.produits.get(d);if(d){scanMsg((p?p.nom:"Ce kit")+" : déjà scanné. Vise un autre carton.");clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN_SUITE)},1200)}}
+    return}
   SCN.last=txt;SCN.seenT=now;const id=prodDeCode(txt);
   if(!id){try{navigator.vibrate&&navigator.vibrate([18,70,18])}catch(e){}scanMsg("Cette étiquette ne correspond à aucun produit de ce CAARUD.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN.n?SCN_SUITE:SCN_VISE)},3200);scanIdle();return}
   if(SCN.ram&&!ramActs(id).length){scanMsg("Ce produit n'est pas sorti ces "+RAM_J+" derniers jours : rien à ramener.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN_VISE)},3200);scanIdle();return}
@@ -5506,6 +5525,7 @@ document.addEventListener("click",async e=>{
   case "pickKit":openKit(id);break;
   case "scanOpen":scanOpen();break;
   case "scanClose":scanClose();break;
+  case "scanNom":scanNom();break;
   case "scanTorch":scanTorch(b);break;
   case "etqOui":{const P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P.scan=true;await saveConfig({plus:P,etqNon:true});regVa("Étiquettes QR");setTimeout(()=>toast("Scanner activé pour toute l'équipe"),500);break}
   case "etqNon":await saveConfig({etqNon:true});toast("D'accord. Tu peux l'activer plus tard : Réglages, Fonctions en plus",()=>saveConfig({etqNon:false}));break;
