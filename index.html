@@ -1163,6 +1163,40 @@ html[data-vt=m]::view-transition-old(page),html[data-vt=m]::view-transition-new(
 .btn.small[data-act="xSwap"]{min-height:44px}
 button.link[data-act="pvRow"]{position:relative}button.link[data-act="pvRow"]::after{content:"";position:absolute;inset:-12px -6px}
 @media (pointer:coarse){input[type=range]{min-height:44px}}
+/* Scanner une étiquette QR (équipe) et planche d'étiquettes (réglages) */
+.qrow{display:flex;gap:8px;align-items:stretch}.qrow .search{flex:1;min-width:0}
+.scanb{flex:none;width:52px;min-height:48px;border:1.5px solid var(--field);border-radius:var(--r);background:var(--surface);color:var(--accent);display:grid;place-items:center;cursor:pointer;padding:0}
+.scanb svg{width:26px;height:26px}.scanb:active{background:var(--accent-soft)}
+body.scan-on{overflow:hidden}
+#scan{--v:min(70vw,42vh,320px);position:fixed;inset:0;z-index:45;overflow:hidden;background:#0b0f0d;color:#fff;animation:fadeIn .16s ease both;font-family:var(--body)}
+#scan[hidden]{display:none}
+/* un produit est ouvert : la caméra reste derrière sa fiche, sans coupure ni clignotement */
+#scan.att{z-index:35}#scan.att .scn-top,#scan.att .scn-bas{visibility:hidden}#scan.out{animation:fadeOut .15s ease both;pointer-events:none}
+#scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#scan :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.scn-top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+.scn-top b{font-family:var(--display);font-size:1.125rem;text-shadow:0 1px 8px rgb(0 0 0/.9)}
+.scn-fin{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#14201d;font:inherit;font-weight:700;cursor:pointer}
+.scn-vis{position:absolute;z-index:1;left:50%;top:47%;width:var(--v);height:var(--v);transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 200vmax rgb(8 14 11/.62)}
+.scn-vis i{position:absolute;width:40px;height:40px;border:5px solid #f2b705;transition:border-color .12s}
+.scn-vis i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:28px 0 0 0}
+.scn-vis i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 28px 0 0}
+.scn-vis i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 28px}
+.scn-vis i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 28px 0}
+#scan.ok .scn-vis i{border-color:#2f9e44}
+.scn-bas{position:absolute;z-index:2;left:16px;right:16px;top:calc(47% + var(--v)/2 + 18px);display:grid;justify-items:center;gap:12px}
+.scn-msg{margin:0;max-width:32ch;text-align:center;font-size:1rem;font-weight:700;line-height:1.35;background:rgb(8 14 11/.86);border-radius:14px;padding:10px 16px}
+.scn-msg:empty{visibility:hidden}.scn-msg.warn{background:#fff;color:#14201d;max-width:36ch}
+.scn-lamp{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid rgb(255 255 255/.8);background:rgb(8 14 11/.7);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.scn-lamp[hidden]{display:none}.scn-lamp svg{width:20px;height:20px}
+.scn-lamp[aria-pressed="true"]{background:#f2b705;border-color:#f2b705;color:#14201d}
+@media (orientation:landscape) and (max-height:520px){#scan{--v:min(40vw,46vh)}.scn-bas{gap:8px}}
+@media (prefers-reduced-motion:reduce){#scan{animation:none}.scn-vis i{transition:none}}
+.etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
+.etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.etq-lab{display:flex;gap:10px;align-items:center;background:#fff;color:#14201d;border:1.5px dashed var(--field);border-radius:8px;padding:8px 12px 8px 8px;width:min(100%,270px)}
+.etq-qr{flex:none;width:108px;height:108px}.etq-qr svg{display:block;width:100%;height:100%}
+.etq-tx{display:grid;gap:3px;min-width:0}.etq-tx b{font-size:1rem;line-height:1.2}.etq-tx small{color:#53645d;font-size:.8125rem}
 </style>
 </head>
 <body>
@@ -1704,8 +1738,8 @@ async function start(){
   let got=0;const need=4;const timer=setTimeout(()=>{if(S.dbState==="loading"){S.dbState="slow";render()}},10000);
   const ok=snap=>{if(!snap.metadata.fromCache&&++got>=need){S.dbState="ok";clearTimeout(timer)}};
   const err=e=>{clearTimeout(timer);S.dbState="error";render()};
-  db.doc("config/main").onSnapshot(s=>{S.cfgExists=s.exists;S.config=s.exists?cleanCfg({...DEF_CONFIG,...s.data()}):null;if(!s.metadata.fromCache)ok(s);render()},err);
-  db.collection("produits").onSnapshot(q=>{S.produits=new Map(q.docs.map(d=>[d.id,cleanDoc({...d.data(),id:d.id})]));ok(q);render()},err);
+  db.doc("config/main").onSnapshot(s=>{S.cfgExists=s.exists;S.config=s.exists?cleanCfg({...DEF_CONFIG,...s.data()}):null;if(!s.metadata.fromCache)ok(s);render();deepGo()},err);
+  db.collection("produits").onSnapshot(q=>{S.produits=new Map(q.docs.map(d=>[d.id,cleanDoc({...d.data(),id:d.id})]));ok(q);render();deepGo()},err);
   db.collection("mouvements").onSnapshot(q=>{{const A=q.docs.map(d=>(cleanDoc({...d.data(),id:d.id})));S.mvts=A.filter(m=>!TERRAIN.has(m.type));S.terrain=A.filter(m=>TERRAIN.has(m.type))}ok(q);render();flush()},err);
   db.collection("commandes").onSnapshot(q=>{S.cmds=q.docs.map(d=>(cleanDoc({...d.data(),id:d.id}))).sort((a,b)=>b.t-a.t);ok(q);render()},err);
   if(S.isAdmin)db.doc("secret/coordo").onSnapshot(sn=>{S.secret=sn.exists?sn.data():null;S.secretLoaded=true;render()},()=>{S.secretLoaded=true;render()});else S.secretLoaded=true;
@@ -1914,7 +1948,7 @@ function viewEquipe(st){
   let ps=prodsActifs().filter(p=>matches(p,S.query));
   ps.sort((a,b)=>(freq[b.id]||0)-(freq[a.id]||0)||a.nom.localeCompare(b.nom,"fr"));
   h+='<div class="quoi'+(S.activite?'':' attente')+'">';
-  h+='<div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="label" role="heading" aria-level="2" style="margin:0"><span class="stepn">2</span>Quoi ?</div></div><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Chercher : paille, capotes, nalox…" value="'+esc(S.query)+'" aria-label="Chercher un produit"></div>';
+  h+='<div class="row" style="justify-content:space-between;margin:18px 0 8px"><div class="label" role="heading" aria-level="2" style="margin:0"><span class="stepn">2</span>Quoi ?</div></div><div class="qrow"><div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" inputmode="search" autocomplete="off" placeholder="Chercher : paille, capotes, nalox…" value="'+esc(S.query)+'" aria-label="Chercher un produit"></div>'+(scanOn()?'<button type="button" class="scanb" data-act="scanOpen" aria-label="Scanner une étiquette" title="Scanner une étiquette">'+SCAN_ICO+'</button>':'')+'</div>';scanPre();
   const MJ=new Map();for(const e of mesGet()){if(new Date(e.t).toISOString().slice(0,10)!==today())continue;MJ.set(e.prod,(MJ.get(e.prod)||0)+1)}
   const tile=p=>{const s=st[p.id],sl=s.byLieu[S.lieu]||0,DB=doneBits(p.id),nj=MJ.get(p.id)||0,nc=!s.vu&&sl<=0;/* jamais compté ni reçu : ni « épuisé » ni rouge, juste « pas compté » */return '<button class="tile'+(nc||(sl>0&&s.etat!=="crit"&&s.etat!=="warn")?" calm":"")+(nj?" deja":"")+DB.c+'" style="--cat:var('+(CATCOL[catOf(p)]||"--muted")+')'+DB.v+'" data-act="pick" data-id="'+esc(p.id)+'"'+(nj?' aria-description="Déjà noté aujourd\'hui"':'')+'>'+badge(p)+(nj?'<span class="dj" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>noté</span>':'')+'<span class="sq" aria-hidden="true"><span class="dot '+(nc?"":sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(nc?'<b style="font-weight:600;color:var(--muted)">pas compté</b>':sl<=0?'<b style="color:var(--crit)">épuisé</b>':s.etat==="crit"||s.etat==="warn"?'<b style="color:var(--'+s.etat+')">'+(s.etat==="crit"?"bas · ":"")+esc(fmtQ(p,sl,1))+'</b>':'<b style="font-weight:600">'+esc(fmtQ(p,sl,1))+'</b>')+'</span><span class="nm">'+esc(p.nom)+'</span><span class="st"><span class="dot '+(nc?"":sl<=0?"crit":s.etat==="mute"?"":s.etat==="good"?"ok":s.etat)+'"></span>'+(nc?'Pas encore compté':sl<=0?'<b style="color:var(--crit)">Stock épuisé</b>':(s.etat==="crit"?'<b style="color:var(--crit)">stock bas</b>, ':s.etat==="warn"?'<b style="color:var(--warn)">à surveiller</b>, ':"")+'reste '+esc(fmtQ(p,sl)))+'</span>'+DB.o+'</button>'};
   const grid=a=>'<div class="grid">'+a.map(tile).join("")+'</div>';
@@ -2010,7 +2044,7 @@ let histOpen=false,histSkip=false;
 window.addEventListener("popstate",()=>{if(histSkip){histSkip=false;return}if(!document.querySelector("#layer [role=dialog]"))return;histOpen=false;S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else{stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
 new MutationObserver(()=>{const has=!!document.querySelector("#layer [role=dialog]");
   if(has&&!histOpen){histOpen=true;try{history.pushState({stk:"layer"},"")}catch(e){}}else if(!has&&histOpen){histOpen=false;try{if(history.state&&history.state.stk==="layer"){histSkip=true;history.back()}}catch(e){}}document.body.style.overflow=has?"hidden":"";$("#app").inert=has;const hd=document.querySelector("header.top");if(hd)hd.inert=has}).observe(document.getElementById("layer"),{childList:true});
-document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else if(document.querySelector("#layer [role=dialog]")){stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(SCN.on&&!SCN.wait){scanClose();return}S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else if(document.querySelector("#layer [role=dialog]")){stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
 function drawSheet(){
   const L=$("#layer");if(!sheet){L.innerHTML="";return}
   const first=!sheet._shown;sheet._shown=true;
@@ -2085,6 +2119,138 @@ function livraisonsEquipe(){const enc=S.cmds.filter(enAttente);if(!enc.length)re
    +enc.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},rest=Math.max(0,c.qte-recuOf(c));return '<div class="ri">'+(p.id?badge(p):'')+'<span class="rn"><b>'+esc(p.nom)+'</b><small>commandé le '+fmtDate(c.t)+' · attendu '+esc(fmtQ(p,rest))+'</small></span><button class="btn small primary" data-act="recevoir" data-id="'+esc(c.id)+'">Arrivé</button></div>'}).join("")+'</details>'}
 /* Retour de matériel : on réduit la sortie d'origine, le stock et les statistiques restent justes */
 let retS=null;
+/* ---------- Étiquettes QR ----------
+   Le responsable imprime une planche : un QR code par produit, à coller sur l'étagère ou le carton.
+   L'équipe touche Scanner et vise l'étiquette : la fiche du produit s'ouvre. L'appareil photo reste allumé
+   entre deux produits, pour enchaîner sans attendre. Rien ne clignote. */
+const SCN={el:null,stream:null,det:null,raf:0,on:false,wait:false,gen:0,last:"",seenT:0,tq:0,cv:null,cx:null,obs:null,idle:0,sleep:0,msgT:0,n:0,res:560,ms:0,pre:0,z:0,off:0};
+const SCAN_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8.2" y="8.2" width="3" height="3" rx=".5"/><rect x="12.8" y="8.2" width="3" height="3" rx=".5"/><rect x="8.2" y="12.8" width="3" height="3" rx=".5"/><path d="M13.3 13.3h2.4v2.4"/></svg>';
+const scanCan=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+/* sur un ordinateur sans écran tactile, le bouton ne servirait à rien */
+const scanOn=()=>plusOn("scan")&&scanCan()&&matchMedia("(any-pointer:coarse)").matches;
+/* Ce que porte une étiquette : l'adresse de l'appli suivie de #p= et de l'identifiant du produit. Lue par le bouton Scanner, ou par l'appareil photo du téléphone, qui ouvre alors l'appli sur le produit. */
+function scanUrl(id){return location.origin+location.pathname.replace(/[^/]*$/,"")+"#p="+String(id).replace(/[^A-Za-z0-9\-_.~:]/g,encodeURIComponent)}
+/* Ce que dit un QR code → l'identifiant d'un produit (ou d'un kit) de ce CAARUD, sinon null */
+function prodDeCode(txt){txt=String(txt||"").trim();const m=/[#?&]p=([^&#\s]+)/.exec(txt);let id=m?m[1]:txt.length<=80?txt:"";if(!id)return null;try{id=decodeURIComponent(id)}catch(e){}
+  if(id.startsWith("kit:"))return kitsActifs().some(k=>k.id===id.slice(4))?id:null;
+  const p=S.produits.get(id);return p&&p.actif!==false?id:null}
+/* Sans lecteur intégré au navigateur (iPhone), on charge le nôtre à l'avance, pour qu'il soit là même sans réseau dans le garage */
+function scanPre(){if(SCN.pre||!scanOn())return;SCN.pre=1;(window.requestIdleCallback||(f=>setTimeout(f,1500)))(()=>{("BarcodeDetector" in window?BarcodeDetector.getSupportedFormats().then(f=>f.includes("qr_code"),()=>false):Promise.resolve(false)).then(ok=>{if(!ok)loadJsQR().catch(()=>{})})})}
+const SCN_VISE="Vise le QR code de l'étiquette.",SCN_SUITE="Scanne le produit suivant, ou touche Terminé.";
+function scanMsg(t,warn){const m=SCN.el&&SCN.el.querySelector(".scn-msg");if(!m)return;m.textContent=t;m.classList.toggle("warn",!!warn)}
+function scanEl(){if(SCN.el)return SCN.el;const el=SCN.el=document.createElement("div");el.id="scan";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Scanner une étiquette");
+  el.innerHTML='<video muted playsinline autoplay aria-hidden="true"></video><div class="scn-top"><b>Scanner une étiquette</b><button type="button" class="scn-fin" data-act="scanClose">Terminé</button></div><div class="scn-vis" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scn-bas"><p class="scn-msg" role="status" aria-live="polite"></p><button type="button" class="scn-lamp" data-act="scanTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 6v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9z"/><path d="M12 12.5v2.5"/></svg>Lampe</button></div>';
+  document.body.appendChild(el);return el}
+function scanInert(v){for(const e of [document.getElementById("app"),document.querySelector("header.top")])if(e)e.inert=v}
+function scanIdle(){clearTimeout(SCN.idle);SCN.idle=setTimeout(()=>{if(SCN.on&&!SCN.wait){scanClose();toast("Scanner fermé : touche Scanner pour reprendre")}},60000)}
+function scanShow(suite){const el=scanEl();clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);SCN.wait=false;SCN.seenT=Date.now();el.classList.remove("ok","att","out");el.inert=false;el.hidden=false;document.body.classList.add("scan-on");scanInert(true);
+  scanMsg(suite?SCN_SUITE:SCN_VISE);scanIdle();
+  if(SCN.stream)scanLoop();else scanCam();
+  setTimeout(()=>{const b=el.querySelector(".scn-fin");if(b&&!el.hidden)try{b.focus({preventScroll:true})}catch(e){}},30)}
+function scanHide(){const el=SCN.el;if(el){const fin=()=>{if(!SCN.on){scanStopCam();el.hidden=true;el.classList.remove("out","att","ok");el.inert=false}};if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector("#layer [role=dialog]"))fin();else{el.classList.add("out");setTimeout(fin,150)}}document.body.classList.remove("scan-on");if(!document.querySelector("#layer [role=dialog]"))scanInert(false);clearTimeout(SCN.idle);if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}}
+function scanStopCam(){SCN.gen++;if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}if(SCN.stream){SCN.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});SCN.stream=null}
+  const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector(".scn-lamp");if(l){l.hidden=true;l.setAttribute("aria-pressed","false")}}
+function scanOpen(){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.last="";SCN.n=0;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
+function scanClose(pop){if(!SCN.on)return;SCN.on=false;SCN.wait=false;clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);scanHide();if(SCN.obs){SCN.obs.disconnect();SCN.obs=null}
+  if(!pop)try{if(history.state&&history.state.stk==="scan")history.back()}catch(e){}
+  const f=document.querySelector('#app [data-act="scanOpen"]');if(f&&!document.querySelector("#layer [role=dialog]"))try{f.focus({preventScroll:true})}catch(e){}}
+/* Retour du téléphone : ferme le scanner au lieu de quitter l'appli */
+addEventListener("popstate",()=>{if(SCN.on&&!(history.state&&(history.state.stk==="scan"||history.state.stk==="layer")))scanClose(true)});
+document.addEventListener("visibilitychange",()=>{if(!SCN.on)return;if(document.hidden){clearTimeout(SCN.sleep);scanStopCam()}else if(!SCN.wait&&!SCN.stream)scanCam()});
+async function scanCam(){const g=++SCN.gen,el=scanEl(),v=el.querySelector("video");scanMsg("Ouverture de l'appareil photo…");
+  try{
+    if(!scanCan())throw new Error("nocam");
+    if(SCN.det===null){let d=false;try{if("BarcodeDetector" in window&&(await BarcodeDetector.getSupportedFormats()).includes("qr_code"))d=new BarcodeDetector({formats:["qr_code"]})}catch(_){}SCN.det=d}
+    const lib=SCN.det?null:loadJsQR().then(()=>true,()=>false);
+    const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:1280},height:{ideal:720}},audio:false});
+    if(g!==SCN.gen||!SCN.on){st.getTracks().forEach(t=>t.stop());return}
+    SCN.stream=st;v.srcObject=st;try{await v.play()}catch(_){}
+    if(lib&&!(await lib))throw new Error("nolib");
+    if(g!==SCN.gen||!SCN.on)return;
+    try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};el.querySelector(".scn-lamp").hidden=!cp.torch}catch(_){}
+    if(!SCN.wait){scanMsg(SCN.n?SCN_SUITE:SCN_VISE);scanLoop()}
+  }catch(e){if(g!==SCN.gen)return;scanStopCam();const nm=e&&e.name||"",ms=e&&e.message||"";
+    scanMsg(nm==="NotAllowedError"||nm==="SecurityError"?"L'appareil photo est refusé. Donne l'accès à Stockaarud dans les réglages du téléphone, ou cherche le produit par son nom.":ms==="nolib"?"Le lecteur de QR code n'a pas pu se charger. Reconnecte-toi une fois au réseau, ou cherche le produit par son nom.":ms==="nocam"||/NotFound|Overconstrained/.test(nm)?"Pas d'appareil photo ici : cherche le produit par son nom.":"Impossible d'ouvrir l'appareil photo ici : cherche le produit par son nom.",true)}}
+/* Le cadre de visée, en pixels de la vidéo (l'image est recadrée pour remplir l'écran) */
+function scanCadre(v){const R=v.getBoundingClientRect(),q=SCN.el.querySelector(".scn-vis").getBoundingClientRect(),k=Math.max(R.width/v.videoWidth,R.height/v.videoHeight)||1;
+  return {x:v.videoWidth/2+(q.left+q.width/2-R.left-R.width/2)/k,y:v.videoHeight/2+(q.top+q.height/2-R.top-R.height/2)/k,s:q.width/k}}
+/* Sur une planche, plusieurs QR codes sont dans l'image : on ne prend que celui que vise le centre du cadre, jamais son voisin */
+const scanVise=(x,y,t,C)=>Math.abs(x-C.x)<=.7*t&&Math.abs(y-C.y)<=.7*t;
+function scanACote(){if(++SCN.off===4)scanMsg("Place un seul QR code au centre du cadre.")}
+const SCN_Z=[1.2,.75,.48];
+function scanJs(v){const vw=v.videoWidth,vh=v.videoHeight,C=scanCadre(v),z=SCN_Z[SCN.z%SCN_Z.length],side=Math.max(80,Math.min(C.s*z,vw,vh)),n=Math.round(Math.min(SCN.res,Math.max(320,side))),c=SCN.cv||(SCN.cv=document.createElement("canvas"));
+  if(!SCN.cx)SCN.cx=c.getContext("2d",{willReadFrequently:true});if(c.width!==n)c.width=c.height=n;
+  const sx=Math.min(vw-side,Math.max(0,C.x-side/2)),sy=Math.min(vh-side,Math.max(0,C.y-side/2)),t0=performance.now();SCN.cx.drawImage(v,sx,sy,side,side,0,0,n,n);let r=null;
+  try{r=window.jsQR(SCN.cx.getImageData(0,0,n,n).data,n,n,{inversionAttempts:"dontInvert"})}catch(e){}
+  const dt=performance.now()-t0;SCN.ms=SCN.ms?SCN.ms*.8+dt*.2:dt;if(SCN.ms>90&&SCN.res>380){SCN.res=Math.max(380,Math.round(SCN.res*.85));SCN.ms=0}
+  if(!r||!r.data){SCN.z++;return ""}
+  const L=r.location,a=L.topLeftCorner,b=L.topRightCorner,d=L.bottomLeftCorner,e=L.bottomRightCorner,k=side/n;
+  if(scanVise(sx+(a.x+b.x+d.x+e.x)/4*k,sy+(a.y+b.y+d.y+e.y)/4*k,Math.max(Math.hypot(b.x-a.x,b.y-a.y),Math.hypot(d.x-a.x,d.y-a.y))*k,C))return r.data;
+  SCN.z++;scanACote();return ""}
+function scanNatif(L,v){L=(L||[]).filter(r=>r.rawValue&&r.boundingBox);if(!L.length)return "";const C=scanCadre(v);let best=null,bd=1e9;
+  for(const r of L){const q=r.boundingBox,x=q.x+q.width/2,y=q.y+q.height/2,t=Math.max(q.width,q.height),d=Math.hypot(x-C.x,y-C.y);
+    if(d<bd&&(scanVise(x,y,t,C)||(L.length===1&&Math.abs(x-C.x)+t/2<=C.s/2&&Math.abs(y-C.y)+t/2<=C.s/2))){bd=d;best=r}}
+  if(best)return best.rawValue;scanACote();return ""}
+function scanLoop(){if(SCN.raf||!SCN.el)return;SCN.off=0;const v=SCN.el.querySelector("video");let busy=false;
+  const step=()=>{SCN.raf=0;if(!SCN.on||SCN.wait||!SCN.stream||SCN.el.hidden)return;SCN.raf=requestAnimationFrame(step);
+    const now=performance.now();if(busy||now-SCN.tq<(SCN.det?70:Math.max(60,SCN.ms*1.4))||v.readyState<2||!v.videoWidth)return;SCN.tq=now;
+    if(SCN.det){busy=true;SCN.det.detect(v).then(r=>{busy=false;const t=scanNatif(r,v);if(t)scanHit(t)},()=>{busy=false})}
+    else{const t=scanJs(v);if(t)scanHit(t)}};
+  SCN.raf=requestAnimationFrame(step)}
+function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
+  /* la même étiquette est restée devant l'objectif : on attend qu'elle sorte du cadre avant de la reprendre */
+  if(txt===SCN.last&&now-SCN.seenT<1500){SCN.seenT=now;return}
+  SCN.last=txt;SCN.seenT=now;const id=prodDeCode(txt);
+  if(!id){try{navigator.vibrate&&navigator.vibrate([18,70,18])}catch(e){}scanMsg("Cette étiquette ne correspond à aucun produit de ce CAARUD.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN.n?SCN_SUITE:SCN_VISE)},3200);scanIdle();return}
+  try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}
+  SCN.wait=true;SCN.n++;clearTimeout(SCN.idle);clearTimeout(SCN.msgT);SCN.el.classList.add("ok");
+  setTimeout(()=>{if(!SCN.on)return;SCN.el.classList.add("att");SCN.el.inert=true;S.pickFrom=null;openPick(id);
+    if(!sheet&&!S.pendPick&&!document.querySelector("#layer [role=dialog]")){scanShow(true);return}
+    /* fiche laissée ouverte longtemps : on éteint l'appareil photo, il se rallume au retour */
+    clearTimeout(SCN.sleep);SCN.sleep=setTimeout(()=>{if(SCN.on&&SCN.wait)scanStopCam()},25000)},matchMedia("(prefers-reduced-motion: reduce)").matches?0:130)}
+/* La fiche du produit se referme (validée ou non) : le scanner revient */
+function scanWatch(){if(SCN.obs)return;const L=document.getElementById("layer");if(!L)return;let t=0;
+  SCN.obs=new MutationObserver(()=>{clearTimeout(t);if(!SCN.on||!SCN.wait)return;t=setTimeout(()=>{if(SCN.on&&SCN.wait&&!L.firstElementChild&&!sheet&&!S.pendPick)scanShow(true)},70)});
+  SCN.obs.observe(L,{childList:true})}
+async function scanTorch(b){const tr=SCN.stream&&SCN.stream.getVideoTracks()[0];if(!tr)return;const on=b.getAttribute("aria-pressed")!=="true";
+  try{await tr.applyConstraints({advanced:[{torch:on}]});b.setAttribute("aria-pressed",String(on))}catch(e){toast("La lampe ne répond pas sur cet appareil")}}
+/* Étiquette scannée avec l'appareil photo du téléphone : l'appli s'ouvre sur #p=… et va droit à la fiche du produit */
+function deepLien(){const m=/^#p=([^&]+)/.exec(location.hash||"");if(!m)return;S.deepProd=m[1];try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}deepGo()}
+function deepGo(){const raw=S.deepProd;if(!raw||!S.config||!S.produits.size||S.wiz)return;S.deepProd=null;const id=prodDeCode("#p="+raw);
+  if(!id){toast("Cette étiquette ne correspond à aucun produit de ce CAARUD");return}
+  if(SCN.on)scanClose();S.pendPick=null;if(sheet||document.querySelector("#layer [role=dialog]")){sheet=null;$("#layer").innerHTML=""}
+  if(S.view!=="equipe")S.view="equipe";render(true);setTimeout(()=>{S.pickFrom=null;openPick(id)},90)}
+addEventListener("hashchange",deepLien);setTimeout(deepLien,0);
+/* La planche à imprimer : 21 étiquettes par page A4 (70 × 42,3 mm, le format des planches autocollantes courantes), QR code dessiné en vectoriel pour rester net */
+function etiqListe(){const ord=new Map(catDefs().map((c,i)=>[c.id,i]));
+  const L=prodsActifs().map(p=>{const k=catOf(p);return {id:p.id,nom:p.nom,cat:CATS[k]||"",col:CATCOL[k]||"--muted",o:ord.has(k)?ord.get(k):99}});
+  L.sort((a,b)=>a.o-b.o||a.nom.localeCompare(b.nom,"fr"));
+  for(const k of kitsActifs())L.push({id:"kit:"+k.id,nom:k.nom,cat:"Kit maison",col:"--brand-2",o:100});return L}
+const ETQ_COL={"--c1":[12,106,93],"--c2":[177,96,24],"--c3":[90,85,181],"--c4":[178,58,114],"--c5":[60,121,176],"--c6":[109,123,41],"--crit":[179,51,42],"--warn":[138,82,0],"--muted":[83,100,93],"--brand-2":[242,183,5]};
+async function etiquettesPdf(){
+  await loadJsPdf();if(typeof qrcode!=="function")throw new Error("qr");
+  const doc=new window.jspdf.jsPDF({unit:"mm",format:"a4",compress:true}),L=etiqListe(),COLS=3,ROWS=7,LW=70,LH=42.3,TOP=(297-ROWS*LH)/2,QR=29,PAR=COLS*ROWS;
+  const lat=t=>String(t).replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u202f\u00a0]/g," ").replace(/\u03bc/g,"\u00b5").replace(/[^\x20-\x7E\u00A1-\u00FF\u0152\u0153\u2013\u2014\u2026\u20AC]/g,"").replace(/ {2,}/g," ").trim();
+  doc.setProperties({title:"Étiquettes QR"+((cfg().nomStructure||"").trim()?" · "+lat(cfg().nomStructure):""),creator:"Stockaarud"});
+  L.forEach((e,i)=>{const k=i%PAR;if(i&&!k)doc.addPage();
+    if(!k){doc.setDrawColor(200,208,204);doc.setLineWidth(0.1);doc.setLineDashPattern([1,1.6],0);for(let c=1;c<COLS;c++)doc.line(c*LW,0,c*LW,297);for(let r=0;r<=ROWS;r++)doc.line(0,TOP+r*LH,210,TOP+r*LH);doc.setLineDashPattern([],0)}
+    const x0=(k%COLS)*LW,y0=TOP+Math.floor(k/COLS)*LH,qx=x0+6,qy=y0+(LH-QR)/2;
+    const q=qrcode(0,"M");q.addData(scanUrl(e.id));q.make();const n=q.getModuleCount(),m=QR/n;doc.setFillColor(0,0,0);
+    for(let r=0;r<n;r++){let c=0;while(c<n){if(!q.isDark(r,c)){c++;continue}let c2=c;while(c2<n&&q.isDark(r,c2))c2++;doc.rect(qx+c*m,qy+r*m,(c2-c)*m,m+0.03,"F");c=c2}}
+    const tx=qx+QR+3.5,tw=x0+LW-4.5-tx;let fs=10.5,T;doc.setFont("helvetica","bold");
+    for(;;){doc.setFontSize(fs);T=doc.splitTextToSize(lat(e.nom)||"Produit",tw);const mot=Math.max(...(lat(e.nom)||"Produit").split(/[\s-]+/).map(w=>doc.getTextWidth(w)));/* jamais de mot coupé en deux */if((T.length<=4&&mot<=tw)||fs<=7)break;fs-=0.5}
+    T=T.slice(0,5);const lh=fs*0.42,h=T.length*lh+4.4,ty=y0+(LH-h)/2+fs*0.3;
+    doc.setTextColor(20,32,29);doc.text(T,tx,ty,{lineHeightFactor:1.19});
+    const cy=ty+(T.length-1)*lh+4.6;doc.setFillColor(...(ETQ_COL[e.col]||ETQ_COL["--muted"]));doc.circle(tx+1.05,cy-0.95,1.05,"F");
+    doc.setFont("helvetica","normal");doc.setFontSize(7.5);doc.setTextColor(83,100,93);doc.text(doc.splitTextToSize(lat(e.cat),tw-3.4)[0]||"",tx+3.3,cy)});
+  return doc.output("blob")}
+function etiqPanel(){if(!plusOn("scan"))return "";const L=etiqListe(),n=L.length,pg=Math.max(1,Math.ceil(n/21)),ex=L[0];
+  return '<div class="panel" style="margin-top:14px"><h2>Étiquettes QR</h2><p class="note">Un QR code par produit, à coller sur l\'étagère ou le carton.</p>'
+   +'<ol class="etq"><li><b>Imprime la planche</b> : '+n+' étiquette'+(n>1?"s":"")+' sur '+pg+' page'+(pg>1?"s":"")+' A4, 21 par page.</li><li><b>Colle la feuille</b> près du stock, ou découpe les étiquettes pour les coller sur chaque étagère.</li><li><b>L\'équipe touche Scanner</b>, à côté de la recherche, et vise l\'étiquette : la fiche du produit s\'ouvre.</li></ol>'
+   +'<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary" data-act="etqPdf"'+(n?'':' disabled')+'>Télécharger la planche (PDF)</button></div>'
+   +(ex?'<div class="etq-ex"><div class="etq-lab"><span class="etq-qr">'+qrSvgApp(scanUrl(ex.id))+'</span><span class="etq-tx"><b>'+esc(ex.nom)+'</b><small>'+esc(ex.cat)+'</small></span></div><p class="note" style="margin:0;flex:1 1 180px">Voici une étiquette. Pour essayer, scanne-la sur cet écran avec un téléphone.</p></div>':'')
+   +'<p class="note" style="margin-bottom:0">Sur des planches autocollantes de 21 étiquettes (70 × 42,3 mm), imprime en taille réelle, sans « ajuster à la page ».</p>'
+   +(scanOn()?'':'<p class="note" style="margin-bottom:0">Le bouton Scanner apparaît sur les téléphones et les tablettes, pas sur cet ordinateur.</p>')+'</div>'}
 let scanStream=null,scanRaf=0;
 function stopScan(){if(scanRaf)cancelAnimationFrame(scanRaf);scanRaf=0;if(scanStream){scanStream.getTracks().forEach(t=>t.stop());scanStream=null}}
 function loadJsQR(){return window.jsQR?Promise.resolve():new Promise((ok,ko)=>{const s=document.createElement("script");s.src="vendor/jsQR.js";s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
@@ -4238,9 +4404,10 @@ const PLUS_F=[["passages","Passages et matériel récupéré","Compter les passa
  ["saison","Saisonnalité","Prévoir une hausse (festivals, été) ou une baisse (fermeture, vacances) : les commandes en tiennent compte."],
  ["partenaires","Associations partenaires","Prêter ou donner du matériel à d\'autres associations, par exemple avant qu\'il ne périme."],
  ["alertes","Alertes par e-mail","Un mail quand une rupture approche, et la Météo du stock chaque semaine."],
- ["ecran","Écran du stock","Afficher le stock en grand, sur une tablette ou l\'écran du local."]];
+ ["ecran","Écran du stock","Afficher le stock en grand, sur une tablette ou l\'écran du local."],
+ ["scan","Étiquettes QR","Un QR code par produit, à coller sur l\'étagère ou le carton : l\'équipe le scanne et tombe sur le bon produit."]];
 function plusOn(k){const P=cfg().plus||{};if(k in P)return !!P[k];const c=cfg();
-  return k==="passages"?Object.values(c.terrain||{}).some(Boolean):k==="kits"?(c.kits||[]).length>0:k==="saison"?(c.saisons||[]).length>0:k==="partenaires"?true:k==="alertes"?!!(c.alertes&&c.alertes.emails):true}
+  return k==="passages"?Object.values(c.terrain||{}).some(Boolean):k==="kits"?(c.kits||[]).length>0:k==="saison"?(c.saisons||[]).length>0:k==="partenaires"?true:k==="alertes"?!!(c.alertes&&c.alertes.emails):k==="scan"?!!(window.SKB&&window.SKB.demo):true}
 function plusPanel(){return '<div class="panel" style="margin-top:14px"><h2>Fonctions en plus</h2><p class="note">À allumer seulement si vous en avez besoin. Une fonction éteinte disparaît des Réglages ; rien n\'est effacé.</p><div class="plusl">'
   +PLUS_F.map(([k,t,d])=>'<label class="plusi"><span><b>'+esc(t)+'</b><small>'+esc(d)+'</small></span><input type="checkbox" data-plus="'+k+'"'+(plusOn(k)?' checked':'')+' aria-label="'+esc(t)+'"></label>').join("")+'</div></div>'}
 function tabReg(st){
@@ -4272,6 +4439,7 @@ function tabReg(st){
   h+=catPanel();
   h+=catalogue();
   h+=kitsPanel();
+  h+=etiqPanel();
   h+=histoPanel();
   h+='<div class="panel" style="margin-top:14px"><h2>Documents et outils</h2><div class="row" style="flex-wrap:wrap;gap:8px"><button class="btn small" data-act="dirPdf">Présenter Stockaarud à ta direction (PDF)</button>'+(plusOn("ecran")?'<button class="btn small" data-act="ecranGo">Écran du stock (tablette, écran du local)</button>':'')+'<button class="btn small" data-act="exportMvts">'+SHARE_ICO+'Exporter les mouvements</button><button class="btn small" data-act="exportAnnuel">'+SHARE_ICO+'Totaux de l\'année</button><button class="btn small" data-act="exportConfig">Modèle pour un autre CAARUD</button><button class="btn small" data-act="wzStart">Relancer l\'installation guidée</button>'+(ls.get("ppCache",false)&&cfg().premiersPas!=="fini"?'<button class="btn small" data-act="ppMontre">Afficher les premiers pas</button>':'')+'</div>'+themeBar()+'</div>';
   h+='<div class="panel" style="margin-top:14px"><h2>Partager et tester</h2><div class="list"><div class="it"><span style="flex:1">Importer le modèle d\'un autre CAARUD : catalogue, sous-catégories et conditionnements, sans stocks ni prix.</span><label class="btn small">Choisir un fichier<input type="file" accept=".json" id="impCfg" hidden></label></div>'
@@ -4281,8 +4449,8 @@ function tabReg(st){
 }
 /* Réglages : chaque bloc se replie sous son titre ; ce qui est ouvert est retenu sur cet appareil */
 /* les rubriques, rangées sous quelques titres (les rubriques et leurs ancres ne changent pas) */
-const REG_GRP=[["L'équipe et les accès",["Inviter l'équipe","Accès et appareils","Accès responsable stock"]],["Le stock et le matériel",["Stocks et organisation","Activités","Catégories de matériel","Matériel","Kits maison","Passages et matériel récupéré"]],["Les commandes et les alertes",["Fournisseurs","Budget annuel","Saisonnalité","Alertes par e-mail","Associations partenaires"]],["Fonctions en plus",["Fonctions en plus"]],["Avancé",["Calcul des stocks","Reprendre un historique","Partager et tester","Sauvegarde et remise à zéro"]],["Outils",["Documents et outils"]]];
-const REG_DESC={"Inviter l'équipe":"Le lien et l'affiche QR code pour le local","Accès et appareils":"Responsables stock, appareils, retirer un accès","Accès responsable stock":"Un code pour les appareils partagés","Stocks et organisation":"Le stock central et les stocks intermédiaires","Activités":"Ce que l'équipe choisit à l'étape « Où ? »","Catégories de matériel":"Couleurs, icônes et noms des catégories","Matériel":"Les produits, leurs cartons et leurs prix","Kits maison":"Les kits montés par l'équipe","Passages et matériel récupéré":"Compter les passages, et leur détail","Fournisseurs":"Délais, e-mails et rythme des commandes","Budget annuel":"Le budget matériel de l'année","Saisonnalité":"Les périodes de hausse ou de baisse","Alertes par e-mail":"Un mail quand une rupture approche","Associations partenaires":"Prêter ou donner du matériel","Calcul des stocks":"La réserve de sécurité, en direct","Reprendre un historique":"Importer les sorties passées","Partager et tester":"Modèle, catalogue, données d'exemple","Sauvegarde et remise à zéro":"Télécharger, restaurer, effacer"};
+const REG_GRP=[["L'équipe et les accès",["Inviter l'équipe","Accès et appareils","Accès responsable stock"]],["Le stock et le matériel",["Stocks et organisation","Activités","Catégories de matériel","Matériel","Kits maison","Étiquettes QR","Passages et matériel récupéré"]],["Les commandes et les alertes",["Fournisseurs","Budget annuel","Saisonnalité","Alertes par e-mail","Associations partenaires"]],["Fonctions en plus",["Fonctions en plus"]],["Avancé",["Calcul des stocks","Reprendre un historique","Partager et tester","Sauvegarde et remise à zéro"]],["Outils",["Documents et outils"]]];
+const REG_DESC={"Inviter l'équipe":"Le lien et l'affiche QR code pour le local","Accès et appareils":"Responsables stock, appareils, retirer un accès","Accès responsable stock":"Un code pour les appareils partagés","Stocks et organisation":"Le stock central et les stocks intermédiaires","Activités":"Ce que l'équipe choisit à l'étape « Où ? »","Catégories de matériel":"Couleurs, icônes et noms des catégories","Matériel":"Les produits, leurs cartons et leurs prix","Kits maison":"Les kits montés par l'équipe","Étiquettes QR":"Un QR code par produit, à scanner","Passages et matériel récupéré":"Compter les passages, et leur détail","Fournisseurs":"Délais, e-mails et rythme des commandes","Budget annuel":"Le budget matériel de l'année","Saisonnalité":"Les périodes de hausse ou de baisse","Alertes par e-mail":"Un mail quand une rupture approche","Associations partenaires":"Prêter ou donner du matériel","Calcul des stocks":"La réserve de sécurité, en direct","Reprendre un historique":"Importer les sorties passées","Partager et tester":"Modèle, catalogue, données d'exemple","Sauvegarde et remise à zéro":"Télécharger, restaurer, effacer"};
 const regKey=el=>{const h=el.querySelector(":scope > h2, :scope > summary h2");return h?h.firstChild.textContent.trim():null};
 const regG=k=>/^À compléter/.test(k)?-1:(g=>g<0?REG_GRP.length-1:g)(REG_GRP.findIndex(([,ks])=>ks.includes(k)));
 function regOrder(t,titres){const P=[...t.content.children].filter(el=>el.classList&&el.classList.contains("panel")&&regKey(el)!=null);if(!P.length)return;
@@ -5139,6 +5307,10 @@ document.addEventListener("click",async e=>{
   case "vueLieu":S.vueLieu=id||null;render();break;
   case "pick":{const L=[...document.querySelectorAll('#app .tile[data-act="pick"]')].filter(t=>t.dataset.id===id);S.pickFrom={id,i:Math.max(0,L.indexOf(b))};openPick(id);break}
   case "pickKit":openKit(id);break;
+  case "scanOpen":scanOpen();break;
+  case "scanClose":scanClose();break;
+  case "scanTorch":scanTorch(b);break;
+  case "etqPdf":{const t0=b.innerHTML;b.disabled=true;b.textContent="Préparation…";try{await downloadBlob("stockaarud-etiquettes-qr.pdf",await etiquettesPdf())}catch(err){toast("PDF pas créé\u202f: le module PDF n\'a pas pu se charger. Vérifie le réseau, puis réessaie."+errC(err))}b.disabled=false;b.innerHTML=t0;break}
   case "kitAdd":{const K=kitsFromForm();K.push({id:"k"+uid().slice(0,8),nom:"Kit "+(K.length+1),items:[{p:"",q:1}],actif:true});await saveConfig({kits:K});break}
   case "kitDel":{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="Sûr ? Toucher encore";break}await saveConfig({kits:kitsFromForm().filter(k=>k.id!==id)});toast("Kit supprimé");break}
   case "kitAddItem":{const K=kitsFromForm(),k=K.find(x=>x.id===id);if(k){k.items=(k.items||[]).concat([{p:"",q:1}]);await saveConfig({kits:K})}break}
