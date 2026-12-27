@@ -1176,21 +1176,31 @@ body.scan-on{overflow:hidden}
 #scan :focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .scn-top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
 .scn-top b{font-family:var(--display);font-size:1.125rem;text-shadow:0 1px 8px rgb(0 0 0/.9)}
-.scn-t{display:grid;gap:1px;min-width:0}.scn-act{display:flex;align-items:center;gap:7px;font-size:0.9375rem;font-weight:700;text-shadow:0 1px 8px rgb(0 0 0/.9);min-width:0}.scn-act[hidden]{display:none}
+.scn-t{display:grid;gap:1px;min-width:0}@media (max-width:350px){.scn-top b{font-size:1rem}}.scn-act{display:flex;align-items:center;gap:7px;font-size:0.9375rem;font-weight:700;text-shadow:0 1px 8px rgb(0 0 0/.9);min-width:0}.scn-act[hidden]{display:none}
 .scn-act::before{content:"";flex:none;width:11px;height:11px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px #fff}
 .scn-fait{position:absolute;z-index:2;left:max(16px,env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));display:flex;align-items:center;gap:10px;color:#fff;font-size:0.9375rem;text-shadow:0 1px 8px rgb(0 0 0/.9)}.scn-fait[hidden]{display:none}
 .scn-pile{display:flex}.scn-f+.scn-f{margin-left:-10px}.scn-f{display:block;color:#14201d;text-shadow:none}.scn-f .badge{width:38px;height:38px;border-radius:10px;box-shadow:0 0 0 2px #0b0f0d}
 @media (prefers-reduced-motion:no-preference){.scn-f.neuf{animation:scnPile .5s .12s cubic-bezier(.2,.9,.25,1.12) both}}
-@keyframes scnPile{from{transform:translate(110px,230px) scale(1.7)}}
+@keyframes scnPile{from{transform:translate(var(--fx,110px),var(--fy,230px)) scale(1.7)}}
+.scn-lamp.utile{background:#fff;color:#14201d;border-color:#f2b705;box-shadow:0 0 0 3px #f2b705}
 .scn-outils{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
 .scn-fin{min-height:44px;padding:0 18px;border-radius:99px;border:0;background:#fff;color:#14201d;font:inherit;font-weight:700;cursor:pointer}
-.scn-vis{position:absolute;z-index:1;left:50%;top:47%;width:var(--v);height:var(--v);transform:translate(-50%,-50%);border-radius:26px;box-shadow:0 0 0 200vmax rgb(8 14 11/.62)}
-.scn-vis i{position:absolute;width:40px;height:40px;border:5px solid #f2b705;transition:border-color .12s}
-.scn-vis i:nth-child(1){left:-4px;top:-4px;border-right:0;border-bottom:0;border-radius:28px 0 0 0}
-.scn-vis i:nth-child(2){right:-4px;top:-4px;border-left:0;border-bottom:0;border-radius:0 28px 0 0}
-.scn-vis i:nth-child(3){left:-4px;bottom:-4px;border-right:0;border-top:0;border-radius:0 0 0 28px}
-.scn-vis i:nth-child(4){right:-4px;bottom:-4px;border-left:0;border-top:0;border-radius:0 0 28px 0}
-#scan.ok .scn-vis i{border-color:#2f9e44}
+.scn-vis{position:absolute;left:50%;top:47%;width:var(--v);height:var(--v);transform:translate(-50%,-50%);pointer-events:none}
+.scn-voile{position:absolute;inset:0;z-index:1;background:rgb(8 14 11/.62);pointer-events:none}
+.scn-coins{position:absolute;inset:0;z-index:1;pointer-events:none;--l:40px}.scn-coins i{position:absolute;left:-4px;top:-4px;width:var(--l);height:var(--l);border:5px solid #f2b705;border-right:0;border-bottom:0;border-radius:calc(var(--l)*.6) 0 0 0;transform-origin:4px 4px;transform:translate(-99px,-99px);transition:border-color .12s;will-change:transform}
+#scan.ok .scn-coins i{border-color:#2f9e44}
+#scan.voir .scn-voile,#scan.voir .scn-coins{display:none}
+.scn-tags{position:absolute;inset:0;z-index:1;pointer-events:none}#scan.att .scn-tags{visibility:hidden}
+.scn-tag{position:absolute;left:0;top:0;border:0;background:none;padding:8px;font:inherit;color:#14201d;cursor:pointer;pointer-events:auto;will-change:transform}
+.scn-tag span{display:grid;justify-items:center;min-width:74px;padding:7px 13px 8px;border-radius:14px;background:#fff;box-shadow:0 0 0 3px var(--t,#53645d),0 6px 18px rgb(0 0 0/.4)}
+.scn-tag b{font-family:var(--display);font-size:1.5rem;line-height:1.05;font-variant-numeric:tabular-nums}.scn-tag small{font-size:0.8125rem;font-weight:700;color:var(--t,#53645d);white-space:nowrap}
+.scn-tag.ok{--t:#1f6b3a}.scn-tag.warn{--t:#8a5200}.scn-tag.crit{--t:#b3332a}
+.scn-tag span{transition:opacity .16s,transform .16s}.scn-tag.part span{opacity:0}
+#scan.voir [data-act="scanNom"]{display:none}#scan.voir .scn-msg:empty{display:none}
+#scan.voir .scn-bas{top:auto;bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.scn-vol{position:fixed!important;z-index:60;margin:0!important;pointer-events:none;transform-origin:50% 50%}
+@media (prefers-reduced-motion:no-preference){.scn-tag span{animation:scnTag .24s cubic-bezier(.2,.9,.25,1.2) both}}
+@keyframes scnTag{from{transform:scale(.7)}}
 .scn-bas{position:absolute;z-index:2;left:16px;right:16px;top:calc(47% + var(--v)/2 + 18px);display:grid;justify-items:center;gap:12px}
 .scn-msg{margin:0;max-width:32ch;text-align:center;font-size:1rem;font-weight:700;line-height:1.35;background:rgb(8 14 11/.86);border-radius:14px;padding:10px 16px}
 .scn-msg:empty{visibility:hidden}.scn-msg.warn{background:#fff;color:#14201d;max-width:36ch}
@@ -1198,7 +1208,7 @@ body.scan-on{overflow:hidden}
 .scn-lamp[hidden]{display:none}.scn-lamp svg{width:20px;height:20px}
 .scn-lamp[aria-pressed="true"]{background:#f2b705;border-color:#f2b705;color:#14201d}
 @media (orientation:landscape) and (max-height:520px){#scan{--v:min(40vw,46vh)}.scn-bas{gap:8px}}
-@media (prefers-reduced-motion:reduce){#scan{animation:none}.scn-vis i{transition:none}}
+@media (prefers-reduced-motion:reduce){#scan{animation:none}.scn-coins i{transition:none}}
 .raml{display:grid;gap:2px}.ramr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px}.ramr:last-child{border-bottom:0}.wkb{margin-top:16px}
 .rams{display:grid;gap:14px}.rams>*{min-width:0}
 .ramt{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);align-items:stretch;background:var(--surface-2);border-radius:14px;padding:4px}
@@ -2288,7 +2298,7 @@ let retS=null;
    Le responsable imprime une planche : un QR code par produit, à coller sur l'étagère ou le carton.
    L'équipe touche Scanner et vise l'étiquette : la fiche du produit s'ouvre. L'appareil photo reste allumé
    entre deux produits, pour enchaîner sans attendre. Rien ne clignote. */
-const SCN={el:null,stream:null,det:null,raf:0,on:false,wait:false,gen:0,last:"",seenT:0,tq:0,cv:null,cx:null,obs:null,idle:0,sleep:0,msgT:0,n:0,res:560,ms:0,pre:0,z:0,off:0};
+const SCN={el:null,stream:null,det:null,raf:0,on:false,wait:false,gen:0,last:"",seenT:0,tq:0,cv:null,cx:null,obs:null,idle:0,sleep:0,msgT:0,n:0,res:560,ms:0,pre:0,z:0,off:0,c:null,f:null,pos:null,voir:false,tags:new Map()};
 const SCAN_ICO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><rect x="8.2" y="8.2" width="3" height="3" rx=".5"/><rect x="12.8" y="8.2" width="3" height="3" rx=".5"/><rect x="8.2" y="12.8" width="3" height="3" rx=".5"/><path d="M13.3 13.3h2.4v2.4"/></svg>';
 const scanCan=()=>!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
 /* sur un ordinateur sans écran tactile, le bouton ne servirait à rien */
@@ -2304,13 +2314,14 @@ function scanPre(){if(SCN.pre||!scanOn())return;SCN.pre=1;(window.requestIdleCal
 const SCN_VISE="Vise le QR code de l'étiquette.",SCN_SUITE="Scanne le produit suivant, ou touche Terminé.";
 function scanMsg(t,warn){const m=SCN.el&&SCN.el.querySelector(".scn-msg");if(!m)return;m.textContent=t;m.classList.toggle("warn",!!warn)}
 function scanEl(){if(SCN.el)return SCN.el;const el=SCN.el=document.createElement("div");el.id="scan";el.hidden=true;el.setAttribute("role","dialog");el.setAttribute("aria-modal","true");el.setAttribute("aria-label","Scanner une étiquette");
-  el.innerHTML='<video muted playsinline autoplay aria-hidden="true"></video><div class="scn-top"><div class="scn-t"><b></b><span class="scn-act"></span></div><button type="button" class="scn-fin" data-act="scanClose">Terminé</button></div><div class="scn-fait" hidden><span class="scn-pile" aria-hidden="true"></span><b></b></div><div class="scn-vis" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scn-bas"><p class="scn-msg" role="status" aria-live="polite"></p><div class="scn-outils"><button type="button" class="scn-lamp" data-act="scanTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 6v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9z"/><path d="M12 12.5v2.5"/></svg>Lampe</button><button type="button" class="scn-lamp" data-act="scanNom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Chercher par le nom</button></div></div>';
+  el.innerHTML='<video muted playsinline autoplay aria-hidden="true"></video><div class="scn-top"><div class="scn-t"><b></b><span class="scn-act"></span></div><button type="button" class="scn-fin" data-act="scanClose">Terminé</button></div><div class="scn-fait" hidden><span class="scn-pile" aria-hidden="true"></span><b></b></div><div class="scn-vis" aria-hidden="true"></div><div class="scn-voile" aria-hidden="true"></div><div class="scn-coins" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="scn-tags"></div><div class="scn-bas"><p class="scn-msg" role="status" aria-live="polite"></p><div class="scn-outils"><button type="button" class="scn-lamp" data-act="scanTorch" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8l-1.5 6v10a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2V9z"/><path d="M12 12.5v2.5"/></svg><span>Flash</span></button><button type="button" class="scn-lamp" data-act="scanVoir" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/></svg>Voir les stocks</button><button type="button" class="scn-lamp" data-act="scanNom"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Chercher par le nom</button></div></div>';
   document.body.appendChild(el);return el}
 /* En haut du scanner : pour quelle activité on prend, et ce qui est déjà noté depuis qu'il est ouvert */
 function scanTete(){const el=SCN.el;if(!el)return;const a=S.activite,sp={__dep:"prêt ou don à une asso",__trans:"transfert depuis "+lieuNom(S.lieu),__perte:"perte ou casse"};
   el.querySelector(".scn-t b").textContent=SCN.ram?"Ce qui revient au stock":"Scanner une étiquette";
   const z=el.querySelector(".scn-act");z.textContent=SCN.ram?"":sp[a]||(a?"pour "+actNom(a):"l'activité se choisit après");z.style.setProperty("--c",a&&!SCN.ram?actColor(a):"transparent");z.hidden=SCN.ram}
 function scanFait(){const el=SCN.el;if(!el||!SCN.on)return;const L=SCN.ram?[]:mesGet().filter(e=>e.t>=SCN.t0),z=el.querySelector(".scn-fait"),vu=SCN.vus||(SCN.vus=new Set());z.hidden=!L.length;if(!L.length)return;
+  if(SCN.pos){z.style.setProperty("--fx",Math.round(SCN.pos.x-40)+"px");z.style.setProperty("--fy",Math.round(SCN.pos.y-95)+"px")}
   z.firstElementChild.innerHTML=L.slice(-5).map(e=>{const p=S.produits.get(e.prod),n=!vu.has(e.id);vu.add(e.id);return '<span class="scn-f'+(n?' neuf':'')+'">'+(p?badge(p):'<span class="badge" style="--cat:var(--brand-2)">'+iconSvg("kit")+'</span>')+'</span>'}).join("");
   z.lastElementChild.textContent=L.length+(L.length>1?" sorties notées":" sortie notée")}
 /* Étiquette abîmée ou absente : on passe à la recherche sans détour */
@@ -2318,13 +2329,13 @@ function scanNom(){const ram=SCN.ram;scanClose();const q=document.getElementById
 function scanInert(v){for(const e of [document.getElementById("app"),document.querySelector("header.top")])if(e)e.inert=v}
 function scanIdle(){clearTimeout(SCN.idle);SCN.idle=setTimeout(()=>{if(SCN.on&&!SCN.wait){scanClose();toast("Scanner fermé : touche Scanner pour reprendre")}},60000)}
 function scanShow(suite){const el=scanEl();scanTete();scanFait();SCN.showT=Date.now();clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);SCN.wait=false;SCN.seenT=Date.now();el.classList.remove("ok","att","out");el.inert=false;el.hidden=false;document.body.classList.add("scan-on");scanInert(true);
-  scanMsg(suite?SCN_SUITE:SCN_VISE);scanIdle();
+  if(!suite){SCN.f=null;SCN.pos=null;scanVoir(false)}else scanTagsVide();el.querySelector('[data-act="scanVoir"]').hidden=SCN.ram;scanMsg(scanInvite());scanIdle();
   if(SCN.stream)scanLoop();else scanCam();
   setTimeout(()=>{const b=el.querySelector(".scn-fin");if(b&&!el.hidden)try{b.focus({preventScroll:true})}catch(e){}},30)}
 function scanHide(){const el=SCN.el;if(el){const fin=()=>{if(!SCN.on){scanStopCam();el.hidden=true;el.classList.remove("out","att","ok");el.inert=false}};if(matchMedia("(prefers-reduced-motion: reduce)").matches||document.querySelector("#layer [role=dialog]"))fin();else{el.classList.add("out");setTimeout(fin,150)}}document.body.classList.remove("scan-on");if(!document.querySelector("#layer [role=dialog]"))scanInert(false);clearTimeout(SCN.idle);if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}}
 function scanStopCam(){SCN.gen++;if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.raf=0}if(SCN.stream){SCN.stream.getTracks().forEach(t=>{try{t.stop()}catch(e){}});SCN.stream=null}
-  const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector('[data-act="scanTorch"]');if(l){l.hidden=true;l.setAttribute("aria-pressed","false")}}
-function scanOpen(ram){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.ram=ram===true;document.getElementById("layer").inert=SCN.ram;SCN.last="";SCN.n=0;SCN.t0=Date.now();SCN.vus=null;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
+  const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector('[data-act="scanTorch"]');if(l){l.hidden=true;l.setAttribute("aria-pressed","false");l.classList.remove("utile");l.lastElementChild.textContent="Flash"}}
+function scanOpen(ram){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.ram=ram===true;document.getElementById("layer").inert=SCN.ram;SCN.last="";SCN.n=0;SCN.t0=Date.now();SCN.vus=null;SCN.flash=false;SCN.nuit=0;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
 function scanClose(pop){if(!SCN.on)return;SCN.on=false;const ram=SCN.ram;SCN.ram=false;document.getElementById("layer").inert=false;SCN.wait=false;clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);scanHide();if(SCN.obs){SCN.obs.disconnect();SCN.obs=null}
   if(!pop)try{if(history.state&&history.state.stk==="scan"){if(ram)histSkip=true;history.back()}}catch(e){}
   const f=document.querySelector('#app [data-act="scanOpen"]');if(f&&!document.querySelector("#layer [role=dialog]"))try{f.focus({preventScroll:true})}catch(e){}}
@@ -2341,36 +2352,96 @@ async function scanCam(){const g=++SCN.gen,el=scanEl(),v=el.querySelector("video
     SCN.stream=st;v.srcObject=st;try{await v.play()}catch(_){}
     if(lib&&!(await lib))throw new Error("nolib");
     if(g!==SCN.gen||!SCN.on)return;
-    try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};el.querySelector('[data-act="scanTorch"]').hidden=!cp.torch}catch(_){}
-    if(!SCN.wait){scanMsg(SCN.n?SCN_SUITE:SCN_VISE);scanLoop()}
+    scanFlashDispo(st);setTimeout(()=>scanFlashDispo(st),700);
+    if(!SCN.wait){scanMsg(scanInvite());scanLoop()}
   }catch(e){if(g!==SCN.gen)return;scanStopCam();const nm=e&&e.name||"",ms=e&&e.message||"";
     scanMsg(nm==="NotAllowedError"||nm==="SecurityError"?"L'appareil photo est refusé. Donne l'accès à Stockaarud dans les réglages du téléphone, ou cherche le produit par son nom.":ms==="nolib"?"Le lecteur de QR code n'a pas pu se charger. Reconnecte-toi une fois au réseau, ou cherche le produit par son nom.":ms==="nocam"||/NotFound|Overconstrained/.test(nm)?"Pas d'appareil photo ici : cherche le produit par son nom.":"Impossible d'ouvrir l'appareil photo ici : cherche le produit par son nom.",true)}}
-/* Le cadre de visée, en pixels de la vidéo (l'image est recadrée pour remplir l'écran) */
+/* Le cadre de visée au repos, en pixels de la vidéo (l'image est recadrée pour remplir l'écran) */
 function scanCadre(v){const R=v.getBoundingClientRect(),q=SCN.el.querySelector(".scn-vis").getBoundingClientRect(),k=Math.max(R.width/v.videoWidth,R.height/v.videoHeight)||1;
-  return {x:v.videoWidth/2+(q.left+q.width/2-R.left-R.width/2)/k,y:v.videoHeight/2+(q.top+q.height/2-R.top-R.height/2)/k,s:q.width/k}}
-/* Sur une planche, plusieurs QR codes sont dans l'image : on ne prend que celui que vise le centre du cadre, jamais son voisin */
-const scanVise=(x,y,t,C)=>Math.abs(x-C.x)<=.7*t&&Math.abs(y-C.y)<=.7*t;
+  return {x:v.videoWidth/2+(q.left+q.width/2-R.left-R.width/2)/k,y:v.videoHeight/2+(q.top+q.height/2-R.top-R.height/2)/k,s:q.width/k,k,ox:R.width/2-v.videoWidth/2*k,oy:R.height/2-v.videoHeight/2*k,W:R.width,H:R.height}}
 function scanACote(){if(++SCN.off===4)scanMsg("Place un seul QR code au centre du cadre.")}
-const SCN_Z=[1.2,.75,.48];
-function scanJs(v){const vw=v.videoWidth,vh=v.videoHeight,C=scanCadre(v),z=SCN_Z[SCN.z%SCN_Z.length],side=Math.max(80,Math.min(C.s*z,vw,vh)),n=Math.round(Math.min(SCN.res,Math.max(320,side))),c=SCN.cv||(SCN.cv=document.createElement("canvas"));
+/* Un QR code trouvé : son texte, son centre, sa taille et son inclinaison, en pixels de la vidéo */
+function scanQ(txt,P){const x=(P[0].x+P[1].x+P[2].x+P[3].x)/4,y=(P[0].y+P[1].y+P[2].y+P[3].y)/4;let r=Math.atan2(P[1].y-P[0].y,P[1].x-P[0].x);const q=Math.PI/2;r-=Math.round(r/q)*q;
+  return {txt,x,y,r,s:(Math.hypot(P[1].x-P[0].x,P[1].y-P[0].y)+Math.hypot(P[3].x-P[0].x,P[3].y-P[0].y))/2}}
+/* Lecteur maison (iPhone) : il ne trouve qu'un QR code à la fois. On efface celui qu'on vient de lire et on relit le même morceau d'image. */
+function scanBout(v,cx,cy,side,max,C){const vw=v.videoWidth,vh=v.videoHeight;side=Math.max(80,Math.min(side,vw,vh));const n=Math.round(Math.min(SCN.res,Math.max(320,side))),c=SCN.cv||(SCN.cv=document.createElement("canvas"));
   if(!SCN.cx)SCN.cx=c.getContext("2d",{willReadFrequently:true});if(c.width!==n)c.width=c.height=n;
-  const sx=Math.min(vw-side,Math.max(0,C.x-side/2)),sy=Math.min(vh-side,Math.max(0,C.y-side/2)),t0=performance.now();SCN.cx.drawImage(v,sx,sy,side,side,0,0,n,n);let r=null;
-  try{r=window.jsQR(SCN.cx.getImageData(0,0,n,n).data,n,n,{inversionAttempts:"dontInvert"})}catch(e){}
-  const dt=performance.now()-t0;SCN.ms=SCN.ms?SCN.ms*.8+dt*.2:dt;if(SCN.ms>90&&SCN.res>380){SCN.res=Math.max(380,Math.round(SCN.res*.85));SCN.ms=0}
-  if(!r||!r.data){SCN.z++;return ""}
-  const L=r.location,a=L.topLeftCorner,b=L.topRightCorner,d=L.bottomLeftCorner,e=L.bottomRightCorner,k=side/n;
-  if(scanVise(sx+(a.x+b.x+d.x+e.x)/4*k,sy+(a.y+b.y+d.y+e.y)/4*k,Math.max(Math.hypot(b.x-a.x,b.y-a.y),Math.hypot(d.x-a.x,d.y-a.y))*k,C))return r.data;
-  SCN.z++;scanACote();return ""}
-function scanNatif(L,v){L=(L||[]).filter(r=>r.rawValue&&r.boundingBox);if(!L.length)return "";const C=scanCadre(v);let best=null,bd=1e9;
-  for(const r of L){const q=r.boundingBox,x=q.x+q.width/2,y=q.y+q.height/2,t=Math.max(q.width,q.height),d=Math.hypot(x-C.x,y-C.y);
-    if(d<bd&&(scanVise(x,y,t,C)||(L.length===1&&Math.abs(x-C.x)+t/2<=C.s/2&&Math.abs(y-C.y)+t/2<=C.s/2))){bd=d;best=r}}
-  if(best)return best.rawValue;scanACote();return ""}
-function scanLoop(){if(SCN.raf||!SCN.el)return;SCN.off=0;const v=SCN.el.querySelector("video");let busy=false;
+  const sx=Math.min(vw-side,Math.max(0,cx-side/2)),sy=Math.min(vh-side,Math.max(0,cy-side/2)),k=side/n,O=[],t0=performance.now();SCN.cx.drawImage(v,sx,sy,side,side,0,0,n,n);let I;try{I=SCN.cx.getImageData(0,0,n,n)}catch(e){return O}
+  let tours=0;for(let i=0;i<max;i++){tours++;let r=null;try{r=window.jsQR(I.data,n,n,{inversionAttempts:"dontInvert"})}catch(e){}if(!r)break;const L=r.location,P=[L.topLeftCorner,L.topRightCorner,L.bottomRightCorner,L.bottomLeftCorner];
+    if(r.data){const q=scanQ(r.data,P.map(p=>({x:sx+p.x*k,y:sy+p.y*k})));O.push(q);/* en plein centre : inutile de chercher les voisins */if(C&&Math.abs(q.x-C.x)<=.7*q.s&&Math.abs(q.y-C.y)<=.7*q.s)break}
+    if(i+1<max){const X=P.map(p=>p.x),Y=P.map(p=>p.y),a=Math.max(0,Math.floor(Math.min(...X))-3),b=Math.min(n,Math.ceil(Math.max(...X))+3),d=Math.max(0,Math.floor(Math.min(...Y))-3),e=Math.min(n,Math.ceil(Math.max(...Y))+3);for(let y=d;y<e;y++)I.data.fill(255,(y*n+a)*4,(y*n+b)*4)}}
+  const dt=(performance.now()-t0)/tours;SCN.ms=SCN.ms?SCN.ms*.8+dt*.2:dt;if(SCN.ms>90&&SCN.res>380){SCN.res=Math.max(380,Math.round(SCN.res*.85));SCN.ms=0}return O}
+const SCN_Z=[.75,1.2,.48];
+function scanJs(v,C){
+  if(SCN.voir){/* on suit les étiquettes déjà vues, et on explore l'image par morceaux, grands puis petits, tant qu'il reste du temps dans cette image */
+    const T=[...SCN.tags.values()],l=Math.min(v.videoWidth,C.W/C.k),h=Math.min(v.videoHeight,C.H/C.k),O=[],t0=performance.now();
+    for(let n=0;n<8&&(n<1||performance.now()-t0<26);n++){const i=SCN.z++;
+      if(T.length&&i%2){const t=T[(i>>1)%T.length],R=scanBout(v,t.vx,t.vy,t.vs*1.5,1);if(R.length)O.push(...R);else t.rate=(t.rate||0)+1;continue}
+      const j0=T.length?i>>1:i;/* le milieu de l'image d'abord et souvent : c'est là qu'on regarde */if(j0%3===0&&!T.some(t=>Math.abs(t.vx-v.videoWidth/2)<t.vs&&Math.abs(t.vy-v.videoHeight/2)<t.vs*1.5)){const m=Math.min(l,h)*[.72,.5][(j0/3)%2];O.push(...scanBout(v,v.videoWidth/2,v.videoHeight/2,m,1));continue}
+      SCN.vz=(SCN.vz||0)+1;const g=[.66,.42][SCN.vg||0],s=Math.min(l,h)*g,nx=Math.max(1,Math.ceil(l/(s*.72))),ny=Math.max(1,Math.ceil(h/(s*.72))),j=SCN.vz%(nx*ny),a=j%nx,b=Math.floor(j/nx);if(j===nx*ny-1)SCN.vg=1-(SCN.vg||0);
+      O.push(...scanBout(v,v.videoWidth/2-l/2+s/2+(nx>1?a*(l-s)/(nx-1):0),v.videoHeight/2-h/2+s/2+(ny>1?b*(h-s)/(ny-1):0),s,g>.5?3:1))}
+    return O}
+  if(SCN.c&&SCN.c.sur&&performance.now()-SCN.c.vu<250){const L=scanBout(v,SCN.c.x,SCN.c.y,SCN.c.s*1.8,1);if(L.length)return L}
+  const L=scanBout(v,C.x,C.y,C.s*SCN_Z[SCN.z%SCN_Z.length],3,C);if(!L.some(q=>Math.abs(q.x-C.x)<=.7*q.s&&Math.abs(q.y-C.y)<=.7*q.s))SCN.z++;return L}
+/* Parmi les QR codes de l'image, celui qu'on vise. Se tromper de produit serait pire que ne rien lire :
+   en plein centre, on accepte ; un peu à côté, il faut l'avoir vu deux fois et avoir vérifié qu'aucun autre n'est au centre ; plus loin, jamais. Le lecteur intégré du téléphone peut rater l'étiquette centrale et ne voir que sa voisine : avec lui, plein centre seulement. */
+function scanTrie(L,C,v){const now=performance.now(),ec=q=>Math.max(Math.abs(q.x-C.x),Math.abs(q.y-C.y))/q.s,large=SCN.det?.7:1;
+  let D=L.filter(q=>ec(q)<=large).sort((a,b)=>ec(a)-ec(b));
+  if(D.length&&ec(D[0])>.7&&!SCN.det){const X=scanBout(v,C.x,C.y,D[0].s*1.7,2).filter(q=>ec(q)<=1);for(const q of X)if(!D.some(o=>o.txt===q.txt))D.push(q);D.sort((a,b)=>ec(a)-ec(b))}
+  if(!D.length){/* une image floue ou trop sombre n'annule pas une lecture sûre */if(SCN.c&&!SCN.c.sur)SCN.c=null;if(L.length&&!SCN.c)scanACote();return}
+  const q=D[0],sur=ec(q)<=.7;if(!sur&&D[1]){SCN.c=null;scanACote();return}
+  if(q.txt===SCN.last&&Date.now()-SCN.seenT<1500){SCN.c=null;scanHit(q.txt);return}
+  const c=SCN.c;if(c&&c.txt===q.txt){Object.assign(c,q,{vu:now,n:c.n+1,sur:c.sur||sur})}else SCN.c={...q,t0:now,vu:now,n:1,sur}}
+/* L'étagère qui parle : chaque étiquette vue porte son stock */
+function scanStock(id){const st=computeStats();if(id.startsWith("kit:")){const k=kitsActifs().find(k=>"kit:"+k.id===id);if(!k)return null;const n=kitPossible(k,st);return {nom:k.nom,n:nfr(n),u:n>1?"kits possibles":"kit possible",e:n?"":"crit"}}
+  const p=S.produits.get(id),s=st[id];if(!p||!s)return null;const q=Math.round(s.byLieu[S.lieu]||0);if(!s.vu&&q<=0)return {nom:p.nom,n:"?",u:"pas compté",e:""};
+  return {nom:p.nom,n:nfr(q),u:q<0?"à recompter":q===0?"épuisé":s.etat==="crit"||s.etat==="warn"?"stock bas":q>1?"en stock":"en stock",e:q<=0?"crit":s.etat==="crit"||s.etat==="warn"?"warn":"ok"}}
+function scanTags(L){const z=SCN.el.querySelector(".scn-tags"),now=performance.now();if(L.length)scanIdle();
+  for(const q of L){const id=prodDeCode(q.txt);if(!id)continue;let t=SCN.tags.get(id);
+    if(!t){const d=scanStock(id);if(!d)continue;const b=document.createElement("button");b.type="button";b.className="scn-tag "+d.e;b.style.visibility="hidden";b.dataset.act="scanTag";b.dataset.id=id;b.setAttribute("aria-label",d.nom+" : "+d.n+" "+d.u+". Ouvrir la fiche");b.innerHTML="<span><b>"+esc(d.n)+"</b><small>"+esc(d.u)+"</small></span>";z.appendChild(b);t={el:b,neuf:true};SCN.tags.set(id,t)}
+    t.vx=q.x+(q.dx||0);t.vy=q.y+(q.dy||0);t.vs=q.s;t.vu=now;t.va=0;t.rate=0;if(!SCN.vuTag){SCN.vuTag=true;clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&SCN.voir)scanMsg("")},1500)}}}
+function scanTagsVide(){for(const t of SCN.tags.values())t.el.remove();SCN.tags.clear();SCN.mp=null}
+/* De combien l'image a glissé depuis la précédente, pour que chaque stock reste collé à SON étiquette même entre deux lectures : on compare les profils de lumière en largeur et en hauteur. Un stock qui a trop voyagé sans être relu disparaît, plutôt que de finir sur l'étiquette d'à côté. */
+function scanMouv(v,C){const W=120,H=Math.round(W*v.videoHeight/v.videoWidth),f=v.videoWidth/W;let c=SCN.mc;if(!c)c=SCN.mc=document.createElement("canvas");if(c.width!==W||c.height!==H){c.width=W;c.height=H;SCN.mp=null}
+  const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(v,0,0,W,H);const d=x.getImageData(0,0,W,H).data,X=new Float32Array(W),Y=new Float32Array(H);for(let j=0,i=0;j<H;j++)for(let a=0;a<W;a++,i+=4){const g=d[i+1];X[a]+=g/H;Y[j]+=g/W}
+  const P=SCN.mp,t0=performance.now();SCN.mp={X,Y,t:t0};if(!P||!SCN.tags.size)return;const trou=t0-P.t>170;
+  const gl=(A,B)=>{const n=A.length,M=16,e=[];for(let k=-M;k<=M;k++){let t=0,m=0;for(let i=Math.max(1,1+k);i<Math.min(n,n+k);i++){t+=Math.abs((B[i]-B[i-1])-(A[i-k]-A[i-k-1]));m++}e.push(t/m)}
+    let b=M;for(let k=0;k<e.length;k++)if(e[k]<e[b])b=k;const moy=e.reduce((p,q)=>p+q,0)/e.length;let r=0;if(b>0&&b<e.length-1&&b!==M){const q=e[b-1]+e[b+1]-2*e[b];if(q>0)r=(e[b-1]-e[b+1])/(2*q)}
+    return {d:(b-M+r)*f,sur:b===M||moy<.12||(e[b]<moy*.72&&b>0&&b<2*M)}};
+  const a=gl(P.X,X),b=gl(P.Y,Y),dx=a.sur?a.d:0,dy=b.sur?b.d:0,l=Math.hypot(dx,dy);SCN.mx+=dx;SCN.my+=dy;
+  for(const t of SCN.tags.values()){t.vx+=dx;t.vy+=dy;if(!t.neuf){t.x+=dx*C.k;t.y+=dy*C.k}t.va=(t.va||0)+l+(a.sur&&b.sur&&!(trou&&l>f*2)?0:t.vs*.75)}}
+/* À chaque image : le cadre glisse vers le QR code visé et le suit, ou revient à sa place ; les stocks suivent leurs étiquettes */
+const scanCalme=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+function scanPeint(C,dt){const el=SCN.el,now=performance.now(),k=scanCalme()?1:1-Math.exp(-dt/62),B={x:C.x*C.k+C.ox,y:C.y*C.k+C.oy,s:C.s*C.k,r:0};
+  if(SCN.voir){const kt=scanCalme()?1:1-Math.exp(-dt/80);for(const [id,t] of SCN.tags){const X=t.vx*C.k+C.ox,Y=t.vy*C.k+C.oy;if(now-t.vu>2600||(t.rate>4&&now-t.vu>700)||(SCN.det&&now-t.vu>1100)||t.va>t.vs*2.2||(t.va>t.vs*.7&&now-t.vu>600)){SCN.tags.delete(id);t.el.classList.add("part");setTimeout(()=>t.el.remove(),180);continue}
+      if(t.neuf){t.neuf=false;t.el.style.visibility="";t.x=X;t.y=Y}else{t.x+=(X-t.x)*kt;t.y+=(Y-t.y)*kt}t.el.style.transform="translate("+t.x.toFixed(1)+"px,"+t.y.toFixed(1)+"px) translate(-50%,-50%)"}return}
+  const c=SCN.c,T=c?{x:c.x*C.k+C.ox,y:c.y*C.k+C.oy,s:Math.max(64,c.s*C.k*1.22),r:c.r}:B,F=SCN.f||(SCN.f={...B});
+  let bouge=!F.vu;for(const a of ["x","y","s","r"]){const d=T[a]-F[a];if(Math.abs(d)>(a==="r"?.002:.15)){F[a]+=d*k;bouge=true}else F[a]=T[a]}F.vu=1;
+  if(c&&now-c.vu>650)SCN.c=null;if(!bouge)return;
+  const h=F.s/2,ca=Math.cos(F.r),sa=Math.sin(F.r),pt=(x,y)=>[(F.x+x*ca-y*sa).toFixed(1),(F.y+x*sa+y*ca).toFixed(1)],R=Math.min(26,F.s*.11),q=(x,y,x2,y2,x3,y3)=>"L"+pt(x,y)+"Q"+pt(x2,y2)+" "+pt(x3,y3);
+  el.querySelector(".scn-voile").style.clipPath='path(evenodd,"M0 0H'+C.W+'V'+C.H+'H0ZM'+pt(-h+R,-h)+q(h-R,-h,h,-h,h,-h+R)+q(h,h-R,h,h,h-R,h)+q(-h+R,h,-h,h,-h,h-R)+q(-h,-h+R,-h,-h,-h+R,-h)+'Z")';
+  const co=el.querySelector(".scn-coins"),l=Math.max(15,Math.min(40,F.s*.15));co.style.setProperty("--l",l.toFixed(1)+"px");
+  [[-h,-h],[h,-h],[h,h],[-h,h]].forEach(([x,y],i)=>{const p=pt(x,y);co.children[i].style.transform="translate("+p[0]+"px,"+p[1]+"px) rotate("+(F.r+i*Math.PI/2).toFixed(4)+"rad)"});
+}
+/* Combien de temps le QR code doit rester visé avant d'ouvrir la fiche : juste ce qu'il faut pour voir le cadre s'accrocher */
+const SCN_TIENT=230;
+function scanLoop(){if(SCN.raf||!SCN.el)return;SCN.off=0;SCN.c=null;const v=SCN.el.querySelector("video");let busy=false,C=null,ct=0,av=performance.now();
   const step=()=>{SCN.raf=0;if(!SCN.on||SCN.wait||!SCN.stream||SCN.el.hidden)return;SCN.raf=requestAnimationFrame(step);
-    const now=performance.now();if(busy||now-SCN.tq<(SCN.det?70:Math.max(60,SCN.ms*1.4))||v.readyState<2||!v.videoWidth)return;SCN.tq=now;
-    if(SCN.det){busy=true;SCN.det.detect(v).then(r=>{busy=false;const t=scanNatif(r,v);if(t)scanHit(t)},()=>{busy=false})}
-    else{const t=scanJs(v);if(t)scanHit(t)}};
+    const now=performance.now(),dt=Math.min(60,now-av);av=now;if(v.readyState<2||!v.videoWidth)return;if(!C||now-ct>300){C=scanCadre(v);ct=now}
+    if(SCN.voir)scanMouv(v,C);scanPeint(C,dt);scanSombre(v,C);
+    const c=SCN.c;if(c&&!SCN.voir&&(c.sur?now-c.t0>=(scanCalme()?0:SCN_TIENT):c.n>2&&now-c.t0>=420)){SCN.pos={x:c.x*C.k+C.ox,y:c.y*C.k+C.oy,s:c.s*C.k};SCN.c=null;scanHit(c.txt);return}
+    if(busy||now-SCN.tq<(SCN.det?60:Math.max(45,SCN.ms*1.25)))return;SCN.tq=now;
+    const recu=L=>{if(!SCN.on||SCN.wait)return;if(SCN.voir)scanTags(L);else scanTrie(L,C,v)};
+    if(SCN.det){busy=true;const mx=SCN.mx,my=SCN.my;SCN.det.detect(v).then(r=>{busy=false;recu((r||[]).filter(q=>q.rawValue&&q.cornerPoints&&q.cornerPoints.length>3).map(q=>({...scanQ(q.rawValue,q.cornerPoints),dx:SCN.mx-mx,dy:SCN.my-my})))},()=>{busy=false})}
+    else recu(scanJs(v,C))};
   SCN.raf=requestAnimationFrame(step)}
+function scanVoir(on){if(!SCN.el)return;SCN.voir=!!on;SCN.mx=SCN.my=0;SCN.vuTag=false;SCN.c=null;SCN.f=null;scanTagsVide();SCN.el.classList.toggle("voir",SCN.voir);const b=SCN.el.querySelector('[data-act="scanVoir"]');b.setAttribute("aria-pressed",String(SCN.voir));clearTimeout(SCN.msgT);scanMsg(scanInvite());scanIdle()}
+const scanInvite=()=>SCN.voir?SCN.vuTag?"":"Promène le téléphone devant les étiquettes. Touche un stock pour ouvrir la fiche.":SCN.n?SCN_SUITE:SCN_VISE;
+/* Le dessin du produit part de l'étiquette et devient celui de la fiche */
+function scanVol(){const P=SCN.pos,b=document.querySelector("#layer .sheet .badge");if(!P||!b||scanCalme()||!b.animate)return;const sh=b.closest(".sheet"),A=sh.getAnimations().concat(sh.parentElement.getAnimations());A.forEach(a=>{a.pause();a._t=a.currentTime;a.currentTime=a.effect.getComputedTiming().endTime-.01});const r=b.getBoundingClientRect();A.forEach(a=>{a.currentTime=a._t;a.play()});
+  const c=b.cloneNode(true),k=Math.max(.8,Math.min(2.6,P.s*.62/r.width));c.classList.add("scn-vol");c.setAttribute("aria-hidden","true");Object.assign(c.style,{left:r.left+"px",top:r.top+"px",width:r.width+"px",height:r.height+"px"});document.body.appendChild(c);b.style.visibility="hidden";
+  const fin=()=>{c.remove();const z=document.querySelector("#layer .sheet .badge");if(z)z.style.visibility=""};
+  const a=c.animate([{transform:"translate("+(P.x-r.left-r.width/2)+"px,"+(P.y-r.top-r.height/2)+"px) scale("+k+")"},{transform:"none"}],{duration:420,easing:"cubic-bezier(.3,.75,.2,1)"});a.onfinish=fin;a.oncancel=fin;setTimeout(fin,700)}
 function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
   /* la même étiquette est restée devant l'objectif : on attend qu'elle sorte du cadre avant de la reprendre */
   if(txt===SCN.last&&now-SCN.seenT<1500){SCN.seenT=now;
@@ -2378,12 +2449,12 @@ function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
     if(SCN.n&&now-SCN.showT>1600){const d=prodDeCode(txt),p=d&&S.produits.get(d);if(d){scanMsg((p?p.nom:"Ce kit")+" : déjà scanné. Vise un autre carton.");clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN_SUITE)},1200)}}
     return}
   SCN.last=txt;SCN.seenT=now;const id=prodDeCode(txt);
-  if(!id){try{navigator.vibrate&&navigator.vibrate([18,70,18])}catch(e){}scanMsg("Cette étiquette ne correspond à aucun produit de ce CAARUD.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN.n?SCN_SUITE:SCN_VISE)},3200);scanIdle();return}
+  if(!id){try{navigator.vibrate&&navigator.vibrate([18,70,18])}catch(e){}scanMsg("Cette étiquette ne correspond à aucun produit de ce CAARUD.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(scanInvite())},3200);scanIdle();return}
   if(SCN.ram&&!ramActs(id).length){scanMsg("Ce produit n'est pas sorti ces "+RAM_J+" derniers jours : rien à ramener.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN_VISE)},3200);scanIdle();return}
   try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}
   if(SCN.ram){SCN.el.classList.add("ok");SCN.wait=true;setTimeout(()=>{if(!SCN.on)return;SCN.wait=false;scanClose();ramPick(id)},130);return}
   SCN.wait=true;SCN.n++;clearTimeout(SCN.idle);clearTimeout(SCN.msgT);SCN.el.classList.add("ok");
-  setTimeout(()=>{if(!SCN.on)return;SCN.el.classList.add("att");SCN.el.inert=true;S.pickFrom=null;openPick(id);
+  setTimeout(()=>{if(!SCN.on)return;SCN.el.classList.add("att");SCN.el.inert=true;S.pickFrom=null;openPick(id);if(!SCN.voir)scanVol();
     if(!sheet&&!S.pendPick&&!document.querySelector("#layer [role=dialog]")){scanShow(true);return}
     /* fiche laissée ouverte longtemps : on éteint l'appareil photo, il se rallume au retour */
     clearTimeout(SCN.sleep);SCN.sleep=setTimeout(()=>{if(SCN.on&&SCN.wait)scanStopCam()},25000)},matchMedia("(prefers-reduced-motion: reduce)").matches?0:130)}
@@ -2391,8 +2462,16 @@ function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
 function scanWatch(){if(SCN.obs)return;const L=document.getElementById("layer");if(!L)return;let t=0;
   SCN.obs=new MutationObserver(()=>{clearTimeout(t);if(!SCN.on||!SCN.wait)return;t=setTimeout(()=>{if(SCN.on&&SCN.wait&&!L.firstElementChild&&!sheet&&!S.pendPick)scanShow(true)},70)});
   SCN.obs.observe(L,{childList:true})}
-async function scanTorch(b){const tr=SCN.stream&&SCN.stream.getVideoTracks()[0];if(!tr)return;const on=b.getAttribute("aria-pressed")!=="true";
-  try{await tr.applyConstraints({advanced:[{torch:on}]});b.setAttribute("aria-pressed",String(on))}catch(e){toast("La lampe ne répond pas sur cet appareil")}}
+/* Certains téléphones n'annoncent leur flash qu'un instant après l'ouverture de l'appareil photo : on regarde deux fois. S'il était allumé avant une pause, on le rallume. */
+function scanFlashDispo(st){if(SCN.stream!==st||!SCN.el)return;let ok=false;try{const tr=st.getVideoTracks()[0],cp=tr.getCapabilities?tr.getCapabilities():{};ok=Array.isArray(cp.torch)?cp.torch.includes(true):!!cp.torch}catch(e){}
+  const b=SCN.el.querySelector('[data-act="scanTorch"]');b.hidden=!ok;if(ok&&SCN.flash&&b.getAttribute("aria-pressed")!=="true")scanFlash(true)}
+async function scanFlash(on){const tr=SCN.stream&&SCN.stream.getVideoTracks()[0],b=SCN.el&&SCN.el.querySelector('[data-act="scanTorch"]');if(!tr||!b)return;
+  try{await tr.applyConstraints({advanced:[{torch:on}]});SCN.flash=on;b.setAttribute("aria-pressed",String(on));b.lastElementChild.textContent=on?"Flash allumé":"Flash";b.classList.remove("utile")}catch(e){SCN.flash=false;toast("Le flash ne répond pas sur cet appareil")}}
+function scanTorch(b){return scanFlash(b.getAttribute("aria-pressed")!=="true")}
+/* Il fait sombre et rien n'est lu : on propose le flash, sans l'allumer d'office (il éblouit, et il se voit en maraude) */
+function scanSombre(v,C){const now=performance.now();if(now-(SCN.lumT||0)<700)return;SCN.lumT=now;const b=SCN.el.querySelector('[data-act="scanTorch"]');if(b.hidden||SCN.flash){SCN.nuit=0;return}
+  const c=SCN.lc||(SCN.lc=Object.assign(document.createElement("canvas"),{width:16,height:16})),x=SCN.lx||(SCN.lx=c.getContext("2d",{willReadFrequently:true}));let m=0;try{x.drawImage(v,Math.max(0,C.x-C.s/2),Math.max(0,C.y-C.s/2),C.s,C.s,0,0,16,16);const d=x.getImageData(0,0,16,16).data;for(let i=0;i<d.length;i+=4)m+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;m/=256}catch(e){return}
+  SCN.nuit=m<62?(SCN.nuit||0)+1:0;const on=SCN.nuit>=2;if(on!==b.classList.contains("utile")){b.classList.toggle("utile",on);if(on&&!SCN.c){scanMsg("Il fait sombre ici : le flash peut aider.");clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(scanInvite())},4000)}}}
 /* Étiquette scannée avec l'appareil photo du téléphone : l'appli s'ouvre sur #p=… et va droit à la fiche du produit */
 function deepLien(){const m=/^#p=([^&]+)/.exec(location.hash||"");if(!m)return;S.deepProd=m[1];try{history.replaceState(history.state,"",location.pathname+location.search)}catch(e){}deepGo()}
 function deepGo(){const raw=S.deepProd;if(!raw||!S.config||!S.produits.size||S.wiz)return;S.deepProd=null;const id=prodDeCode("#p="+raw);
@@ -5525,6 +5604,8 @@ document.addEventListener("click",async e=>{
   case "pickKit":openKit(id);break;
   case "scanOpen":scanOpen();break;
   case "scanClose":scanClose();break;
+  case "scanVoir":scanVoir(!SCN.voir);break;
+  case "scanTag":{const t=SCN.tags.get(id);SCN.pos=null;if(t){const r=t.el.getBoundingClientRect();SCN.pos={x:r.left+r.width/2,y:r.top+r.height/2,s:r.width}}SCN.last="";SCN.wait=false;scanHit("#p="+encodeURIComponent(id));break}
   case "scanNom":scanNom();break;
   case "scanTorch":scanTorch(b);break;
   case "etqOui":{const P={};for(const [x] of PLUS_F)P[x]=plusOn(x);P.scan=true;await saveConfig({plus:P,etqNon:true});regVa("Étiquettes QR");setTimeout(()=>toast("Scanner activé pour toute l'équipe"),500);break}
