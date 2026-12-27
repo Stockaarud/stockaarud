@@ -1215,6 +1215,7 @@ body.scan-on{overflow:hidden}
 .etqi h2{font-size:1.0625rem;margin:0}.etqi p{margin:2px 0 0}.etqi .row{grid-column:1/-1;gap:8px;flex-wrap:wrap;margin-top:8px}.etqi .btn{min-height:44px}
 @media (min-width:700px){.etqi{grid-template-columns:auto minmax(0,1fr) auto}.etqi .row{grid-column:3;grid-row:1/3;align-self:center;margin:0}}
 .etq-des{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 8px;cursor:pointer}.etq-des input{width:22px;height:22px;flex:none;accent-color:var(--accent)}
+.confirm.neg{background:var(--warn-soft);color:var(--fg);font-weight:600}
 .ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
@@ -2024,14 +2025,15 @@ function openPick(id){
   if(vtMorph(from,()=>{if(sheet)sheet._shown=true;drawSheet();focusDialog()},()=>document.querySelector("#layer .sheet")))return;
   drawSheet();focusDialog();
 }
-const ENT_O=[["don","Don"],["retour","Retour d'activité"],["rendu","Rendu par une asso"],["emprunt","Emprunt (à rendre)"]];
+const ENT_O=[["achat","Acheté sans commande"],["don","Don"],["retour","Retour d'activité"],["rendu","Rendu par une asso"],["emprunt","Emprunt (à rendre)"]];
 function openEnt(id){const p=S.produits.get(id);if(!p)return;const M=modesOf(p),last=ls.get("mode:"+p.id,null),L=lieux();
   sheet={ent:true,p,n:1,mode:M.includes(last)?last:M[M.length-1],ori:ls.get("entOri","don"),part:null,lieu:(L.find(l=>l.id===S.lieu)||principal()||L[0]||{}).id,per:""};lastFocus=keepFocus();drawSheet();focusDialog()}
 function entHtml(first){const s=sheet,p=s.p,needA=s.ori==="rendu"||s.ori==="emprunt",M=modesOf(p),P=cfg().partenaires;
   let h='<div class="sheet-back'+(first?" enter":"")+'" data-act="closeSheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Entrée hors commande">'
    +'<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2><div class="note" style="margin:-2px 0 0">Entrée hors commande</div></div></div>'
    +'<div><div class="label" style="margin-top:0">D\'où ça vient ?</div><div class="chips">'+ENT_O.map(([k,l])=>'<button class="chip" data-act="entOri" data-v="'+k+'" aria-pressed="'+(s.ori===k)+'">'+esc(l)+'</button>').join("")+'</div></div>';
-  if(s.ori!=="retour")h+='<div><div class="label" style="margin-top:0">'+(needA?'Quelle asso ?':'De quelle asso ? <span class="note">(facultatif)</span>')+'</div><div class="chips">'+P.map(a=>'<button class="chip" data-act="part" data-id="'+esc(a.id)+'" aria-pressed="'+(s.part===a.id)+'">'+esc(a.nom)+'</button>').join("")+'</div>'+(P.length?'':'<p class="note">Ajoute tes assos dans Réglages › Équipe.</p>')+'</div>';
+  if(s.ori==='achat')h+='<div class="form f1"><label>Où ? <span class="note">(facultatif)</span><input id="entOu" type="text" maxlength="60" autocomplete="off" placeholder="Pharmacie, magasin…" value="'+esc(s.ou||'')+'"></label><label>Prix payé en tout, en € <span class="note">(pour le budget)</span><input id="entPx" type="text" inputmode="decimal" autocomplete="off" value="'+esc(s.px||'')+'"></label></div>';
+  else if(s.ori!=="retour")h+='<div><div class="label" style="margin-top:0">'+(needA?'Quelle asso ?':'De quelle asso ? <span class="note">(facultatif)</span>')+'</div><div class="chips">'+P.map(a=>'<button class="chip" data-act="part" data-id="'+esc(a.id)+'" aria-pressed="'+(s.part===a.id)+'">'+esc(a.nom)+'</button>').join("")+'</div>'+(P.length?'':'<p class="note">Ajoute tes assos dans Réglages › Équipe.</p>')+'</div>';
   if(lieux().length>1)h+='<div><div class="label" style="margin-top:0">Où ça rentre ?</div><div class="chips">'+lieux().map(l=>'<button class="chip" data-act="entLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(s.lieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div></div>';
   h+='<div class="label" style="margin:0">Combien ?</div>';
   if(M.length>1)h+='<div class="toggle" role="group">'+M.map(k=>'<button data-act="mode" data-v="'+esc(k)+'" aria-pressed="'+(s.mode===k)+'">'+PACK_L[k]+(k!=="unite"?' <span class="note">('+factor(p,k)+')</span>':'')+'</button>').join("")+'</div>';
@@ -2042,11 +2044,13 @@ function entHtml(first){const s=sheet,p=s.p,needA=s.ori==="rendu"||s.ori==="empr
    +(s.confirm?'<div class="confirm">Grosse quantité : '+esc(s.n+" "+(s.mode==="unite"?"unités":plur(s.mode,s.n))+(s.mode!=="unite"?", soit "+(s.n*factor(p,s.mode)).toLocaleString("fr-FR")+" unités":""))+'. C\'est bien ça ?</div>':'')
    +'<button class="btn primary big" data-act="valider">'+(s.confirm?"Oui, enregistrer":"Enregistrer l\'entrée")+'</button><button class="btn big" data-act="cancelSheet" style="min-height:46px">Annuler</button></div></div>';
   return h}
-async function validerEnt(){const s=sheet,p=s.p;const qv=document.getElementById("qty");if(qv)s.n=Math.round(num(qv.value,0));const dv=document.getElementById("entD");if(dv)s.per=dv.value;
+async function validerEnt(){const s=sheet,p=s.p;const qv=document.getElementById("qty");if(qv)s.n=Math.round(num(qv.value,0));const dv=document.getElementById("entD");if(dv)s.per=dv.value;{const o=document.getElementById("entOu"),x=document.getElementById("entPx");if(o)s.ou=o.value.trim();if(x)s.px=x.value.trim()}
   if((s.ori==="rendu"||s.ori==="emprunt")&&!s.part){toast("Choisis l'asso");return}
   if(!(s.n>=1)){toast("Indique une quantité");return}
   const qte=s.n*factor(p,s.mode),top=packs(p)[0][1],big=top>1?qte>=10*top:qte>=50;if(big&&!s.confirm){s.confirm=true;drawSheet();return}
   s.busy=true;const m={t:Date.now(),type:"entree",produit:p.id,qte,lieu:s.lieu,origine:s.ori};if(s.part&&s.ori!=="retour")m.partenaire=s.part;if(s.ori==="emprunt")m.aRendre=true;if(s.per)m.peremption=s.per;
+  /* un achat entre comme une livraison : il compte dans le budget et les achats de l'année */
+  if(s.ori==="achat"){m.type="reception";m.achat=true;delete m.partenaire;if(s.ou)m.ou=s.ou;const x=num(String(s.px||"").replace(/\s/g,"").replace(",","."),0);if(x>0)m.pu=x/qte}
   ls.set("mode:"+p.id,s.mode);ls.set("entOri",s.ori);const id=uid(),ids=[id];closeSheet();
   const saisi=s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n));
   toast("Entrée enregistrée : "+p.nom+", "+saisi,async()=>{for(const k of ids){S.queue=S.queue.filter(o=>o.path!=="mouvements/"+k);ls.set("queue",S.queue);await write("delete","mouvements/"+k)}render()});
@@ -2054,7 +2058,7 @@ async function validerEnt(){const s=sheet,p=s.p;const qv=document.getElementById
   if(s.ori==="rendu"){const K=soldePrets(p.id,s.part,qte);for(let i=0;i<K.length;i++){const k=i?uid():id;if(i)ids.push(k);await write("set","mouvements/"+k,{...m,...K[i]})}render();return}
   await write("set","mouvements/"+id,m);render()}
 document.addEventListener("keydown",e=>{const g=e.target;if((e.key==="Enter"||e.key===" ")&&g&&g.getAttribute&&g.getAttribute("role")==="button"&&g.dataset&&g.dataset.act&&g.tagName!=="BUTTON"){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
-document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.asa&&t.tagName!=="SELECT")asaSave(t.dataset.asa,t.value.trim());if(e.target&&e.target.id==="entD"&&sheet&&sheet.ent)sheet.per=e.target.value});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.asa&&t.tagName!=="SELECT")asaSave(t.dataset.asa,t.value.trim());if(e.target&&e.target.id==="entD"&&sheet&&sheet.ent)sheet.per=e.target.value;if(e.target&&sheet&&sheet.ent&&e.target.id==="entOu")sheet.ou=e.target.value;if(e.target&&sheet&&sheet.ent&&e.target.id==="entPx")sheet.px=e.target.value});
 function closeSheet(){const b=document.querySelector("#layer .sheet-back");const wasPick=sheet&&!sheet.ent&&sheet.p&&S.pickFrom&&S.pickFrom.id===sheet.p.id;sheet=null;if(!b){drawSheet();return}
   if(wasPick&&vtOk()&&pickTile()){const sh=b.querySelector(".sheet");if(vtMorph(sh,()=>drawSheet(),pickTile))return}
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){drawSheet();return}
@@ -2090,11 +2094,36 @@ function drawSheet(){
   h+='<div class="stepper"><button data-act="minus" aria-label="Moins">−</button><input id="qty" type="number" inputmode="numeric" min="1" step="1" value="'+esc((sheet.n||""))+'" aria-label="Quantité"><button data-act="plus" aria-label="Plus">+</button></div>'
    +'<div class="note" id="qtyNote" style="text-align:center">'+esc(p.kit?kitNote(p.kit,sheet.n||0):qtyNote(p,sheet.mode,sheet.n||0))+'</div>'
    +'<div class="quick" role="group" aria-label="Ajouter">'+[5,10,20,50].map(n=>'<button data-act="qadd" data-v="'+esc(n)+'" aria-label="Ajouter '+n+'">+'+n+'</button>').join("")+'</div>'
-   +(sheet.confirm?'<div class="confirm">Grosse quantité : '+esc(sheet.n+" "+(sheet.mode==="unite"?"unités":plur(sheet.mode,sheet.n))+(sheet.mode!=="unite"?", soit "+(sheet.n*factor(p,sheet.mode)).toLocaleString("fr-FR")+" unités":""))+'. C\'est bien ça ?</div>':'')
-   +'<button class="btn primary big" data-act="valider">'+(sheet.confirm?"Oui, valider":"Valider")+'</button><button class="link sheetx" data-act="cancelSheet">Fermer sans noter</button>'
+   +'<div class="confirm neg" id="qtyNeg" role="status"'+(passeNeg()?'>'+NEG_TXT:' hidden>')+'</div>'
+   +(sheet.dbl!=null?'<div class="confirm dbl" role="alert">Quelqu\'un a déjà fait la même sortie '+(sheet.dbl<1?'à l\'instant':'il y a '+sheet.dbl+'\u00a0min')+'. Tu confirmes ?</div>':'')
+   +(sheet.confirm&&sheet.dbl==null?'<div class="confirm">Grosse quantité : '+esc(sheet.n+" "+(sheet.mode==="unite"?"unités":plur(sheet.mode,sheet.n))+(sheet.mode!=="unite"?", soit "+(sheet.n*factor(p,sheet.mode)).toLocaleString("fr-FR")+" unités":""))+'. C\'est bien ça ?</div>':'')
+   +'<button class="btn primary big" data-act="valider">'+(sheet.dbl!=null?"Oui, c\'est une autre sortie":sheet.confirm?"Oui, valider":"Valider")+'</button><button class="link sheetx" data-act="cancelSheet">Fermer sans noter</button>'
    +(!dep&&!trans&&!perte&&!p.kit?'<button class="link" data-act="rupture" style="align-self:center;color:var(--crit)">Il n\'y en a plus'+(lieux().length>1?' au '+esc(lieuNom(S.lieu)):'')+' : signaler une rupture</button>':'')+'</div></div>';
   L.innerHTML=h;
 }
+/* ---------- Deux garde-fous au moment de noter ---------- */
+/* La même sortie (activité, stock, produit, quantité) notée par un collègue dans l'heure */
+function dejaNote(p,qte,n){const lim=Date.now()-36e5,moi=new Set(mesGet().map(e=>e.id));let b=null;
+  for(const m of allMvts()){if(m.type!=="sortie"||m.t<lim||m.activite!==S.activite||m.lieu!==S.lieu||moi.has(m.id)||(m.lot&&moi.has(m.lot)))continue;
+    if(p.kit?m.kit===p.kit.id&&num(m.kitN,0)===n:!m.kit&&m.produit===p.id&&m.qte===qte)b=m}
+  return b?Math.max(0,Math.round((Date.now()-b.t)/6e4)):null}
+/* Ce qui est pris dépasse ce que l'appli croit avoir */
+function passeNeg(){const s=sheet;if(!s||s.ent||!(s.n>0))return false;const st=computeStats(),L=s.p.kit?kitItems(s.p.kit).map(i=>[i.p,s.n*num(i.q,1)]):[[s.p.id,s.n*factor(s.p,s.mode)]];
+  return L.some(([id,q])=>{const x=st[id],b=x?num(x.byLieu[S.lieu],0):0;return x&&x.vu&&b>=0&&q>b})}
+const NEG_TXT="Le stock passe en négatif, merci de prévenir le responsable stock.";
+function majNeg(){const z=document.getElementById("qtyNeg");if(z){const on=passeNeg();if(z.hidden===on){z.hidden=!on;z.textContent=on?NEG_TXT:""}}}
+/* ---------- Commandes qui n'arrivent pas ---------- */
+const statutCmd=(c,recu)=>recu>=c.qte||c.clos?"recue":recu>0?"partielle":"commandee";
+const cmdManque=c=>Math.max(0,c.qte-recuOf(c));
+/* Une commande encore attendue deux semaines après la date prévue : tant qu'elle l'est, rien n'est proposé à la place */
+function cmdsPerdues(){const now=Date.now(),last=new Map();for(const m of allMvts())if(m.type==="reception"&&m.commande)last.set(m.commande,Math.max(last.get(m.commande)||0,m.t));
+  return livGroupes(S.cmds.filter(c=>enAttente(c)&&S.produits.has(c.produit)&&now>Math.max(last.get(c.id)||0,c.t+delaiOf(S.produits.get(c.produit))*DAY,num(c.attLe,0))+14*DAY))}
+function openPerdue(k){const C=livCmds(k).filter(c=>cmdManque(c)>0);if(!C.length)return;const part=C.some(c=>recuOf(c)>0),un=C.length===1;
+  modal('<h2>'+(part?'Le reste n\'est pas arrivé ?':'Commande pas arrivée ?')+'</h2><p class="note" style="margin:0">'+esc(livGroupes(C)[0].f)+', commandé le '+esc(fmtDate(C[0].t))+' Il manque encore :</p><ul class="livres" style="text-align:left">'+C.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"};return '<li><span>'+esc(p.nom)+'</span><b>'+esc(fmtQ(p,cmdManque(c)))+'</b></li>'}).join("")+'</ul><p class="note" style="margin:0">Tant que c\'est attendu, l\'appli ne propose pas d\'en recommander.</p>'
+   +'<button class="btn primary big" data-act="cmdClos" data-v="'+esc(C.map(c=>c.id).join(","))+'">'+(part?'Le reste n\'arrivera pas':un?'Elle n\'arrivera pas':'Rien n\'arrivera')+'</button><button class="btn big" data-act="cmdAtt" data-v="'+esc(C.map(c=>c.id).join(","))+'">On l\'attend encore</button>'+(un?'':'<p class="note" style="margin:0">Pour un seul produit, touche-le dans « Commandes en cours ».</p>'),"Commande pas arrivée")}
+async function cmdClos(ids){const L=ids.map(i=>S.cmds.find(c=>c.id===i)).filter(Boolean).map(c=>({id:c.id,statut:c.statut,clos:!!c.clos}));$("#layer").innerHTML="";restoreFocus();
+  for(const x of L)await write("update","commandes/"+x.id,{clos:true,closLe:Date.now(),statut:"recue"});render();
+  toast("C'est noté : on n'attend plus rien. L'appli peut proposer d'en recommander.",async()=>{for(const x of L)await write("update","commandes/"+x.id,{clos:x.clos,statut:x.statut});render()})}
 async function valider(){
   if(!sheet||sheet.busy)return;
   if(sheet.ent)return validerEnt();
@@ -2107,6 +2136,8 @@ async function valider(){
   const qte=s.n*factor(p,s.mode),top=packs(p)[0][1];
   const big=top>1?qte>=10*top:qte>=50;
   if(big&&!s.confirm){s.confirm=true;drawSheet();return}
+  if(!dep&&!trans&&!perte&&s.dbl==null){const d=dejaNote(p,qte,s.n);if(d!=null){s.dbl=d;drawSheet();const z=document.querySelector("#layer .confirm.dbl");if(z)z.scrollIntoView({block:"nearest"});return}}
+  const neg=passeNeg();
   s.busy=true;const spec=String(S.activite||"").startsWith("__"),fin=()=>{if(spec){const b=S.actPrev&&actCycle().includes(S.actPrev)?S.actPrev:null;if(b)setActivite(b);else{S.activite=null;ls.set("activite",null)}render()}};
   const m={t:Date.now(),type:dep?"depannage":trans?"transfert":perte?"perte":"sortie",produit:p.id,qte,lieu:S.lieu};
   if(dep){if(s.part==="__autre")m.partenaireNom=s.autre.trim();else{m.partenaire=s.part;ls.set("part",s.part)}m.aRendre=!!s.aRendre}
@@ -2116,7 +2147,7 @@ async function valider(){
     closeSheet();flashSet(p.id,"− "+s.n+" kit"+(s.n>1?"s":""));try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
     const saisi=s.n+" kit"+(s.n>1?"s":""),dest=dep?(s.aRendre?"Prêt à ":"Don à ")+(m.partenaireNom||partNom(m.partenaire)):trans?"Vers "+lieuNom(s.vers):perte?"Perte · "+motifNom(s.motif):actNom(S.activite);
     mesAdd({id:lot,t:m.t,prod:p.id,nom:k.nom,saisi,dest,qte:s.n,ret:false});
-    toast(quoi+k.nom+", "+saisi,async()=>{mesDel(lot);S.queue=S.queue.filter(o=>!ids.includes(o.path.slice(11)));ls.set("queue",S.queue);for(const iid of ids)await write("delete","mouvements/"+iid);render()});
+    toast(quoi+k.nom+", "+saisi+(neg?". "+NEG_TXT:""),async()=>{mesDel(lot);S.queue=S.queue.filter(o=>!ids.includes(o.path.slice(11)));ls.set("queue",S.queue);for(const iid of ids)await write("delete","mouvements/"+iid);render()});
     fin();render();for(const o of ops){DV++;S.queue.push({op:"set",path:"mouvements/"+o.id,data:dater(o.m)})}ls.set("queue",S.queue);render();await flush();return}
   ls.set("mode:"+p.id,s.mode);
   const id=uid(),lab="− "+s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n)),shEl=document.querySelector("#layer .sheet");
@@ -2125,7 +2156,7 @@ async function valider(){
   const saisi=s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n));
   const dest=dep?(s.aRendre?"Prêt à ":"Don à ")+(m.partenaireNom||partNom(m.partenaire)):trans?"Vers "+lieuNom(s.vers):perte?"Perte · "+motifNom(s.motif):actNom(S.activite);
   mesAdd({id,t:m.t,prod:p.id,nom:p.nom,saisi,dest,qte,ret:m.type==="sortie"});
-  toast(quoi+p.nom+", "+saisi,async()=>{mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);render()});
+  toast(quoi+p.nom+", "+saisi+(neg?". "+NEG_TXT:""),async()=>{mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);render()});
   fin();setTimeout(()=>{if(!sheet&&!document.querySelector("#layer [role=dialog]"))restoreFocus()},260);
   await write("set","mouvements/"+id,m);
 }
@@ -2495,6 +2526,7 @@ const dtLocal=t=>{const d=new Date(t);d.setMinutes(d.getMinutes()-d.getTimezoneO
 function openMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const p=S.produits.get(m.produit)||{};
   const lab={sortie:"Sortie",depannage:"Prêt / don",transfert:"Transfert",reception:"Réception (livraison)",entree:"Entrée hors commande",inventaire:"Inventaire / correction",perte:"Perte / casse",rupture:"Rupture signalée"};
+  if(m.achat)lab.reception="Achat sans commande";
   const da=new Date(m.t),qui=m.type==="sortie"?((cfg().activites.find(a=>a.id===m.activite)||{}).nom||""):((cfg().lieux.find(l=>l.id===m.lieu)||{}).nom||"");
   let h='<h2>Modifier : '+esc(lab[m.type]||m.type)+'</h2><p class="mvrap"><b>'+esc(fmtQ(p,qB(m)))+' · '+esc(p.nom||"?")+'</b>'+(qui?' · '+esc(qui):'')+'<br><small>noté le '+esc(da.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+' à '+esc(da.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+'</small></p><div class="form f1" data-mv="'+esc(m.id)+'">'
    +'<label>Date et heure<input id="emT" type="datetime-local" value="'+esc(dtLocal(m.t))+'"></label>'
@@ -2504,6 +2536,7 @@ function openMvt(id){
   if(m.type==="sortie")h+='<label>Activité<select id="emA">'+cfg().activites.map(a=>'<option value="'+esc(a.id)+'"'+(a.id===m.activite?" selected":"")+'>'+esc(a.nom)+'</option>').join("")+'</select></label>';
   if(m.type==="perte")h+='<label>Motif<select id="emM">'+MOTIFS.map(([k,l])=>'<option value="'+esc(k)+'"'+(k===m.motif?" selected":"")+'>'+l+'</option>').join("")+'</select></label>';
   if(m.type==="reception"||m.type==="entree")h+='<label>Péremption<input id="emD" type="date" value="'+esc(m.peremption||"")+'"></label>';
+  if(m.achat)h+='<label>Prix payé en tout, en €<input id="emX" type="text" inputmode="decimal" value="'+esc(num(m.pu,0)>0?String(Math.round(m.pu*qB(m)*100)/100).replace(".",","):"")+'"></label>';
   if(m.type==="transfert")h+='<label>Vers<select id="emV">'+cfg().lieux.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===m.vers?" selected":"")+'>'+esc(l.nom)+'</option>').join("")+'</select></label>';
   h+='</div><p class="mvap" id="mvAp" aria-live="polite"></p><div class="row shbtn"><button class="btn primary" data-act="saveMvt" data-id="'+esc(m.id)+'">Enregistrer la correction</button><button class="btn" data-act="closeLayer">Annuler</button></div><button class="link shdel" data-act="delMvtL" data-id="'+esc(m.id)+'">Supprimer ce mouvement</button>';
   modal(h,"Modifier un mouvement");mvApercu();
@@ -2528,18 +2561,18 @@ document.addEventListener("change",e=>{if(e.target.id==="fxL")fxDiff()});
 async function saveMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const q=Math.round(num(val("emQ"),NaN));if(!(q>=0)){toast("Indique une quantité valide");return}
   const t=Date.parse(val("emT"));const up={qte:q,produit:val("emP"),lieu:val("emL"),t:isFinite(t)?t:m.t,corrige:true,corrigeLe:Date.now()};
-  if(document.getElementById("emA"))up.activite=val("emA");if(document.getElementById("emM"))up.motif=val("emM");if(document.getElementById("emD"))up.peremption=val("emD");if(document.getElementById("emV"))up.vers=val("emV");
+  if(document.getElementById("emA"))up.activite=val("emA");if(document.getElementById("emM"))up.motif=val("emM");if(document.getElementById("emD"))up.peremption=val("emD");if(document.getElementById("emV"))up.vers=val("emV");if(document.getElementById("emX")&&q>0)up.pu=num(val("emX").replace(/\s/g,"").replace(",","."),0)/q;
   const oldQ=qB(m),typ=m.type,cmdId=m.commande,prev={};if(m.ram){up.vers=up.lieu;up.lieu="__retour"}for(const k of Object.keys(up))prev[k]=k==="qte"?oldQ:m.ram&&k==="lieu"?"__retour":m[k]===undefined?null:m[k];
   const suite=[];if(m.type==="sortie"&&m.rets&&(up.activite!==m.activite||up.produit!==m.produit))for(const r of m.rets){const o=allMvts().find(x=>x.id===r.id);if(!o)continue;
     if(r.n>=r.q)suite.push([["update",r.id,{activite:up.activite,produit:up.produit}],["update",r.id,{activite:m.activite,produit:m.produit}]]);
     else{const k=uid();suite.push([["update",r.id,{qte:r.q-r.n}],["update",r.id,{qte:r.q}]],[["set",k,{t:o.t,type:"transfert",retour:true,produit:up.produit,activite:up.activite,lieu:"__retour",vers:o.vers,qte:r.n}],["delete",k]])}}
   $("#layer").innerHTML="";restoreFocus();await write("update","mouvements/"+id,up);for(const [a] of suite)await write(a[0],"mouvements/"+a[1],a[2]);
-  if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)+q-oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}
-  toast("Correction enregistrée",async()=>{await write("update","mouvements/"+id,prev);for(const [,a] of suite)await write(a[0],"mouvements/"+a[1],a[2]);if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)-q+oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}render()});
+  if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)+q-oldQ);await write("update","commandes/"+c.id,{recu,statut:statutCmd(c,recu)})}}
+  toast("Correction enregistrée",async()=>{await write("update","mouvements/"+id,prev);for(const [,a] of suite)await write(a[0],"mouvements/"+a[1],a[2]);if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)-q+oldQ);await write("update","commandes/"+c.id,{recu,statut:statutCmd(c,recu)})}}render()});
 }
 function openCmd(id){
   const c=S.cmds.find(x=>x.id===id);if(!c)return;const p=S.produits.get(c.produit)||{};
-  modal('<h2>Modifier la commande : '+esc(p.nom||"?")+'</h2><div class="form"><label>Date de la commande<input id="ecT" type="date" value="'+esc(new Date(c.t).toISOString().slice(0,10))+'"></label><label>Quantité commandée (unités)<input id="ecQ" type="text" inputmode="numeric" value="'+esc(Math.round(c.qte))+'"></label><label>Quantité déjà reçue (unités)<input id="ecR" type="text" inputmode="numeric" value="'+esc(Math.round(c.recu||0))+'"></label></div><p class="note" style="margin:0">Pour corriger ce qui est entré en stock, modifie plutôt la réception dans le journal des mouvements : ici, seul le suivi de la commande change.</p><div class="row"><button class="btn primary" data-act="saveCmd" data-id="'+esc(c.id)+'">Enregistrer</button><button class="btn" data-act="closeLayer">Fermer</button></div><details class="zsens" style="margin-top:6px"><summary>Annuler cette commande</summary><div class="zsi"><p class="note">La commande disparaît des commandes en cours. Rien n\'entre ni ne sort du stock.</p><button class="btn danger" data-act="delCmdM" data-id="'+esc(c.id)+'">Annuler la commande</button></div></details>',"Modifier une commande");
+  modal('<h2>Modifier la commande : '+esc(p.nom||"?")+'</h2><div class="form"><label>Date de la commande<input id="ecT" type="date" value="'+esc(new Date(c.t).toISOString().slice(0,10))+'"></label><label>Quantité commandée (unités)<input id="ecQ" type="text" inputmode="numeric" value="'+esc(Math.round(c.qte))+'"></label><label>Quantité déjà reçue (unités)<input id="ecR" type="text" inputmode="numeric" value="'+esc(Math.round(c.recu||0))+'"></label></div><p class="note" style="margin:0">Pour corriger ce qui est entré en stock, modifie plutôt la réception dans le journal des mouvements : ici, seul le suivi de la commande change.</p><div class="row"><button class="btn primary" data-act="saveCmd" data-id="'+esc(c.id)+'">Enregistrer</button><button class="btn" data-act="closeLayer">Fermer</button></div>'+(enAttente(c)&&recuOf(c)>0?'<div class="narr" style="margin-top:6px"><b>Il manque '+esc(fmtQ(p,cmdManque(c)))+'</b><p>Le fournisseur ne livrera pas la suite ? L\'appli arrêtera de l\'attendre et pourra proposer d\'en recommander.</p><button class="btn small" style="margin-top:8px" data-act="cmdClos" data-v="'+esc(c.id)+'">Le reste n\'arrivera pas</button></div>':c.clos&&cmdManque(c)>0?'<div class="narr" style="margin-top:6px"><b>Non livré : '+esc(fmtQ(p,cmdManque(c)))+'</b><p>L\'appli n\'attend plus la suite.</p><button class="btn small" style="margin-top:8px" data-act="cmdRouvre" data-id="'+esc(c.id)+'">Finalement, on l\'attend</button></div>':'')+'<details class="zsens" style="margin-top:6px"><summary>Annuler cette commande</summary><div class="zsi"><p class="note">La commande disparaît des commandes en cours. Rien n\'entre ni ne sort du stock.</p><button class="btn danger" data-act="delCmdM" data-id="'+esc(c.id)+'">Annuler la commande</button></div></details>',"Modifier une commande");
 }
 function openFix(id){
   const p=S.produits.get(id);if(!p)return;const st=computeStats(),L=lieux(),lid=(principal()||{}).id,theo=st[id].byLieu[lid]||0,pc=p.parCarton>1?p.parCarton:0,pb=p.parBoite>1&&!(pc&&p.parBoite>=pc)?p.parBoite:0;
@@ -2829,7 +2862,7 @@ function bilanComplet0(y){
 
   /* 8. Achats et budget */
   {const ach=yy=>{const o={};const add=(f,q,v)=>{f=f||"Non précisé";o[f]=o[f]||{q:0,v:0};o[f].q+=q;o[f].v+=v};
-     for(const m of M){if(an(m)!==yy)continue;if(m.type==="reception"&&S.produits.has(m.produit))add(fournNom(S.produits.get(m.produit)),num(m.qte,0),coutM(m));else if(m.type==="achatHisto")add(m.fournisseurNom||(m.produit&&fournNom(S.produits.get(m.produit))),num(m.qte,0),num(m.montant,0)>0?num(m.montant):coutM(m))}return o};
+     for(const m of M){if(an(m)!==yy)continue;if(m.type==="reception"&&S.produits.has(m.produit))add(m.achat?(m.ou||"Achats sans commande"):fournNom(S.produits.get(m.produit)),num(m.qte,0),coutM(m));else if(m.type==="achatHisto")add(m.fournisseurNom||(m.produit&&fournNom(S.produits.get(m.produit))),num(m.qte,0),num(m.montant,0)>0?num(m.montant):coutM(m))}return o};
    const A=ach(y),AP=aP?ach(y-1):{},ks=[...new Set(Object.keys(A).concat(Object.keys(AP)))],tv=o=>sum(Object.values(o).map(x=>x.v));
    const rows=ks.map(k=>[k,Math.round((A[k]||{v:0}).v)].concat(aP?[Math.round((AP[k]||{v:0}).v),ev((A[k]||{v:0}).v,(AP[k]||{v:0}).v)]:[]).concat([(A[k]||{q:0}).q])).sort((p,q)=>q[1]-p[1]);
    if(rows.length)rows.push(tot("Total",rows,aP?[1,2,4]:[1,2],r=>{if(aP)r[3]=ev(r[1],r[2])}));
@@ -3930,6 +3963,8 @@ function alertsList(st){
   if(nc.length&&!(window.SKB&&window.SKB.demo))out.push(["info",'<b>'+nc.length+' produit'+(nc.length>1?'s':'')+' pas encore compté'+(nc.length>1?'s':'')+'</b> : pas d\'alerte ni de commande proposée pour '+(nc.length>1?'eux tant que tu ne les as pas comptés':'lui tant que tu ne l\'as pas compté')+' une première fois. Tu peux le faire petit à petit, une catégorie à la fois.',invDejaFait()?{a:"ctab",v:"inv",l:"Compter"}:{a:"goInv",l:"Faire l'inventaire de départ"}]);
   for(const p of prodsActifs()){
     const s=st[p.id],d=s.delai;if(!s.vu)continue;
+    {const N=Object.keys(s.byLieu).filter(l=>Math.round(s.byLieu[l])<0);if(!s.sub&&N.length)out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock négatif'+(lieux().length>1?' ('+N.map(l=>esc(lieuNom(l))).join(", ")+')':'')+', à recompter. Il manque sans doute une entrée, ou une sortie est notée en trop.',{a:"fixStock",id:p.id,l:"Corriger le stock"}])}
+    if(s.stock<0)continue;
     if(s.nextOrder!=null){if(s.moy>0&&s.suggere>0&&(s.nextOrder<=7||s.etat==="crit"))out.push([s.etat==="crit"?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(s.etat==="crit"?"le stock risque de manquer avant la livraison de la prochaine commande ("+(s.nextOrder===0?"aujourd'hui":fmtDay(s.nextOrder).replace(/\.$/,""))+", "+esc(fournNom(p))+"). Une commande exceptionnelle est conseillée.":'commande '+(s.nextOrder===0?"d'aujourd'hui":"du "+fmtDay(s.nextOrder).replace(/\.$/,""))+' ('+esc(fournNom(p))+') : '+esc(fmtQ(p,s.suggere).replace(/\.$/,''))+' à commander.'),s.etat==="crit"?{a:"ctab",v:"prev",l:"Tester dans Prévisions"}:{a:"alCmd",id:p.id,l:"Voir la commande"}])}
     else if(s.moy>0&&s.position<=s.pc)out.push([s.autonomie<d?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(isFinite(s.autonomie)?(s.stock<=0?"épuisé":Math.floor(s.autonomie)+" jour"+(Math.floor(s.autonomie)>1?"s":"")+" d'autonomie"):"")+', '+(s.sub?'réassort en '+s.delai+' j.':'livraison en '+d+' j.'),s.sub?null:{a:"alCmd",id:p.id,l:"Voir la commande : "+fmtQ(p,s.suggere)}]);
     else if(!s.sub&&s.moy===0&&s.stock<=0&&S.mvts.some(m=>m.produit===p.id))out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock vide.']);
@@ -3941,6 +3976,7 @@ function alertsList(st){
     if(s.ecart&&s.ecart.t>now-30*DAY&&s.ecart.theo>0&&Math.abs(s.ecart.qte-s.ecart.theo)/s.ecart.theo>0.1)out.push(["info",'<b>'+esc(p.nom)+'</b> : écart d\'inventaire de '+Math.round(s.ecart.qte-s.ecart.theo)+' u. le '+fmtDate(s.ecart.t)+'.']);
   }
   for(const l of cfg().lieux)if(l.archive&&!l.principal){const n=lieuReste(l.id).filter(x=>x.q>0).length;if(n)out.push(['warn','<b>'+esc(l.nom)+'</b> est archivé, mais '+n+' produit'+(n>1?'s y sont encore comptés':' y est encore compté')+'.',{a:'lieuVideOpen',id:l.id,l:'Régler ça'}])}
+  for(const g of cmdsPerdues()){const n=g.c.length,p=S.produits.get(g.c[0].produit);out.push(['warn','<b>'+esc(g.f)+'</b> : '+'commande du '+fmtDate(g.t).replace(/\.$/,'')+', il manque encore '+(n>1?n+' produits':esc(fmtQ(p,cmdManque(g.c[0])).replace(/\.$/,''))+' ('+esc(p.nom)+')')+'. En attendant, l\'appli ne propose pas d\'en recommander.',{a:'cmdPerdue',v:g.k,l:'Régler ça'}])}
   // une même livraison saisie deux fois (deux appareils en même temps, ou un appareil hors ligne)
   {const rc={};for(const m of allMvts())if(m.type==="reception"&&m.commande&&m.t>=now-60*DAY)(rc[m.commande]=rc[m.commande]||[]).push(m);
    for(const c of S.cmds){const R=rc[c.id];if(!R||R.length<2)continue;const tot=R.reduce((x,m)=>x+num(m.qte,0),0),p=S.produits.get(c.produit);if(p&&tot>c.qte*1.05)out.push(["warn",'<b>'+esc(p.nom)+'</b> : '+esc(fmtQ(p,tot))+' réceptionnées pour '+esc(fmtQ(p,c.qte))+' commandées le '+fmtDate(c.t)+'. Si la livraison a été saisie deux fois, supprime une des lignes dans l\'onglet Mouvements.'])}}
@@ -4179,7 +4215,7 @@ function tabBord(st0){
   const alSauv=al.find(a=>a[2]&&a[2].a==="backup");
   // budget
   const y0=Date.parse(new Date().getFullYear()+"-01-01"),M=allMvts();
-  let dep=0;for(const m of M)if(m.type==="reception"&&m.t>=y0){const p=S.produits.get(m.produit);if(p)dep+=m.qte*num(p.prix)}
+  let dep=0;for(const m of M)if(m.type==="reception"&&m.t>=y0){if(S.produits.has(m.produit))dep+=coutM(m)}
   const bud=num(cfg().budget),aCmd=ps.filter(p=>st[p.id].suggere>0&&st[p.id].moy>0).length,dCmd=Math.max(0,...ps.filter(p=>st[p.id].suggere>0&&st[p.id].moy>0).map(p=>st[p.id].nextOrder||0));
   {const enc=used?0:S.cmds.filter(c=>c.statut!=="recue").length,jr=(Date.now()-y0)/(365*DAY),pct=bud>0?dep/bud:0;
    let k='';
@@ -4296,7 +4332,7 @@ function cqRead(el){return el?Math.round(num(el.value)*(+el.dataset.f||1)):0}
 /* Livraisons des 3 derniers mois, regroupées par jour de réception */
 function recuJours(jours){const lim=Date.now()-jours*DAY,cm={},J={};for(const c of S.cmds)cm[c.id]=c;
   for(const m of allMvts())if(m.type==="reception"&&m.t>=lim){const k=jourLocal(m.t);(J[k]=J[k]||{k,t:m.t,l:[]}).l.push(m)}
-  return Object.values(J).sort((a,b)=>a.t-b.t).map(j=>{j.v=sum(j.l.map(m=>num(m.qte)*num((S.produits.get(m.produit)||{}).prix)));j.cm=cm;return j})}
+  return Object.values(J).sort((a,b)=>a.t-b.t).map(j=>{j.v=sum(j.l.map(coutM));j.cm=cm;return j})}
 function recuChart(){const J=recuJours(90);if(!J.length)return '<p class="note">Aucune livraison reçue ces 3 derniers mois.</p>';
   const N=90,W=360,H=150,T=18,B=124,eurM=J.some(j=>j.v>0),val=j=>eurM?j.v:j.l.length,mx=Math.max(...J.map(val),1),x0=Date.now()-N*DAY,X=t=>((t-x0)/(N*DAY)*(W-14)+7);
   let g='';for(let d=0;d<=N;d++){const dt=new Date(x0+d*DAY);if(dt.getDate()===1)g+='<line x1="'+X(dt.getTime()).toFixed(1)+'" x2="'+X(dt.getTime()).toFixed(1)+'" y1="'+T+'" y2="'+B+'"/><text x="'+(X(dt.getTime())+3).toFixed(1)+'" y="'+(H-12)+'">'+esc(dt.toLocaleDateString("fr-FR",{month:"short"}).replace(".",""))+'</text>'}
@@ -4337,7 +4373,7 @@ function tabCmd(st){
   h+='</div><details class="panel fold"'+dk("cmd-new")+' style="margin-top:14px"><summary><h2>Commande hors proposition</h2></summary><div class="form" style="margin-top:10px"><label>Produit<select id="ncP">'+prodsActifs().map(p=>'<option value="'+esc(p.id)+'">'+esc(p.nom)+'</option>').join("")+'</select></label><label>Quantité<input id="ncQ" type="number" min="1" inputmode="numeric"></label><label>En<select id="ncM"><option value="carton">cartons</option><option value="unite">unités</option></select></label><button class="btn primary" data-act="ncAdd">Enregistrer</button></div></details>';
   const enc=S.cmds.filter(enAttente),done=S.cmds.filter(c=>!enAttente(c)).slice(0,15);
   const H2='<div class="panel" style="margin-top:14px">'+(enc.length?'<button class="btn small pbtn" data-act="encExp">'+SHARE_ICO+'Exporter</button>':'')+'<h2>Commandes en cours</h2>'+(enc.length?livGroupes(enc).map(livCarte).join(""):'<div class="empty">Aucune commande en cours.</div>')+'</div>';
-  const H3=done.length?'<details class="panel fold"'+dk("cmd-done")+' style="margin-top:14px"><summary><h2>Commandes reçues</h2></summary><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="rcXlsx">'+SHARE_ICO+'Exporter (Excel)</button></div>'+recuChart()+'<details class="why" style="margin-top:6px"><summary>Les 15 dernières, ligne par ligne</summary><div class="rcl">'+done.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},dr=delaiReel(c),pv=delaiOf(p);return '<button class="rci" data-act="editCmd" data-id="'+esc(c.id)+'" aria-label="'+esc("Modifier la commande : "+p.nom)+'"><span class="rcn"><b>'+esc(p.nom)+'</b><small>commandé le '+fmtDate(c.t)+' · '+esc(fmtQ(p,c.qte))+'</small></span>'+(dr!=null?'<span class="rcd '+(dr<=pv+1?'ok':'tard')+'">livrée en '+dr+'\u00a0j<small>prévu '+pv+'</small></span>':'')+'<span class="chev" aria-hidden="true">›</span></button>'}).join("")+'</div></details></details>':"";
+  const H3=done.length?'<details class="panel fold"'+dk("cmd-done")+' style="margin-top:14px"><summary><h2>Commandes reçues</h2></summary><div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn small" data-act="rcXlsx">'+SHARE_ICO+'Exporter (Excel)</button></div>'+recuChart()+'<details class="why" style="margin-top:6px"><summary>Les 15 dernières, ligne par ligne</summary><div class="rcl">'+done.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},dr=delaiReel(c),pv=delaiOf(p);return '<button class="rci" data-act="editCmd" data-id="'+esc(c.id)+'" aria-label="'+esc("Modifier la commande : "+p.nom)+'"><span class="rcn"><b>'+esc(p.nom)+'</b><small>commandé le '+fmtDate(c.t)+' · '+esc(fmtQ(p,c.qte))+'</small></span>'+(c.clos&&cmdManque(c)>0?'<span class="rcd tard">incomplète<small>manque '+esc(fmtQ(p,cmdManque(c)))+'</small></span>':dr!=null?'<span class="rcd '+(dr<=pv+1?'ok':'tard')+'">livrée en '+dr+'\u00a0j<small>prévu '+pv+'</small></span>':'')+'<span class="chev" aria-hidden="true">›</span></button>'}).join("")+'</div></details></details>':"";
   h=(enc.length?H2:'')+h+H3;
   return h;
 }
@@ -4349,7 +4385,7 @@ function livCarte(g){const del=Math.max(...g.c.map(c=>delaiOf(S.produits.get(c.p
   return '<div class="livc'+(retard>0?' tard':'')+'"><div class="livh"><b>'+esc(g.f)+'</b><span>'+g.c.length+' produit'+(g.c.length>1?'s':'')+(part?' · livrée en partie':'')+'</span></div>'
    +'<div class="livf" role="img" aria-label="'+esc("Commandée le "+fmtDate(g.t)+(retard>0?", en retard de "+retard+" jours":", attendue vers le "+fmtDate(att)))+'"><span class="lfb"><i style="width:'+pct.toFixed(1)+'%"></i><s style="left:'+pct.toFixed(1)+'%"></s></span><span class="lfl"><span>commandée le '+esc(fmtDate(g.t).replace(/\.$/,""))+'</span><span class="lfa">'+(retard>0?'en retard de '+retard+'\u00a0j':'attendue vers le '+esc(fmtDate(att).replace(/\.$/,"")))+'</span></span></div>'
    +'<div class="livl">'+g.c.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},r=recuOf(c);return '<button class="livi" data-act="editCmd" data-id="'+esc(c.id)+'" aria-label="'+esc("Modifier ou annuler : "+p.nom)+'"><span>'+esc(p.nom)+'</span><b>'+esc(fmtQ(p,c.qte))+(r?' <small>(reçu '+esc(fmtQ(p,r))+')</small>':'')+'</b><span class="chev" aria-hidden="true">›</span></button>'}).join("")+'</div>'
-   +'<div class="livb"><button class="btn primary" data-act="livGo" data-v="'+esc(g.k)+'">Réceptionner la livraison</button><button class="btn" data-act="livTout" data-v="'+esc(g.k)+'">Tout est arrivé</button></div></div>'}
+   +'<div class="livb"><button class="btn primary" data-act="livGo" data-v="'+esc(g.k)+'">Réceptionner la livraison</button><button class="btn" data-act="livTout" data-v="'+esc(g.k)+'">Tout est arrivé</button></div>'+(retard>0?'<button class="link" style="margin-top:8px" data-act="cmdPerdue" data-v="'+esc(g.k)+'">'+(part?"Le reste n\'arrivera pas ?":"Elle n\'arrivera pas ?")+'</button>':"")+'</div>'}
 function delaiReel(c){const R=memo("recep1",()=>{const o=new Map();for(const m of allMvts())if(m.type==="reception"&&m.commande){const x=o.get(m.commande);if(x===undefined||m.t<x)o.set(m.commande,m.t)}return o}),x=R.get(c.id),t=x===undefined?Infinity:x;return isFinite(t)?Math.max(0,Math.round((t-c.t)/DAY)):null}
 /* A : la réception en mode carton — une carte par produit de la livraison */
 function livCmds(k){const g=livGroupes(S.cmds.filter(enAttente)).find(x=>x.k===k);return g?g.c:[]}
@@ -4381,7 +4417,7 @@ function lotPanel(){const acts=activitesActives(),L=lieux(),ps=ordreCat(prodsAct
   h+='<div class="lotg">'+ps.map(p=>'<label class="loti">'+badge(p)+'<span>'+esc(p.nom)+'</span><input id="lotQ-'+esc(p.id)+'" type="number" min="0" inputmode="numeric" placeholder="0" value="'+esc(D["lotQ-"+p.id]||"")+'" aria-label="'+esc(p.nom)+', unités"></label>').join("")+'</div>'
    +'<div class="row" style="margin-top:12px"><button class="btn primary" data-act="lotSave">Enregistrer ces sorties</button><button class="btn" data-act="lotClear">Effacer</button></div></details>';
   return h}
-function mvtDet(m,RD1){return m.type==="sortie"?actNom(m.activite)+(m.brut!==undefined?" · "+nfr(m.brut-m.qte)+" ramené"+(m.brut-m.qte>1?"s":""):""):m.ram?"ramené de "+actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu)}
+function mvtDet(m,RD1){return m.type==="sortie"?actNom(m.activite)+(m.brut!==undefined?" · "+nfr(m.brut-m.qte)+" ramené"+(m.brut-m.qte>1?"s":""):""):m.ram?"ramené de "+actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.achat?"achat"+(m.ou?" ("+m.ou+")":" sans commande")+" · "+lieuNom(m.lieu):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu)}
 function jList(J,lab,RD1){const d0=new Date();d0.setHours(0,0,0,0);let last="",h='<div class="jlist">';
   const dj=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},tot=new Map();for(const m of allMvts())if(m.type==="sortie"&&!m.histo){const k=dj(m.t);tot.set(k,(tot.get(k)||0)+num(m.qte,0))}
   /* une saisie = plusieurs lignes du même type, même activité, même lieu, à quelques minutes */
@@ -4416,7 +4452,7 @@ function tabMvt(st){
   const lab={sortie:"Sortie",depannage:"Prêt / don",transfert:"Transfert",reception:"Réception",entree:"Entrée",inventaire:"Inventaire",perte:"Perte / casse",rupture:"Rupture signalée"};
   const jchips=JA.length?'<div class="chips chips-row jty" role="group" aria-label="Type de mouvement">'+[["","Tout"],["sortie","Sorties"],["recep","Réceptions"],["inventaire","Inventaires"],["perte","Pertes"],["depannage","Prêts et dons"]].filter(([v])=>!v||JA.some(m=>jty(m)===v)).map(([v,t])=>'<button class="chip" data-act="jfTy" data-v="'+v+'" aria-pressed="'+(jf.ty===v)+'">'+t+'</button>').join("")+'</div>':'';
   h+='<div class="panel" style="margin-top:14px"><h2>Journal des mouvements</h2>'+jchips+(jfil?'<details class="jfold"'+(jf.p||jf.per?' open':'')+'><summary>Produit, période'+(jf.p||jf.per?' · filtre actif':'')+' <span class="chv" aria-hidden="true"></span></summary>'+jfil+'</details>':'')+(J.length?jList(J,lab,RD1)+(JF.length>J.length?'<div class="row" style="margin-top:10px"><button class="btn" id="jMore" data-act="jMore">Voir les '+nfr(Math.min(40,JF.length-J.length))+' suivants</button></div>':''):J.length?'<div class="tw"><table class="resp"><thead><tr><th>Date</th><th>Type</th><th>Produit</th><th class="n">Qté</th><th>Détail</th><th></th></tr></thead><tbody>'+J.map(m=>{const p=S.produits.get(m.produit)||{nom:"?"};
-    const det=m.type==="sortie"?actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu);
+    const det=m.type==="sortie"?actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.achat?"achat"+(m.ou?" ("+m.ou+")":" sans commande")+" · "+lieuNom(m.lieu):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu);
     return '<tr class="jrow" data-act="editMvt" data-id="'+esc(m.id)+'" role="button" tabindex="0" aria-label="'+esc("Corriger : "+lab[m.type]+", "+p.nom+", "+fmtQ(p,m.qte)+", "+fmtDT(m.t))+'"><td>'+fmtDT(m.t)+(m._pending?' <span class="pill warn">en attente</span>':"")+(m.exemple?' <span class="pill mute">exemple</span>':"")+(m.histo?' <span class="pill mute">historique</span>':"")+(m.corrige||m.correction?' <span class="pill warn">corrigé</span>':"")+'</td><td>'+lab[m.type]+'</td><td>'+esc(p.nom)+'</td><td class="n">'+esc(fmtQ(p,m.qte))+'</td><td>'+esc(det)+'</td><td class="n"><span class="chev" aria-hidden="true">›</span></td></tr>'}).join("")+'</tbody></table></div>'+(JF.length>J.length?'<div class="row" style="margin-top:10px"><button class="btn" id="jMore" data-act="jMore">Voir les '+nfr(Math.min((window.innerWidth||0)<900?40:120,JF.length-J.length))+' suivants</button></div>':''):'<div class="empty">'+(filt?'Aucun mouvement avec ces filtres.':'Aucun mouvement pour l\'instant.')+'</div>')+'</div>';
   return h;
 }
@@ -5216,7 +5252,7 @@ document.addEventListener("input",e=>{
   if(e.target.id==="q"){S.query=e.target.value;clearTimeout(S.qT);S.qT=setTimeout(()=>{S.qFast=true;render()},90)}
   if(e.target.id==="regQ"){S.regQ=e.target.value;render()}
   if(e.target.id==="autreAsso"&&sheet)sheet.autre=e.target.value;
-  if(e.target.id==="qty"&&sheet){sheet.n=Math.round(num(e.target.value,0));const nt=document.getElementById("qtyNote");if(nt)nt.textContent=sheet.p.kit?kitNote(sheet.p.kit,sheet.n||0):qtyNote(sheet.p,sheet.mode,sheet.n||0);if(sheet.confirm){sheet.confirm=false;const c=document.querySelector(".sheet .confirm");if(c)c.remove();const vb=document.querySelector('.sheet [data-act="valider"]');if(vb)vb.textContent="Valider"}}
+  if(e.target.id==="qty"&&sheet){sheet.n=Math.round(num(e.target.value,0));if(sheet.dbl!=null){sheet.dbl=null;const z=document.querySelector(".sheet .confirm.dbl"),v=document.querySelector('.sheet [data-act="valider"]');if(z)z.remove();if(v)v.textContent="Valider"}majNeg();const nt=document.getElementById("qtyNote");if(nt)nt.textContent=sheet.p.kit?kitNote(sheet.p.kit,sheet.n||0):qtyNote(sheet.p,sheet.mode,sheet.n||0);if(sheet.confirm){sheet.confirm=false;const c=document.querySelector(".sheet .confirm");if(c)c.remove();const vb=document.querySelector('.sheet [data-act="valider"]');if(vb)vb.textContent="Valider"}}
   if(e.target.id==="pvPct"){const v=+e.target.value;const l=document.getElementById("pvPctV");if(l)l.textContent=(v>0?"+":"")+v+" %"}
 });
 document.addEventListener("submit",e=>{if(e.target.id==="codeForm"){e.preventDefault();checkCode()}});
@@ -5313,8 +5349,12 @@ document.addEventListener("click",async e=>{
   case "editMvt":openMvt(id);break;
   case "saveMvt":await saveMvt(id);break;
   case "editCmd":openCmd(id);break;
+  case "cmdPerdue":openPerdue(b.dataset.v);break;
+  case "cmdClos":await cmdClos(b.dataset.v.split(","));break;
+  case "cmdAtt":$("#layer").innerHTML="";restoreFocus();for(const i of b.dataset.v.split(","))await write("update","commandes/"+i,{attLe:Date.now()});render();toast("D'accord, je t'en reparle dans deux semaines si rien n'arrive");break;
+  case "cmdRouvre":{const c=S.cmds.find(x=>x.id===id);if(!c)break;$("#layer").innerHTML="";restoreFocus();await write("update","commandes/"+id,{clos:false,attLe:Date.now(),statut:statutCmd({qte:c.qte},recuOf(c))});render();toast("La commande est de nouveau attendue");break}
   case "saveCmd":{const c=S.cmds.find(x=>x.id===id);if(!c)break;const q=Math.round(num(val("ecQ"),NaN)),r=Math.round(num(val("ecR"),NaN)),t=Date.parse(val("ecT")+"T12:00");if(!(q>0)||!(r>=0)){toast("Indique des quantités valides");break}
-    $("#layer").innerHTML="";await write("update","commandes/"+id,{qte:q,recu:r,t:isFinite(t)?t:c.t,statut:r>=q?"recue":r>0?"partielle":"commandee",corrige:true});toast("Commande corrigée");break}
+    $("#layer").innerHTML="";await write("update","commandes/"+id,{qte:q,recu:r,t:isFinite(t)?t:c.t,statut:statutCmd({qte:q,clos:c.clos},r),corrige:true});toast("Commande corrigée");break}
   case "fixStock":openFix(id);break;
   case "saveFix":{const p=S.produits.get(id);const cc=val("fxC"),bb=val("fxB"),uu=val("fxU");if(cc===""&&bb===""&&uu===""){toast("Indique le stock réel");break}
     const lid=val("fxL")||(principal()||{}).id,theo=computeStats()[id].byLieu[lid]||0,qte=Math.round(num(cc)*(p.parCarton>1?p.parCarton:0)+num(bb)*(p.parBoite>1?p.parBoite:0)+num(uu));
@@ -5499,16 +5539,16 @@ document.addEventListener("click",async e=>{
   case "caarudScan":startScan();break;
   case "caarudScanStop":stopScan();{const e=document.getElementById("clScan");if(e)e.hidden=true}break;
   case "caarudAdd":{const m=window.SKB.addLink(val("clLink"));if(m){const e=document.getElementById("clE");if(e)e.textContent=m}break}
-  case "qadd":{const cur=Math.max(0,Math.round(num(val("qty"),0)));sheet.n=(cur===1&&!sheet.touched?0:cur)+(+b.dataset.v);sheet.touched=true;sheet.confirm=false;drawSheet();bumpQty();break}
-  case "mode":sheet.mode=b.dataset.v;sheet.n=1;sheet.confirm=false;drawSheet();break;
-  case "plus":sheet.n=Math.max(0,Math.round(num(val("qty"),0)))+1;sheet.confirm=false;drawSheet();bumpQty();break;
-  case "minus":sheet.n=Math.max(1,Math.round(num(val("qty"),1))-1);sheet.confirm=false;drawSheet();bumpQty();break;
+  case "qadd":{const cur=Math.max(0,Math.round(num(val("qty"),0)));sheet.n=(cur===1&&!sheet.touched?0:cur)+(+b.dataset.v);sheet.touched=true;sheet.confirm=false;sheet.dbl=null;drawSheet();bumpQty();break}
+  case "mode":sheet.mode=b.dataset.v;sheet.n=1;sheet.confirm=false;sheet.dbl=null;drawSheet();break;
+  case "plus":sheet.n=Math.max(0,Math.round(num(val("qty"),0)))+1;sheet.confirm=false;sheet.dbl=null;drawSheet();bumpQty();break;
+  case "minus":sheet.n=Math.max(1,Math.round(num(val("qty"),1))-1);sheet.confirm=false;sheet.dbl=null;drawSheet();bumpQty();break;
   case "part":sheet.part=id;drawSheet();if(id==="__autre"){const i=document.getElementById("autreAsso");if(i)i.focus()}break;
   case "vers":sheet.vers=id;drawSheet();break;
   case "motif":sheet.motif=id;drawSheet();break;
   case "mesUndo":{const e=mesGet().find(x=>x.id===id);if(!e)break;if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer";b.classList.add("danger");setTimeout(()=>{if(b.isConnected){b.dataset.sure="";b.textContent="Annuler";b.classList.remove("danger")}},4000);break}
     const mv=allMvts().find(x=>x.id===id);mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);
-    if(mv&&mv.type==="reception"&&mv.commande&&S.isAdmin){const c=S.cmds.find(x=>x.id===mv.commande);if(c){const reste=allMvts().filter(x=>x.type==="reception"&&x.commande===c.id&&x.id!==id).reduce((x,m)=>x+num(m.qte,0),0);await write("update","commandes/"+c.id,{recu:reste,statut:reste>=c.qte?"recue":reste>0?"partielle":"commandee"})}}
+    if(mv&&mv.type==="reception"&&mv.commande&&S.isAdmin){const c=S.cmds.find(x=>x.id===mv.commande);if(c){const reste=allMvts().filter(x=>x.type==="reception"&&x.commande===c.id&&x.id!==id).reduce((x,m)=>x+num(m.qte,0),0);await write("update","commandes/"+c.id,{recu:reste,statut:statutCmd(c,reste)})}}
     toast("Saisie annulée : "+e.saisi+" · "+e.nom);render();break}
   case "entPick":openEnt(id);break;
   case "entOri":if(b.dataset.v==="retour"&&ramOpen(sheet.p.id))break;sheet.ori=b.dataset.v;if(sheet.ori==="retour")sheet.part=null;drawSheet();break;
@@ -5560,7 +5600,7 @@ document.addEventListener("click",async e=>{
     openExport({titre:"Bon de commande : "+f,nom:"bon-de-commande-"+slug(f),pdf:()=>bonPdf(f,ps,st),csv:()=>tablesCsv("Bon de commande : "+f,"",[{titre:"",head:Rw[0],rows:Rw.slice(1)}]),texte:()=>bonTexte(f,ps,st)});break}
   case "rcDay":S.rcSel=S.rcSel===b.dataset.v?null:b.dataset.v;render();break;
   case "rcXlsx":{const lim=Date.now()-365*DAY,cm={};for(const c of S.cmds)cm[c.id]=c;const S0=t=>({t,f:"s"});
-    const rows=allMvts().filter(m=>m.type==="reception"&&m.t>=lim).sort((a,b)=>b.t-a.t).map(m=>{const p=S.produits.get(m.produit)||{nom:"?"},c=cm[m.commande];return [jourLocal(m.t),p.nom,fournNom(p)||"",{v:num(m.qte),f:"n"},{v:num(p.prix)||"",f:"e"},{v:num(m.qte)*num(p.prix)||"",f:"e"},c?jourLocal(c.t):"",c?{v:num(c.qte),f:"n"}:"",lieuNom(m.lieu),m.peremption||""]});
+    const rows=allMvts().filter(m=>m.type==="reception"&&m.t>=lim).sort((a,b)=>b.t-a.t).map(m=>{const p=S.produits.get(m.produit)||{nom:"?"},c=cm[m.commande];return [jourLocal(m.t),p.nom,m.achat?(m.ou||"Achat sans commande"):fournNom(p)||"",{v:num(m.qte),f:"n"},{v:num(m.pu)||num(p.prix)||"",f:"e"},{v:coutM(m)||"",f:"e"},c?jourLocal(c.t):"",c?{v:num(c.qte),f:"n"}:"",lieuNom(m.lieu),m.peremption||""]});
     if(!rows.length){toast("Aucune livraison reçue sur 12 mois");break}
     try{await loadBilan();const nom=(cfg().nomStructure||cfg().nomStock||"stockaarud").replace(/[^\wÀ-ÿ-]+/g,"-");
       await downloadBlob("commandes-recues-"+nom+"-"+today()+".xlsx",window.STKBilan.classeur([{nom:"Commandes reçues",largeurs:[12,34,24,12,12,14,14,14,16,14],blocs:[{simple:true,cols:["Reçue le","Produit","Fournisseur","Quantité reçue (u.)","Prix unitaire","Montant","Commandée le","Quantité commandée (u.)","Lieu","Péremption"].map(S0),rows}]}]))}
