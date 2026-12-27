@@ -1192,6 +1192,7 @@ body.scan-on{overflow:hidden}
 .scn-lamp[aria-pressed="true"]{background:#f2b705;border-color:#f2b705;color:#14201d}
 @media (orientation:landscape) and (max-height:520px){#scan{--v:min(40vw,46vh)}.scn-bas{gap:8px}}
 @media (prefers-reduced-motion:reduce){#scan{animation:none}.scn-vis i{transition:none}}
+.raml{display:grid;gap:2px}.ramr{width:100%;background:none;border:0;border-bottom:1px solid var(--line);font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px}.ramr:last-child{border-bottom:0}.ramb{width:100%;margin-top:16px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px}.ramb svg{width:20px;height:20px;flex:none}
 .etq{margin:8px 0 12px 20px;padding:0;display:grid;gap:6px}
 .etq-ex{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
 .etq-lab{display:flex;gap:10px;align-items:center;background:#fff;color:#14201d;border:1.5px dashed var(--field);border-radius:8px;padding:8px 12px 8px 8px;width:min(100%,270px)}
@@ -1646,7 +1647,7 @@ function allMvts0(){
   const ids=new Set(S.mvts.map(m=>m.id));
   const q=S.queue.filter(o=>o.op==="set"&&o.path.startsWith("mouvements/")&&!ids.has(o.path.split("/")[1])&&!(o.data&&TERRAIN.has(o.data.type))).map(o=>({id:o.path.split("/")[1],...o.data,_pending:true}));
   const del=new Set(S.queue.filter(o=>o.op==="delete").map(o=>o.path.split("/")[1]));
-  return S.mvts.concat(q).filter(m=>!del.has(m.id)).sort((a,b)=>a.t-b.t);
+  return netRetours(S.mvts.concat(q).filter(m=>!del.has(m.id)).sort((a,b)=>a.t-b.t));
 }
 
 /* ---------- Calcul des stocks ---------- */
@@ -1662,7 +1663,7 @@ function computeStats0(VL){
     if(m.type==="inventaire"){L[m.lieu]=m.qte;s.ecart={t:m.t,theo:m.theorique,qte:m.qte,lieu:m.lieu};s.vu=true}
     else if(m.type==="reception"||m.type==="entree"){add(m.lieu,m.qte);s.receptions.push(m);s.vu=true}
     else if(m.type==="transfert"){add(m.lieu,-m.qte);add(m.vers,m.qte)}
-    else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte"){if(!m.histo)add(m.lieu,-m.qte)}
+    else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte"){if(!m.histo)add(m.lieu,-qB(m))}
     if(isOut(m)){
       s.lastOut=Math.max(s.lastOut,m.t);
       if(m.t>=from){const d=Math.min(win-1,Math.floor((m.t-from)/DAY));const v=m.qte/coefAt(m.t,pp);s.daily[d]+=v;s.sortiesWin+=v}
@@ -1969,6 +1970,7 @@ function viewEquipe(st){
   }
   h+='</div>';
   h+=livraisonsEquipe();
+  if(ramActs().length)h+='<button type="button" class="btn ramb" data-act="ramOpen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Ramener au stock</button>';
   h+=mesRecap()+installBar();
   const RD0=rendusSet(),prets=allMvts().filter(m=>m.type==="depannage"&&m.aRendre&&!estRendu(m,RD0));
   if(prets.length)h+='<details class="panel" style="margin-top:16px"><summary><b>Prêts en cours ('+prets.length+')</b> <span class="note">· touche « Rendu » quand l\'asso rend le matériel</span></summary><div class="list" style="margin-top:6px">'+prets.map(m=>{const p=S.produits.get(m.produit)||{nom:"?"};return '<div class="it"><span style="flex:1;min-width:150px"><b>'+esc(p.nom)+'</b> · '+esc(fmtQ(p,m.qte))+'<br><span class="note">'+esc(assoNom(m))+', le '+fmtDate(m.t)+'</span></span><button class="btn small" data-act="rendu" data-id="'+esc(m.id)+'">Rendu</button></div>'}).join("")+'</div></details>';
@@ -2117,6 +2119,51 @@ function mesDel(id){mesSet(mesGet().filter(e=>e.id!==id))}
 function livraisonsEquipe(){const enc=S.cmds.filter(enAttente);if(!enc.length)return "";
   return '<details class="recap livr"'+dk("livr",false)+'><summary><b>Une livraison est arrivée ?</b><span class="note">'+enc.length+' commande'+(enc.length>1?"s":"")+' en attente</span></summary><p class="note" style="margin:6px 0 4px">Touche le produit livré et indique ce qui est arrivé. Le stock est mis à jour tout de suite.</p>'
    +enc.map(c=>{const p=S.produits.get(c.produit)||{nom:"?"},rest=Math.max(0,c.qte-recuOf(c));return '<div class="ri">'+(p.id?badge(p):'')+'<span class="rn"><b>'+esc(p.nom)+'</b><small>commandé le '+fmtDate(c.t)+' · attendu '+esc(fmtQ(p,rest))+'</small></span><button class="btn small primary" data-act="recevoir" data-id="'+esc(c.id)+'">Arrivé</button></div>'}).join("")+'</details>'}
+/* ---------- Ramener au stock ----------
+   Du matériel pris pour une activité revient, le jour même ou des semaines après. L'équipe n'a le droit de modifier que ses propres saisies :
+   le retour est donc une ligne à part (un transfert marqué « retour », que la base accepte déjà). À la lecture, il devient une entrée en stock,
+   et la quantité est déduite des sorties les plus récentes de la même activité. m.brut garde ce qui était vraiment sorti ce jour-là. */
+const qB=m=>m.brut===undefined?m.qte:m.brut;
+function netRetours(L){if(!L.some(m=>m.type==="transfert"&&m.retour))return L;
+  const O=[],by=new Map();
+  for(const m of L){
+    if(m.type==="sortie"&&!m.histo){const c={...m},k=m.produit+"|"+m.activite;O.push(c);let a=by.get(k);if(!a)by.set(k,a=[]);a.push(c)}
+    else if(m.type==="transfert"&&m.retour){let n=num(m.qte,0);O.push({...m,type:"entree",origine:"retour",lieu:m.vers,ram:true});
+      const a=by.get(m.produit+"|"+m.activite)||[];for(let i=a.length-1;i>=0&&n>0;i--){const c=a[i],v=Math.min(n,num(c.qte,0));if(v<=0)continue;if(c.brut===undefined)c.brut=c.qte;c.qte-=v;n-=v}}
+    else O.push(m)}
+  return O}
+const RAM_J=60;let ramS=null;
+/* Ce qui peut revenir d'une activité : ce qui en est sorti ces 60 derniers jours, retours déjà déduits */
+function ramDispo(act){const D=new Map(),a=Date.now()-RAM_J*DAY;for(const m of allMvts())if(m.type==="sortie"&&!m.histo&&m.activite===act&&m.t>=a&&m.qte>0&&S.produits.has(m.produit)){const o=D.get(m.produit)||{n:0,t:0};o.n+=m.qte;o.t=Math.max(o.t,m.t);D.set(m.produit,o)}return D}
+const ramActs=pid=>cfg().activites.filter(a=>{const D=ramDispo(a.id);return pid?D.has(pid):D.size>0});
+function ramOpen(pid){const A=ramActs(pid);if(!A.length)return false;if(!sheet)lastFocus=keepFocus();sheet=null;ramS={act:(A.find(a=>a.id===S.activite)||A[0]).id,only:pid||null,p:null,lieu:(lieux().find(l=>l.id===S.lieu)||principal()||{}).id};if(pid)ramPick(pid);else drawRam();return true}
+function ramPick(pid){const p=S.produits.get(pid),max=(ramDispo(ramS.act).get(pid)||{}).n||0;if(!p||!max)return;ramS.p=pid;ramS.mode=modesOf(p).slice().reverse().find(k=>factor(p,k)<=max&&max%factor(p,k)===0)||"unite";ramS.n=1;drawRam()}
+function ramMax(){const p=S.produits.get(ramS.p);return Math.floor(((ramDispo(ramS.act).get(ramS.p)||{}).n||0)/factor(p,ramS.mode))}
+function drawRam(){const r=ramS;if(!r)return;const A=ramActs(r.only),first=!r.vu;r.vu=true;
+  let h='<div class="sheet-back'+(first?' enter':'')+'" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Ramener au stock">';
+  const chips='<div><div class="label" style="margin-top:0">Ça revient de quelle activité ?</div><div class="chips">'+A.map(a=>'<button class="chip" data-act="ramAct" data-id="'+esc(a.id)+'" aria-pressed="'+(a.id===r.act)+'">'+esc(a.nom)+'</button>').join("")+'</div></div>';
+  if(!r.p){const D=[...ramDispo(r.act)].map(([id,o])=>[S.produits.get(id),o]).sort((a,b)=>b[1].t-a[1].t);
+    h+='<h2>Ramener au stock</h2>'+chips+'<div><div class="label" style="margin-top:0">Qu\'est-ce qui revient ?</div><div class="raml">'+D.map(([p,o])=>'<button type="button" class="ri ramr" data-act="ramPick" data-id="'+esc(p.id)+'">'+badge(p)+'<span class="rn"><b>'+esc(p.nom)+'</b><small>sorti en '+RAM_J+' jours : '+esc(fmtQ(p,o.n))+'</small></span><span class="chev" aria-hidden="true">›</span></button>').join("")+'</div></div>'}
+  else{const p=S.produits.get(r.p),tot=(ramDispo(r.act).get(r.p)||{}).n||0,mx=ramMax(),M=modesOf(p).filter(k=>factor(p,k)<=tot);if(!M.includes("unite"))M.push("unite");r.n=Math.min(mx,Math.max(1,r.n));const u=r.n*factor(p,r.mode);
+    h+='<div class="row">'+badge(p)+'<div style="min-width:0"><h2>'+esc(p.nom)+'</h2><div class="note" style="margin:-2px 0 0">Ramener au stock, depuis '+esc(actNom(r.act))+'</div></div></div>'+(r.only&&A.length>1?chips:'')
+     +(lieux().length>1?'<div><div class="label" style="margin-top:0">Où ça rentre ?</div><div class="chips">'+lieux().map(l=>'<button class="chip" data-act="ramLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(r.lieu===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div></div>':'')
+     +(M.length>1?'<div class="toggle" role="group" aria-label="Unité de compte">'+M.map(k=>'<button data-act="ramMode" data-v="'+k+'" aria-pressed="'+(k===r.mode)+'">'+(k==="unite"?"Unité":k==="boite"?"Boîte":"Carton")+(k==="unite"?'':' <small>('+factor(p,k)+')</small>')+'</button>').join("")+'</div>':'')
+     +'<div class="stepper"><button data-act="ramN" data-v="-1" aria-label="Moins">−</button><input id="ramQ" type="number" inputmode="numeric" min="1" max="'+mx+'" step="1" value="'+r.n+'" aria-label="Quantité ramenée"><button data-act="ramN" data-v="1" aria-label="Plus">+</button></div>'
+     +'<div class="note" id="ramT" style="text-align:center">'+ramTxt(p,tot,u)+'</div>'
+     +'<div class="quick"><button data-act="ramTout">Tout ('+esc(fmtQ(p,tot))+')</button></div>'
+     +'<button class="btn primary big" data-act="ramOk">Remettre au stock</button>'}
+  h+=(r.p&&!r.only?'<button class="btn big" data-act="ramBack" style="min-height:46px">Retour à la liste</button>':'<button class="btn big" data-act="closeLayer" style="min-height:46px">Annuler</button>')+'</div></div>';
+  const o=document.querySelector("#layer .sheet"),sc=o&&!r.p?o.scrollTop:0;$("#layer").innerHTML=h;focusDialog();if(sc)document.querySelector("#layer .sheet").scrollTop=sc}
+function ramTxt(p,tot,u){return u>=tot?"Tout revient : plus rien n'est compté pour cette activité.":"Il restera "+esc(fmtQ(p,tot-u))+" pour cette activité."}
+function ramLire(){const i=document.getElementById("ramQ");if(i&&ramS)ramS.n=Math.min(ramMax(),Math.max(1,Math.round(num(i.value,1))))}
+document.addEventListener("input",e=>{if(e.target.id!=="ramQ"||!ramS)return;const p=S.produits.get(ramS.p),tot=(ramDispo(ramS.act).get(ramS.p)||{}).n||0,z=document.getElementById("ramT");if(z)z.innerHTML=ramTxt(p,tot,Math.min(tot,Math.max(0,num(e.target.value,0))*factor(p,ramS.mode)))});
+async function ramOk(){const r=ramS;if(!r||!r.p||r.busy)return;ramLire();r.busy=true;const p=S.produits.get(r.p),tot=(ramDispo(r.act).get(r.p)||{}).n||0,q=Math.min(tot,r.n*factor(p,r.mode)),id=uid();
+  if(!(q>0)){ramS=null;return}
+  const m={t:Date.now(),type:"transfert",retour:true,produit:p.id,activite:r.act,lieu:"__retour",vers:r.lieu,qte:q},saisi=r.n+" "+(r.mode==="unite"?(r.n>1?"unités":"unité"):plur(r.mode,r.n));
+  ramS=null;$("#layer").innerHTML="";restoreFocus();try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  mesAdd({id,t:m.t,prod:p.id,nom:p.nom,saisi,dest:"Ramené de "+actNom(r.act),qte:q,ret:false});
+  toast("Remis au stock : "+p.nom+", "+saisi,async()=>{mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);render()});
+  await write("set","mouvements/"+id,m);render()}
 /* Retour de matériel : on réduit la sortie d'origine, le stock et les statistiques restent justes */
 let retS=null;
 /* ---------- Étiquettes QR ----------
@@ -2360,10 +2407,10 @@ function openMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const p=S.produits.get(m.produit)||{};
   const lab={sortie:"Sortie",depannage:"Prêt / don",transfert:"Transfert",reception:"Réception (livraison)",entree:"Entrée hors commande",inventaire:"Inventaire / correction",perte:"Perte / casse",rupture:"Rupture signalée"};
   const da=new Date(m.t),qui=m.type==="sortie"?((cfg().activites.find(a=>a.id===m.activite)||{}).nom||""):((cfg().lieux.find(l=>l.id===m.lieu)||{}).nom||"");
-  let h='<h2>Modifier : '+esc(lab[m.type]||m.type)+'</h2><p class="mvrap"><b>'+esc(fmtQ(p,m.qte))+' · '+esc(p.nom||"?")+'</b>'+(qui?' · '+esc(qui):'')+'<br><small>noté le '+esc(da.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+' à '+esc(da.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+'</small></p><div class="form f1" data-mv="'+esc(m.id)+'">'
+  let h='<h2>Modifier : '+esc(lab[m.type]||m.type)+'</h2><p class="mvrap"><b>'+esc(fmtQ(p,qB(m)))+' · '+esc(p.nom||"?")+'</b>'+(qui?' · '+esc(qui):'')+'<br><small>noté le '+esc(da.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))+' à '+esc(da.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}))+'</small></p><div class="form f1" data-mv="'+esc(m.id)+'">'
    +'<label>Date et heure<input id="emT" type="datetime-local" value="'+esc(dtLocal(m.t))+'"></label>'
    +'<label>Produit<select id="emP">'+prodsActifs().concat([...S.produits.values()].filter(x=>x.actif===false)).map(x=>'<option value="'+esc(x.id)+'"'+(x.id===m.produit?" selected":"")+'>'+esc(x.nom)+'</option>').join("")+'</select></label>'
-   +'<label>Quantité en unités'+(p.parCarton>1?' <span class="note">(1 carton = '+p.parCarton+')</span>':'')+'<input id="emQ" type="text" inputmode="numeric" value="'+esc(Math.round(m.qte))+'"></label>'
+   +'<label>Quantité en unités'+(p.parCarton>1?' <span class="note">(1 carton = '+p.parCarton+')</span>':'')+'<input id="emQ" type="text" inputmode="numeric" value="'+esc(Math.round(qB(m)))+'"></label>'
    +'<label>Lieu<select id="emL">'+cfg().lieux.map(l=>'<option value="'+esc(l.id)+'"'+(l.id===m.lieu?" selected":"")+'>'+esc(l.nom)+'</option>').join("")+'</select></label>';
   if(m.type==="sortie")h+='<label>Activité<select id="emA">'+cfg().activites.map(a=>'<option value="'+esc(a.id)+'"'+(a.id===m.activite?" selected":"")+'>'+esc(a.nom)+'</option>').join("")+'</select></label>';
   if(m.type==="perte")h+='<label>Motif<select id="emM">'+MOTIFS.map(([k,l])=>'<option value="'+esc(k)+'"'+(k===m.motif?" selected":"")+'>'+l+'</option>').join("")+'</select></label>';
@@ -2377,7 +2424,7 @@ const MV_SIG={sortie:-1,depannage:-1,perte:-1,reception:1,entree:1};
 function mvApercu(){const z=document.getElementById("mvAp"),f=document.querySelector("[data-mv]");if(!z||!f)return;const m=allMvts().find(x=>x.id===f.dataset.mv);const sg=m&&MV_SIG[m.type];if(!sg){z.hidden=true;return}
   const st=computeStats(),nq=Math.round(num(val("emQ"),NaN)),np=val("emP"),nl=val("emL");if(!(nq>=0)){z.textContent="";return}
   const nm=id=>(S.produits.get(id)||{}).nom||"?",ln=id=>(cfg().lieux.find(l=>l.id===id)||{}).nom||"",cur=(pid,lid)=>((st[pid]&&st[pid].byLieu[lid])||0);
-  const D={};const add=(pid,lid,d)=>{const k=pid+"|"+lid;D[k]=(D[k]||0)+d};add(m.produit,m.lieu,-sg*m.qte);add(np,nl,sg*nq);
+  const D={};const add=(pid,lid,d)=>{const k=pid+"|"+lid;D[k]=(D[k]||0)+d};add(m.produit,m.lieu,-sg*qB(m));add(np,nl,sg*nq);
   const L=Object.entries(D).filter(([,d])=>Math.round(d)!==0).map(([k,d])=>{const [pid,lid]=k.split("|"),p=S.produits.get(pid)||{},a=cur(pid,lid);return nm(pid)+" · "+ln(lid)+" : <b>"+esc(fmtQ(p,a))+" → "+esc(fmtQ(p,a+d))+"</b>"});
   z.hidden=false;z.innerHTML=L.length?'<span>Stock après correction</span>'+L.join("<br>"):'<span>Stock après correction</span>inchangé'}
 document.addEventListener("input",e=>{if(/^em[QPL]$/.test(e.target.id||""))mvApercu()});
@@ -2393,7 +2440,7 @@ async function saveMvt(id){
   const m=allMvts().find(x=>x.id===id);if(!m)return;const q=Math.round(num(val("emQ"),NaN));if(!(q>=0)){toast("Indique une quantité valide");return}
   const t=Date.parse(val("emT"));const up={qte:q,produit:val("emP"),lieu:val("emL"),t:isFinite(t)?t:m.t,corrige:true,corrigeLe:Date.now()};
   if(document.getElementById("emA"))up.activite=val("emA");if(document.getElementById("emM"))up.motif=val("emM");if(document.getElementById("emD"))up.peremption=val("emD");if(document.getElementById("emV"))up.vers=val("emV");
-  const oldQ=m.qte,typ=m.type,cmdId=m.commande,prev={};for(const k of Object.keys(up))prev[k]=m[k]===undefined?null:m[k];
+  const oldQ=qB(m),typ=m.type,cmdId=m.commande,prev={};if(m.ram){up.vers=up.lieu;up.lieu="__retour"}for(const k of Object.keys(up))prev[k]=k==="qte"?oldQ:m.ram&&k==="lieu"?"__retour":m[k]===undefined?null:m[k];
   $("#layer").innerHTML="";restoreFocus();await write("update","mouvements/"+id,up);
   if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)+q-oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}
   toast("Correction enregistrée",async()=>{await write("update","mouvements/"+id,prev);if(typ==="reception"&&cmdId){const c=S.cmds.find(x=>x.id===cmdId);if(c){const recu=Math.max(0,(c.recu||0)-q+oldQ);await write("update","commandes/"+c.id,{recu,statut:recu>=c.qte?"recue":recu>0?"partielle":"commandee"})}}render()});
@@ -2614,7 +2661,7 @@ let bilanP=null;
 function loadBilan(){if(window.STKBilan&&window.fflate)return Promise.resolve();if(!bilanP){const one=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{bilanP=null;ko(new Error("chargement"))};document.head.appendChild(s)});bilanP=one("vendor/fflate.js").then(()=>one("bilan.js"))}return bilanP}
 /* Stock théorique de chaque produit à une date, d'après les mouvements réels. */
 function stockAu(t){const L={};let vu=false;for(const m of allMvts()){if(m.t>t||m.histo||HT.has(m.type)||!m.produit)continue;const B=L[m.produit]=L[m.produit]||{};const add=(l,v)=>{B[l||"_"]=(B[l||"_"]||0)+v};
-    if(m.type==="inventaire"){B[m.lieu||"_"]=num(m.qte,0);vu=true}else if(m.type==="reception"||m.type==="entree"){add(m.lieu,num(m.qte,0));vu=true}else if(m.type==="transfert"){add(m.lieu,-num(m.qte,0));add(m.vers,num(m.qte,0))}else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte")add(m.lieu,-num(m.qte,0))}
+    if(m.type==="inventaire"){B[m.lieu||"_"]=num(m.qte,0);vu=true}else if(m.type==="reception"||m.type==="entree"){add(m.lieu,num(m.qte,0));vu=true}else if(m.type==="transfert"){add(m.lieu,-num(m.qte,0));add(m.vers,num(m.qte,0))}else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte")add(m.lieu,-num(qB(m),0))}
   if(!vu)return null;const out=new Map();for(const k in L)out.set(k,Math.max(0,Object.values(L[k]).reduce((a,b)=>a+b,0)));return out}
 function stockFinAnnee(y){const H=allMvts().filter(m=>m.type==="stockHisto"&&new Date(m.t).getFullYear()===y);if(H.length){const o=new Map();for(const m of H)o.set(m.produit,(o.get(m.produit)||0)+num(m.qte,0));return {map:o,src:"repris de l'historique"}}
   const fin=moisDebut(y+1,0)-1;if(histoDebut()>fin)return null;const cy=new Date().getFullYear(),map=stockAu(Math.min(Date.now(),fin));return map?{map,src:y===cy?"au "+dateFr(Date.now()):"au 31 décembre "+y}:null}
@@ -3658,7 +3705,7 @@ function ruptures(a,b){const d0=Math.floor(a/DAY),nd=Math.max(1,Math.ceil(b/DAY)
     for(let day=Math.min(firstDay,d0);day<d0+nd;day++){const end=(day+1)*DAY;let refill=false,out=false;
       while(i<ms.length&&ms[i].t<end){const m=ms[i++];const add=(l,v)=>{L[l]=(L[l]||0)+v};
         if(m.type==="inventaire"){L[m.lieu]=m.qte;if(m.qte>0)refill=true}else if(m.type==="reception"||m.type==="entree"){add(m.lieu,m.qte);refill=true}
-        else if(m.type==="transfert"){add(m.lieu,-m.qte);add(m.vers,m.qte)}else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte"){if(!m.histo)add(m.lieu,-m.qte);if(m.type==="sortie")out=true}
+        else if(m.type==="transfert"){add(m.lieu,-m.qte);add(m.vers,m.qte)}else if(m.type==="sortie"||m.type==="depannage"||m.type==="perte"){if(!m.histo)add(m.lieu,-qB(m));if(m.type==="sortie")out=true}
         else if(m.type==="rupture"){openDec=day}}
       for(const l in L)if(L[l]<0)L[l]=0;
       if(refill&&openDec!=null&&openDec<day)openDec=null;
@@ -4232,15 +4279,15 @@ function lotPanel(){const acts=activitesActives(),L=lieux(),ps=ordreCat(prodsAct
   h+='<div class="lotg">'+ps.map(p=>'<label class="loti">'+badge(p)+'<span>'+esc(p.nom)+'</span><input id="lotQ-'+esc(p.id)+'" type="number" min="0" inputmode="numeric" placeholder="0" value="'+esc(D["lotQ-"+p.id]||"")+'" aria-label="'+esc(p.nom)+', unités"></label>').join("")+'</div>'
    +'<div class="row" style="margin-top:12px"><button class="btn primary" data-act="lotSave">Enregistrer ces sorties</button><button class="btn" data-act="lotClear">Effacer</button></div></details>';
   return h}
-function mvtDet(m,RD1){return m.type==="sortie"?actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu)}
+function mvtDet(m,RD1){return m.type==="sortie"?actNom(m.activite)+(m.brut!==undefined?" · "+nfr(m.brut-m.qte)+" ramené"+(m.brut-m.qte>1?"s":""):""):m.ram?"ramené de "+actNom(m.activite):m.type==="perte"?motifNom(m.motif)+" · "+lieuNom(m.lieu):m.type==="depannage"?assoNom(m)+(m.rendBack?" (emprunt rendu)":m.aRendre?(estRendu(m,RD1)?" (prêt, rendu)":" (prêt à rendre)"):" (don)"):m.type==="transfert"?lieuNom(m.lieu)+" → "+lieuNom(m.vers):m.type==="inventaire"?"compté (théorique "+Math.round(m.theorique||0)+")":m.type==="entree"?(m.origine||"")+(m.partenaire?" · "+assoNom(m):""):lieuNom(m.lieu)}
 function jList(J,lab,RD1){const d0=new Date();d0.setHours(0,0,0,0);let last="",h='<div class="jlist">';
   const dj=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()},tot=new Map();for(const m of allMvts())if(m.type==="sortie"&&!m.histo){const k=dj(m.t);tot.set(k,(tot.get(k)||0)+num(m.qte,0))}
   /* une saisie = plusieurs lignes du même type, même activité, même lieu, à quelques minutes */
   const G=[];for(const m of J){const g=G[G.length-1],kk=m.type+"|"+(m.activite||"")+"|"+(m.lieu||"")+"|"+dj(m.t);if(g&&g.kk===kk&&Math.abs(g.m[g.m.length-1].t-m.t)<3*60000)g.m.push(m);else G.push({kk,m:[m]})}
-  const ligne=(m,inG)=>{const p=S.produits.get(m.produit)||{nom:"?"},det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return '<button class="jit" data-act="editMvt" data-id="'+esc(m.id)+'"><span class="jt"><b>'+esc(p.nom)+'</b>'+(inG?'':'<small>'+esc(lab[m.type]||m.type)+(det?' · '+esc(det):'')+' · '+hm+'</small>')+(m._pending?'<span class="pill warn">en attente</span>':"")+(m.exemple?'<span class="pill mute">exemple</span>':"")+(m.histo?'<span class="pill mute">historique</span>':"")+(m.corrige||m.correction?'<span class="pill warn">corrigé</span>':"")+'</span><span class="jq">'+esc(fmtQ(p,m.qte))+'</span><span class="chev" aria-hidden="true">›</span></button>'};
+  const ligne=(m,inG)=>{const p=S.produits.get(m.produit)||{nom:"?"},det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});return '<button class="jit" data-act="editMvt" data-id="'+esc(m.id)+'"><span class="jt"><b>'+esc(p.nom)+'</b>'+(inG?'':'<small>'+esc(lab[m.type]||m.type)+(det?' · '+esc(det):'')+' · '+hm+'</small>')+(m._pending?'<span class="pill warn">en attente</span>':"")+(m.exemple?'<span class="pill mute">exemple</span>':"")+(m.histo?'<span class="pill mute">historique</span>':"")+(m.corrige||m.correction?'<span class="pill warn">corrigé</span>':"")+'</span><span class="jq">'+esc(fmtQ(p,qB(m)))+'</span><span class="chev" aria-hidden="true">›</span></button>'};
   for(const g of G){const m=g.m[0],d=dj(m.t),k=d===d0.getTime()?"Aujourd'hui":d===d0.getTime()-DAY?"Hier":new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
     if(k!==last){const u=tot.get(d)||0,nS=k==="Aujourd'hui"?G.filter(x=>dj(x.m[0].t)===d).length:0;h+='<h3 class="jday'+(nS?' jnow':'')+'"><span>'+esc(k)+(nS?' <i class="jlive" aria-hidden="true"></i>':'')+'</span>'+(u||nS?'<small>'+(nS?nS+' saisie'+(nS>1?'s':'')+(u?' · ':''):'')+(u?nfr(u)+' unités sorties':'')+'</small>':'')+'</h3>';last=k}
-    if(g.m.length>1){const det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),uu=g.m.reduce((a,x)=>a+num(x.qte,0),0);
+    if(g.m.length>1){const det=mvtDet(m,RD1),hm=new Date(m.t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}),uu=g.m.reduce((a,x)=>a+num(qB(x),0),0);
       h+='<details class="jgrp"><summary><span class="jt"><b>'+esc(lab[m.type]||m.type)+(det?' · '+esc(det):'')+'</b><small>'+hm+' · '+g.m.length+' produits</small></span><span class="jq">'+nfr(uu)+' u.</span><span class="chev" aria-hidden="true">›</span></summary><div class="jgin">'+g.m.map(x=>ligne(x,true)).join("")+'</div></details>';continue}
     h+=ligne(m)}
   return h+'</div>'}
@@ -5155,7 +5202,7 @@ document.addEventListener("click",async e=>{
   case "view":S.view=b.dataset.v;ls.set("view",S.view);render();break;
   case "goCoordo":goCoordo();break;
   case "invite":{const r=b.dataset.v;try{const code=await window.SKB.newCode(r),link=window.SKB.inviteLink(code);
-    document.getElementById("inviteBox").innerHTML='<div class="invite"><div class="qr">'+window.SKB.qrSvg(link)+'</div><div><p style="margin:0">'+(r==="equipe"?"Code d\'équipe":"Code responsable stock")+'</p><p class="bigcode">'+esc(code)+'</p><p class="note" style="margin:0">'+(r==="equipe"?"À scanner avec l\'appareil photo, ou à taper dans « Je fais partie de l\'équipe ».":"À scanner avec son téléphone, ou à taper dans « Je fais partie de l\'équipe ». Il donne accès à la gestion du stock, sans compte. Ne le donne qu\'aux responsables stock.")+'</p><div class="row" style="gap:6px">'+(r==="equipe"?'<a class="btn small" href="'+esc(waHref(waEquipe(link)))+'" target="_blank" rel="noopener">'+WA_ICO+'WhatsApp</a>':'')+'<button class="btn small" data-act="copyLink" data-v="'+esc(link)+'">Copier le lien</button></div></div></div>'}catch(err){toast("Code pas créé\u202f: la connexion à ta base a échoué. Réessaie, ou vérifie le réseau."+errC(err))}break}
+    document.getElementById("inviteBox").innerHTML='<div class="invite"><div class="qr">'+window.SKB.qrSvg(link)+'</div><div><p style="margin:0">'+(r==="equipe"?"Code d\'équipe":"Code responsable stock")+'</p><p class="bigcode">'+esc(code)+'</p><p class="note" style="margin:0">'+(r==="equipe"?"À scanner avec l\'appareil photo, ou à taper dans « Je fais partie de l\'équipe ».":"À scanner avec son téléphone, ou à taper dans « Je fais partie de l\'équipe ». Il donne accès à la gestion du stock, sans compte. Il sert une seule fois, dans les 7 jours : un code par personne.")+'</p><div class="row" style="gap:6px">'+(r==="equipe"?'<a class="btn small" href="'+esc(waHref(waEquipe(link)))+'" target="_blank" rel="noopener">'+WA_ICO+'WhatsApp</a>':'')+'<button class="btn small" data-act="copyLink" data-v="'+esc(link)+'">Copier le lien</button></div></div></div>'}catch(err){toast("Code pas créé\u202f: la connexion à ta base a échoué. Réessaie, ou vérifie le réseau."+errC(err))}break}
   case "copyLink":try{await navigator.clipboard.writeText(b.dataset.v);toast("Lien copié")}catch(err){toast(b.dataset.v)}break;
   case "removeGest":if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer : les responsables stock connectés par code seront déconnectés";break}try{await window.SKB.removeGest();toast("C'est fait. Donne un nouveau code aux responsables stock qui restent.")}catch(err){toast("Pas fait\u202f: la connexion à ta base a échoué. Réessaie, ou vérifie le réseau."+errC(err))}render();break;
   case "removeTeam":if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Confirmer : tous les appareils de l'équipe seront déconnectés";break}try{await window.SKB.removeTeam();toast("Accès de l'équipe retiré. Donne un nouveau code aux appareils autorisés.")}catch(err){toast("Pas fait\u202f: la connexion à ta base a échoué. Réessaie, ou vérifie le réseau."+errC(err))}render();break;
@@ -5319,6 +5366,15 @@ document.addEventListener("click",async e=>{
   case "mesRet":{const e=mesGet().find(x=>x.id===id);if(!e)break;lastFocus=keepFocus();{const t=$(".toast");if(t)t.remove()}retS={id,n:Math.min(e.qte,1)};drawRet();setTimeout(focusDialog,30);break}
   case "retPlus":case "retMinus":case "retAll":{const e=retS&&mesGet().find(x=>x.id===retS.id);if(!e)break;const c=Math.round(num(val("retQ"),retS.n));retS.n=a==="retAll"?e.qte:Math.min(e.qte,Math.max(1,c+(a==="retPlus"?1:-1)));drawRet();break}
   case "retOk":await retOk();break;
+  case "ramOpen":ramOpen();break;
+  case "ramAct":ramS.act=id;if(ramS.only)ramPick(ramS.only);else drawRam();break;
+  case "ramPick":ramPick(id);break;
+  case "ramBack":ramS.p=null;drawRam();break;
+  case "ramLieu":ramLire();ramS.lieu=id;drawRam();break;
+  case "ramMode":ramS.mode=b.dataset.v;ramS.n=1;drawRam();break;
+  case "ramN":ramLire();ramS.n+=+b.dataset.v;drawRam();break;
+  case "ramTout":{const p=S.produits.get(ramS.p),tot=(ramDispo(ramS.act).get(ramS.p)||{}).n||0;ramS.mode=modesOf(p).slice().reverse().find(k=>tot%factor(p,k)===0)||"unite";ramS.n=tot/factor(p,ramS.mode);drawRam();break}
+  case "ramOk":await ramOk();break;
   case "theme":ls.set("theme",b.dataset.v);applyTheme();render();if(document.querySelector('#layer [aria-label="Mes CAARUD"]'))drawCaarud();break;
   case "chartExp":{const p=b.closest(".panel"),t=panelTitre(p),so=panelSous(p);openExport({titre:t,nom:"stockaarud-"+slug(t),pdf:()=>chartPdfDoc(p),csv:()=>tablesCsv(t,so,panelTables(p)),texte:()=>tablesTexte(t,so,panelTables(p))});break}
   case "expClose":if(e.target!==b&&!b.matches("button"))break;closeExport();break;
@@ -5347,7 +5403,7 @@ document.addEventListener("click",async e=>{
     if(mv&&mv.type==="reception"&&mv.commande&&S.isAdmin){const c=S.cmds.find(x=>x.id===mv.commande);if(c){const reste=allMvts().filter(x=>x.type==="reception"&&x.commande===c.id&&x.id!==id).reduce((x,m)=>x+num(m.qte,0),0);await write("update","commandes/"+c.id,{recu:reste,statut:reste>=c.qte?"recue":reste>0?"partielle":"commandee"})}}
     toast("Saisie annulée : "+e.saisi+" · "+e.nom);render();break}
   case "entPick":openEnt(id);break;
-  case "entOri":sheet.ori=b.dataset.v;if(sheet.ori==="retour")sheet.part=null;drawSheet();break;
+  case "entOri":if(b.dataset.v==="retour"&&ramOpen(sheet.p.id))break;sheet.ori=b.dataset.v;if(sheet.ori==="retour")sheet.part=null;drawSheet();break;
   case "entLieu":sheet.lieu=id;drawSheet();break;
   case "pretDon":sheet.aRendre=b.dataset.v==="pret";drawSheet();break;
   case "valider":valider();break;
@@ -5378,7 +5434,7 @@ document.addEventListener("click",async e=>{
     else await write("set","mouvements/"+uid(),{...back,type:"depannage",rendBack:true});
     toast(m.type==="depannage"?"Retour enregistré : le matériel est revenu en stock":"Rendu enregistré : le matériel est sorti du stock");break}
   case "delMvtL":$("#layer").innerHTML="";
-  case "delMvt":{const m=S.mvts.find(x=>x.id===id)||allMvts().find(x=>x.id===id);if(!m)break;const path="mouvements/"+id,inDb=S.mvts.some(x=>x.id===id),{id:_i,_pending:_p,...data}=m;
+  case "delMvt":{const m=S.mvts.find(x=>x.id===id)||(S.queue.filter(o=>o.op==="set"&&o.path==="mouvements/"+id).map(o=>({id,...o.data}))[0]);if(!m)break;const path="mouvements/"+id,inDb=S.mvts.some(x=>x.id===id),{id:_i,_pending:_p,...data}=m;
     for(const o of S.queue)if(o.path===path&&o.op==="update")Object.assign(data,o.data);
     S.queue=S.queue.filter(o=>o.path!==path);ls.set("queue",S.queue);if(inDb)await write("delete",path);else render();
     toast("Mouvement supprimé",async()=>{S.queue=S.queue.filter(o=>!(o.path===path&&o.op==="delete"));ls.set("queue",S.queue);await write("set",path,data);render()});break}

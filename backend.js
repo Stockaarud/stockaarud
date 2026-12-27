@@ -402,6 +402,18 @@
       else { screenLogin(netMsg(e)); return; }
     }
     if (!r) { if (anon) { await sb.auth.signOut(); screenLogin("Cet appareil n'a plus accès. Demande un nouveau code au responsable stock."); } else screenCoordoCode(); return; }
+    /* Déjà dans l'équipe, et un nouveau code vient d'être scanné (un code de responsable stock, par exemple) : on l'utilise au lieu de l'oublier */
+    const pc = LS.get("pendingFor", base) === base ? LS.get("pendingCode", "") : "";
+    if (pc) {
+      if (r === "coordo") LS.del("pendingCode");
+      else try {
+        const { data, error } = await sb.rpc("rejoindre", { p_code: pc }); if (error) throw error;
+        LS.del("pendingCode");
+        const dire = m => setTimeout(() => { if (typeof window.toast === "function") window.toast(m); }, 1500);
+        if (data === "coordo") { r = "coordo"; dire("Tu as maintenant accès à la gestion du stock"); }
+        else if (!data) dire("Ce code ne marche plus : il a déjà servi ou il a expiré. Demande-en un nouveau.");
+      } catch (e) { /* réseau absent : on réessaiera à la prochaine ouverture */ }
+    }
     role = r; BK.set("role", r); BK.set("uid", uid);
     if (r === "coordo" && LS.get("migrate", "") === base) await migrateLocal();
     if (ov) hide();
