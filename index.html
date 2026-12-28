@@ -48,15 +48,13 @@ details.asas{border-top:1px solid var(--line);padding:8px 0}details.asas>summary
 .aliste .alert,.aliste .alert.fort,.aliste .alert.crit,.aliste .alert.warn{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important;margin:0}
 .aliste .alert+.alert{border-top:1px solid var(--line)!important}
 .aliste>.link{display:block;width:100%;min-height:44px;margin:0;border-top:1px solid var(--line);text-align:center}
-.blt{font-size:1rem;margin:22px 0 8px;color:var(--muted)}
 .bls{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .bl{display:block;width:100%;border:0;background:none;padding:0;margin:0;text-align:left;color:inherit;font:inherit}
 .bl+.bl{border-top:1px solid var(--line)}
-button.bl,.bl>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:60px;cursor:pointer;list-style:none}
+button.bl,.bl>summary{display:flex;align-items:center;gap:12px;padding:10px 14px;min-height:50px;cursor:pointer;list-style:none}
 .bl>summary::-webkit-details-marker{display:none}
-.bl .bt2{flex:1;min-width:0;display:grid;gap:1px}.bl .bt2 b{font-weight:700}.bl .bt2 small{font-size:.875rem;color:var(--muted);line-height:1.35}
+.bl .bt2{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 12px}.bl .bt2 b{font-weight:600}.bl .bt2 small{font-size:.9375rem;color:var(--muted);line-height:1.35;margin-left:auto;text-align:right}
 .bl .c-crit{color:var(--crit);font-weight:700}.bl .c-warn{color:var(--warn);font-weight:700}
-.bl .bbar{margin-top:6px}
 button.bl::after,.bl>summary::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(-45deg);margin-right:3px;transition:transform .18s ease-out}
 .bl[open]>summary::after{transform:rotate(45deg)}
 .blc{padding:0 14px 14px}.blc>.panel{border:0;box-shadow:none;background:none;padding:0;margin:0!important}.blc>.panel>h2,.blc>.panel>.row>h2{display:none}
@@ -64,11 +62,15 @@ button.bl::after,.bl>summary::after{content:"";flex:none;width:9px;height:9px;bo
 @media (prefers-reduced-motion:reduce){.bl>summary::after{transition:none}}
 
 .prisd .lieuchip small{display:none}.prisd .lieuchip{min-height:44px;border-radius:999px}
-.bl .ki{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:var(--bg);color:var(--ink,inherit)}.bl .ki svg{width:20px;height:20px}
 .aliste .alert{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;padding:12px 14px!important;align-items:start}
 .aliste .alert>span{grid-column:2}.aliste .alert:not(:has(.afait))>span{grid-column:1/-1}
-.aliste .astat{display:inline-block;margin:0 6px 2px 0}
 .aliste .alert .btn.small{grid-column:2;justify-self:start;width:auto;margin:-4px 0 -10px;border:0;background:none;box-shadow:none;padding:0;min-height:44px;text-align:left;text-decoration:underline;text-underline-offset:3px;color:var(--good,inherit)}
+
+#app .pjban{margin:14px 0 12px;padding:0;background:none;border-radius:0}#app .pjban .pjour{margin:0;font-size:1.375rem;line-height:1.25;text-wrap:balance}.pjban .pjour b{font-weight:inherit}.pjs{margin:4px 0 0;color:var(--muted)}
+.aliste .astat{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;padding:0;margin:0}
+.aliste{margin-top:0}.aliste .alert{align-items:center;position:relative}.aliste .alert>span{font-size:.9375rem;line-height:1.4}
+.cmdb{display:block;width:100%;margin:10px 0 0;min-height:50px}@media (min-width:700px){.cmdb{width:auto}}
+.bls{margin-top:22px}.blc .pbtn{position:static!important;float:none!important;margin:0 0 10px!important}
 </style>
 <title>Stockaarud</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" crossorigin>
@@ -1506,7 +1508,7 @@ function kitPseudo(k){return {id:"kit:"+k.id,nom:k.nom,unite:"unite",categorie:k
 /* Tuile retournée en vert « Validé » après une saisie ; le délai négatif reprend l'animation là où elle en était si l'écran se redessine */
 const FLIP_IN=460,FLIP_OUT=360;
 /* Petits pictos des cartes du tableau de bord */
-const KI={sau:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19.5h14"/>',sto:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',lie:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',equ:'<path d="M5 20V11M12 20V5M19 20v-6"/>',cmd:'<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M12.5 10v-3M11 8.5h3"/>',
+const KI={cmd:'<path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/><path d="M12.5 10v-3M11 8.5h3"/>',
  enc:'<path d="M2.5 6.5h11v9h-11zM13.5 9.5h4l3 3.2v2.8h-7"/><circle cx="6.5" cy="17.5" r="1.8"/><circle cx="16.5" cy="17.5" r="1.8"/>',
  bud:'<circle cx="12" cy="12" r="8.5"/><path d="M15.2 8.6a4 4 0 1 0 0 6.8M7.5 11h6M7.5 13.2h6"/>',
  pers:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.4 3-5.3 6-5.3s5.4 1.9 6 5.3"/><circle cx="17" cy="9" r="2.5"/><path d="M15.8 14.4c2.6-.2 4.6 1.4 5.2 4.6"/>',
@@ -3237,7 +3239,7 @@ function lockCard(k,texte,extra){const v=verrou(k);if(!v)return "";
    +'<div class="ppbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+v.tot+'" aria-valuenow="'+v.j+'"><span style="width:'+Math.round(100*v.j/v.tot)+'%"></span></div><p class="note">'+esc(texte)+'</p>'
    +'<p class="note" style="margin-top:6px">Tu as déjà un historique de sorties dans un tableur ? <button class="link" data-act="ppHisto">Importe-le</button> : tout se débloque tout de suite.</p>'+(extra||"")+'</div>'}
 function bientot(){const L=DEBLOC.map(d=>[d,verrou(d[0])]).filter(x=>x[1]);if(!L.length||!prodsActifs().length)return "";
-  return '<div class="unl" aria-label="Bientôt débloqué">'+L.map(([d,v])=>'<span>🔒 <b>'+esc(d[1])+'</b> '+(v.aucune?"après "+d[2]+" jours de sorties":"dans "+v.reste+" jour"+(v.reste>1?"s":""))+'</span>').join("")+'</div>'}
+  return '<div class="unl" aria-label="Bientôt débloqué">'+L.map(([d,v])=>'<span><b>'+esc(d[1])+'</b> '+(v.aucune?"après "+d[2]+" jours de sorties":"dans "+v.reste+" jour"+(v.reste>1?"s":""))+'</span>').join("")+'</div>'}
 function checkDebloc(){if(!S.isAdmin||S.dbState!=="ok")return;const now=DEBLOC.filter(d=>!verrou(d[0])).map(d=>d[0]),prev=ls.get("debloque",null);
   if(prev===null||!Array.isArray(prev)){ls.set("debloque",now);return}
   const nw=now.filter(k=>!prev.includes(k));ls.set("debloque",now);if(!nw.length)return;
@@ -4102,7 +4104,7 @@ function alertsList(st){
     if(s.nextOrder!=null){if(s.moy>0&&s.suggere>0&&(s.nextOrder<=7||s.etat==="crit"))out.push([s.etat==="crit"?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(s.etat==="crit"?"le stock risque de manquer avant la livraison de la prochaine commande ("+(s.nextOrder===0?"aujourd'hui":fmtDay(s.nextOrder).replace(/\.$/,""))+", "+esc(fournNom(p))+"). Une commande exceptionnelle est conseillée.":'commande '+(s.nextOrder===0?"d'aujourd'hui":"du "+fmtDay(s.nextOrder).replace(/\.$/,""))+' ('+esc(fournNom(p))+') : '+esc(fmtQ(p,s.suggere).replace(/\.$/,''))+' à commander.'),s.etat==="crit"?{a:"ctab",v:"prev",l:"Tester dans Prévisions"}:{a:"alCmd",id:p.id,l:"Voir la commande"}])}
     else if(s.moy>0&&s.position<=s.pc)out.push([s.autonomie<d?"crit":"warn",'<b>'+esc(p.nom)+'</b> : '+(isFinite(s.autonomie)?(s.stock<=0?"épuisé":Math.floor(s.autonomie)+" jour"+(Math.floor(s.autonomie)>1?"s":"")+" d'autonomie"):"")+', '+(s.sub?'réassort en '+s.delai+' j.':'livraison en '+d+' j.'),s.sub?null:{a:"alCmd",id:p.id,l:"Voir la commande : "+fmtQ(p,s.suggere)}]);
     else if(!s.sub&&s.moy===0&&s.stock<=0&&S.mvts.some(m=>m.produit===p.id))out.push(["crit",'<b>'+esc(p.nom)+'</b> : stock vide.']);
-    const wk=s.moy*14;if(s.moy>0&&s.s14>1.8*wk&&s.s14>=2*(p.parCarton||1))out.push(["warn",'<b>'+esc(p.nom)+'</b> : sorties ×'+(s.s14/wk).toFixed(1)+' sur 2 semaines par rapport à la moyenne.']);
+    const wk=s.moy*14;if(s.moy>0&&s.s14>1.8*wk&&s.s14>=2*(p.parCarton||1))out.push(["warn",'<b>'+esc(p.nom)+'</b> : sorties ×'+(s.s14/wk).toFixed(1).replace('.',',')+' sur 2 semaines par rapport à la moyenne.']);
     if(s.perime&&s.perime<now+120*DAY){const rk=perimRisques({[p.id]:s}).filter(x=>x.p.id===p.id&&x.risque>0);const q=rk.reduce((a,x)=>a+x.risque,0);
       if(q>0)out.push(["warn",'<b>'+esc(p.nom)+'</b> : '+esc(fmtQ(p,q))+' risque'+(q>1?"nt":"")+' de périmer le '+fmtDate(rk[0].E)+' avant d\'être distribué'+(q>1?"s":"")+'.',plusOn("partenaires")?{a:"alDon",id:p.id,l:"Proposer à une asso"}:null]);
       else if(s.perime<now+60*DAY)out.push([s.perime<now?"crit":"info",'<b>'+esc(p.nom)+'</b> : un lot périme le '+fmtDate(s.perime)+(s.perime<now?".":", il devrait être distribué à temps.")])}
@@ -4201,12 +4203,11 @@ function semaineEquipe(){const D=semaineData();if(!D.n)return '';
    +(D.top.length?'<p class="note" style="margin:6px 0 0">Les plus distribués : '+D.top.map(x=>esc(x.p.nom)+' ('+esc(fmtQ(x.p,x.v))+')').join(", ")+'.</p>':'')
    +'<button class="link" data-act="accRevoir" style="margin-top:10px">Comment ça marche ?</button></div>'}
 /* D1 : la semaine en une phrase */
-function phraseJour(todo,st){const nU=todo.filter(o=>o.a[0]==="crit").length,nS=todo.filter(o=>o.a[0]==="warn").length;
-  let mn=Infinity;if(st)for(const p of prodsActifs()){const s=st[p.id];if(!s||!(s.moy>0)||s.stock<=0||aFaire.noms.has(p.nom))continue;if(isFinite(s.autonomie))mn=Math.min(mn,s.autonomie)}
-  const parts=[];if(nU)parts.push('<b class="pj-u">'+nU+' urgence'+(nU>1?'s':'')+'</b>');if(nS)parts.push('<b>'+nS+' chose'+(nS>1?'s':'')+' à surveiller</b>');
-  const debut=parts.length?parts.join(" et ")+'.':'<b class="pj-ok">Rien d\'urgent cette semaine.</b>';
-  const dj=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
-  return '<div class="pjban"><span class="pjd">'+esc(dj.charAt(0).toUpperCase()+dj.slice(1))+'</span><p class="pjour">'+debut+(isFinite(mn)?' '+(parts.length?'Le reste tient':'Tout tient')+' au moins <b>'+Math.max(0,Math.floor(mn))+'\u00a0jours</b>.':'')+'</p></div>'}
+function phraseJour(todo,st,faits){if(!todo.length&&faits)return '<div class="pjban"><h2 class="pjour">Tout est fait cette semaine</h2><p class="pjs">Ce qui n\'est pas réglé reviendra lundi.</p></div>';
+  const nU=todo.filter(o=>o.a[0]==="crit").length,nS=todo.filter(o=>o.a[0]==="warn").length;
+  let mn=Infinity,trou=false;if(st)for(const p of prodsActifs()){const s=st[p.id];if(s&&s.vu&&s.stock<=0&&s.moy>0&&!aFaire.noms.has(p.nom))trou=true;if(!s||!(s.moy>0)||s.stock<=0||aFaire.noms.has(p.nom))continue;if(isFinite(s.autonomie))mn=Math.min(mn,s.autonomie)}
+  const t=nU?'<b class="pj-u">'+nU+' urgence'+(nU>1?'s':'')+'</b>'+(nS?', <span class="nw">'+nS+' à surveiller</span>':''):nS?nS+' chose'+(nS>1?'s':'')+' à surveiller':'Rien d\'urgent cette semaine';
+  return '<div class="pjban"><h2 class="pjour">'+t+'</h2>'+(isFinite(mn)&&!trou?'<p class="pjs">'+(nU+nS?'Le reste tient':'Tout tient')+' au moins '+Math.max(0,Math.floor(mn))+'\u00a0jours.</p>':'')+'</div>'}
 /* B : la semaine en frise — livraisons attendues, commande groupée, ruptures prévues, péremptions */
 function semaineFrise(st){const t0=new Date();t0.setHours(0,0,0,0);const T0=t0.getTime(),E=[...Array(7)].map(()=>[]);const jd=t=>Math.floor((t-T0)/DAY);
   for(const c of S.cmds){if(c.statut==="recue")continue;const p=S.produits.get(c.produit);if(!p)continue;const d=jd(c.t+delaiOf(p)*DAY);if(d<0)E[0].push({k:"liv",t:"Livraison en retard : "+p.nom});else if(d<7)E[d].push({k:"liv",t:"Livraison attendue : "+p.nom})}
@@ -4217,7 +4218,8 @@ function semaineFrise(st){const t0=new Date();t0.setHours(0,0,0,0);const T0=t0.g
   const sel=S.frJ!=null&&S.frJ<7?S.frJ:Math.max(0,E.findIndex(e=>e.length)),J=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
   const ico={liv:'<path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.6"/><circle cx="17" cy="17.5" r="1.6"/>',cmd:'<path d="M3 5h2.2l2.2 10.2h10.2L20 8H6.4"/><circle cx="9.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/>',rup:'<path d="M12 4 2.8 20h18.4z"/><path d="M12 10v4.5M12 17.2v.1"/>',per:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M9.5 3h5"/>'};
   const ic=k=>'<svg class="fri fr-'+k+'" viewBox="0 0 24 24" aria-hidden="true">'+ico[k]+'</svg>';
-  {const d=E.findIndex(e=>e.length),n=E.reduce((a,e)=>a+e.length,0),D=new Date(T0+d*DAY);semaineFrise.r=d<0?"rien de prévu":(d===0?"aujourd'hui":J[D.getDay()]+" "+D.getDate())+", "+(E[d][0].k==="cmd"?E[d][0].t.replace(" : "," "):E[d][0].t).replace(/^./,c=>c.toLowerCase())+(n>1?", et "+(n-1)+" autre"+(n>2?"s":""):"")}
+  {const c={};E.flat().forEach(x=>c[x.k]=(c[x.k]||0)+1);const m=(k,a,b)=>c[k]?[c[k]+" "+(c[k]>1?b:a)]:[],P=[...m("liv","livraison","livraisons"),...m("rup","rupture prévue","ruptures prévues"),...m("per","péremption","péremptions")];
+   semaineFrise.r=P.join(", ")}
   if(!E.some(e=>e.length))return '<div class="frise vide"><p class="note" style="margin:0">Cette semaine : ni livraison attendue, ni rupture prévue, ni péremption.</p></div>';
   return '<div class="frise" role="group" aria-label="Les 7 prochains jours">'+E.map((e,i)=>{const d=new Date(T0+i*DAY),ks=[...new Set(e.map(x=>x.k))];
     return '<button class="frj'+(i===sel?' on':'')+(e.some(x=>x.k==="rup")?' r':'')+'" data-act="frJ" data-v="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="'+esc((i===0?"Aujourd'hui":J[d.getDay()]+" "+d.getDate())+" : "+(e.length?e.length+" événement"+(e.length>1?"s":""):"rien"))+'"><span class="frw">'+(i===0?"auj.":J[d.getDay()])+'</span><span class="frd">'+d.getDate()+'</span><span class="frk">'+ks.slice(0,3).map(ic).join("")+'</span></button>'}).join("")
@@ -4326,23 +4328,25 @@ function asaText(){const y=asaYear(),c=cfg(),rep=(c.asaRep||{})[y]||{},prev=(c.a
    si le problème est toujours là la semaine suivante, elle revient d'elle-même. */
 const wkNow=()=>Math.floor((Date.now()/DAY+3)/7);
 function alKey(k,t,x){const b=(String(t).match(/<b>([^<]*)<\/b>/)||[])[1]||String(t).replace(/<[^>]+>/g,"").slice(0,48);return (x&&x.a||k)+"|"+b}
-function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(k==="crit"||k==="warn"?'<span class="astat '+k+'">'+(k==="crit"?"Urgent":"À surveiller")+'</span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
+function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(k==="crit"||k==="warn"?'<span class="astat '+k+'">'+(k==="crit"?"Urgent":"À surveiller")+' : </span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
 function aFaire(al,st){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W),done=L.filter(o=>F[o.key]===W);
   aFaire.noms=new Set(todo.map(o=>(String(o.a[1]).match(/<b>([^<]*)<\/b>/)||[])[1]).filter(Boolean));
   if(!L.length)return invDejaFait()?'<div class="alerts"><div class="alert info">Rien à faire : tout est au-dessus du point de commande.</div></div>':'';
-  const mob=(window.innerWidth||0)<900,lim=mob&&todo.length>2&&!S.alAll?2:todo.length;
-  let h=phraseJour(todo,st)+'<div class="afh"><h2>À faire cette semaine</h2><span class="afn">'+(todo.length?'Coche quand c\'est fait':'tout est fait')+'</span></div><div class="alerts aliste">';
-  h+=todo.length?todo.slice(0,lim).map(o=>alBox(o.a,o.key,false)).join(""):'<div class="alert info fait0"><svg class="f0" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span><b>Tout est fait cette semaine.</b> Ce qui n\'est pas réglé reviendra lundi.</span></div>';
-  if(mob&&todo.length>2)h+='<button class="link" data-act="alAll">'+(S.alAll?"Réduire":"Voir les "+todo.length+" choses à faire")+'</button>';
-  h+='</div>';
+  const mob=(window.innerWidth||0)<900,lim=mob&&todo.length>3&&!S.alAll?3:todo.length;
+  const nomsF=new Set(done.map(o=>(String(o.a[1]).match(/<b>([^<]*)<\/b>/)||[])[1])),nC=todo.some(o=>o.a[2]&&o.a[2].a==="alCmd")?prodsActifs().filter(p=>{const x=st[p.id];return x&&x.suggere>0&&x.moy>0&&(x.nextOrder||0)<7&&!nomsF.has(esc(p.nom))}).length:0;aFaire.cmd=nC;
+  let h=phraseJour(todo,st,done.length)+(todo.length?'<div class="alerts aliste" role="group" aria-label="À faire cette semaine">':'');
+  h+=todo.slice(0,lim).map(o=>alBox(nC&&o.a[2]&&o.a[2].a==="alCmd"?[o.a[0],o.a[1],null]:o.a,o.key,false)).join("");
+  if(mob&&todo.length>3)h+='<button class="link" data-act="alAll">'+(S.alAll?"Réduire":"Voir les "+todo.length+" choses à faire")+'</button>';
+  if(todo.length)h+='</div>';
+  if(nC)h+='<button class="btn primary cmdb" data-act="ctab" data-v="cmd">Voir la commande : '+nC+' produit'+(nC>1?'s':'')+'</button>';
   if(done.length)h+='<details class="afdone"'+dk("afdone")+'><summary>Fait cette semaine ('+done.length+')</summary><div class="alerts">'+done.map(o=>alBox(o.a,o.key,true)).join("")+'</div></details>';
   return h}
 function tabBord(st0){
   const LL=lieux();if(S.vueLieu&&!LL.some(l=>l.id===S.vueLieu))S.vueLieu=null;
   const VL=LL.length>1?S.vueLieu:null,st=VL?computeStats(VL):st0,used=VL&&VL!==(principal()||{}).id?usedAt(VL):null;
   let top="",R="";/* R : une ligne par sujet, qui s'ouvre au toucher */
-  const lg=(k,ic,t,d,c,o)=>'<details class="bl"'+dk("bl-"+k,o)+'><summary>'+kIco(ic)+'<span class="bt2"><b>'+t+'</b><small>'+d+'</small></span></summary><div class="blc">'+c+'</div></details>',
-    lb=(a,v,ic,t,d,x)=>'<button class="bl" data-act="'+a+'"'+(v?' data-v="'+v+'"':'')+'>'+kIco(ic)+'<span class="bt2"><b>'+t+'</b><small>'+d+'</small>'+(x||'')+'</span></button>',large=(window.innerWidth||0)>=900;
+  const lg=(k,ic,t,d,c,o)=>'<details class="bl"'+dk("bl-"+k,o)+'><summary><span class="bt2"><b>'+t+'</b><small>'+d+'</small></span></summary><div class="blc">'+c+'</div></details>',
+    lb=(a,v,ic,t,d,x)=>'<button class="bl" data-act="'+a+'"'+(v?' data-v="'+v+'"':'')+'><span class="bt2"><b>'+t+'</b><small>'+d+'</small></span></button>',large=(window.innerWidth||0)>=900;
   let schema="";
   if(LL.length>1){schema='<div class="panel"><button class="btn small pbtn" data-act="schemaExp">'+SHARE_ICO+'Exporter le schéma</button><div class="row" style="justify-content:space-between"><h2>Tes stocks</h2>'+(LL.length>2?'<select id="vueLieuSel" aria-label="Stock affiché" style="width:auto;min-width:13em;max-width:100%"><option value="">Tous les stocks</option>'+LL.map(l=>'<option value="'+esc(l.id)+'"'+(VL===l.id?' selected':'')+'>'+esc(l.nom)+'</option>').join("")+'</select>':'<div class="seg" role="group" aria-label="Stock affiché"><button data-act="vueLieu" data-id="" aria-pressed="'+(!VL)+'">Tout</button>'+LL.map(l=>'<button data-act="vueLieu" data-id="'+esc(l.id)+'" aria-pressed="'+(VL===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div>')+'</div><p class="note">Touche un stock dans le schéma pour afficher son état. '+(LL.length>2?'« Tous les stocks »':'« Tout »')+' additionne tous les stocks.</p>'+schemaStocks(true)+'</div>';
     top=(VL?'<p class="note vuel">Affichage : <b>'+esc(lieuNom(VL))+'</b> ('+lieuKind(LL.find(l=>l.id===VL)).toLowerCase()+')'+(used?" : son stock, sa consommation et le réassort à prévoir depuis le stock central.":" : son stock, et ce qui en sort (activités et réassort des stocks intermédiaires).")+' <button class="link" data-act="vueLieu" data-id="">Revoir tous les stocks</button></p>':'')}
@@ -4358,12 +4362,12 @@ function tabBord(st0){
   {const enc=used?0:S.cmds.filter(c=>c.statut!=="recue").length,jr=(Date.now()-y0)/(365*DAY),pct=bud>0?dep/bud:0;
    let k='';
    const FT=cfg().faits||{},WT=wkNow(),aTodo=new Set(al.filter(a=>FT[alKey(...a)]!==WT).map(a=>a[2]&&a[2].a));
-   if(!(VL&&VL!==(principal()||{}).id)){const fr=semaineFrise(st0);k+=lg("sem","enc","Les 7 prochains jours",esc(semaineFrise.r),fr)}
-   if(aCmd&&!(aTodo.has("alCmd")&&!used))k+=lb("ctab","cmd","cmd",aCmd+' produit'+(aCmd>1?"s":"")+(used?' à réassortir':' à commander'),aTodo.has("alCmd")&&!used?'dans la commande à passer':dCmd?"d'ici le "+fmtDay(dCmd).replace(/\.$/,""):"maintenant");
-   if(enc)k+=lb("ctab","cmd","enc",enc+' commande'+(enc>1?"s":"")+' en cours',"voir les livraisons attendues");
-   if(!used){const nP=perimRisques(st).filter(x=>x.risque>0).length;if(nP&&!aTodo.has("alDon"))k+=lb("goPerim","","per",nP+' lot'+(nP>1?"s":"")+' qui risque'+(nP>1?"nt":"")+' de périmer',"voir les dates")}
-   if(!used&&bud>0)kB=lb("goBilan","","bud","Budget",pcf(pct*100)+' dépensé, '+eur(dep)+' sur '+eur(bud),'<span class="bbar" role="img" aria-label="'+pcf(pct*100)+' du budget dépensé, '+pcf(jr*100)+' de l\'année écoulée"><i class="'+(pct>1?"crit":pct>jr+0.1?"warn":"")+'" style="width:'+Math.min(100,pct*100).toFixed(1)+'%"></i><s style="left:'+(jr*100).toFixed(1)+'%"></s></span>');
-   else if(!used&&dep>0)kB=lb("goBilan","","bud","Budget",eur(dep)+' dépensés cette année');
+   if(!(VL&&VL!==(principal()||{}).id)){const fr=semaineFrise(st0);if(semaineFrise.r)k+=lg("sem","enc","Les 7 prochains jours",esc(semaineFrise.r),fr)}
+   if(aCmd&&!aFaire.cmd)k+=lb("ctab","cmd","cmd",used?"À réassortir":"À commander",aCmd+' produit'+(aCmd>1?"s":"")+(dCmd>7?", d'ici le "+fmtDay(dCmd).replace(/\.$/,""):""));
+   if(enc)k+=lb("ctab","cmd","enc",'Commandes en cours',String(enc));
+   if(!used){const nP=perimRisques(st).filter(x=>x.risque>0).length;if(nP&&!aTodo.has("alDon"))k+=lb("goPerim","","per",'Péremptions',nP+' lot'+(nP>1?"s":"")+' à risque')}
+   if(!used&&bud>0&&dep>0)kB=lb("goBilan","","bud","Budget",pcf(pct*100)+' dépensé'+(pct>1?', <span class="c-crit">dépassé</span>':pct>jr+0.1?', <span class="c-warn">au-dessus du rythme</span>':''));
+   else if(!used&&dep>0)kB=lb("goBilan","","bud","Budget",eur(dep)+' cette année');
    R+=k}
   const rank={crit:0,warn:1,good:2,mute:3};
   const sorted=[...ps].sort((x,y)=>{const a=st[x.id],b=st[y.id];const ra=a.stock<0?-1:rank[a.etat],rb=b.stock<0?-1:rank[b.etat];return ra-rb||(b.ess?1:0)-(a.ess?1:0)||a.autonomie-b.autonomie||x.nom.localeCompare(y.nom,"fr")});
@@ -4373,19 +4377,19 @@ function tabBord(st0){
    +autoListe(sorted,p=>{const s=st[p.id],a=s.autonomie,neg=s.stock<0;
      const sj=s.moy>0?s.ss/s.moy:0,J30=30,dejaAF=aFaire.noms&&aFaire.noms.has(p.nom);
      const pill=neg?'<span class="pill crit">à recompter</span>':!s.vu&&s.stock<=0?'<span class="pill mute">à compter</span>':s.stock<=0?'<span class="pill crit">épuisé</span>':isFinite(a)&&s.moy>0?'<span class="jgw"><span class="jg '+s.etat+'" role="img" aria-label="'+Math.floor(a)+' jours de stock, sécurité '+Math.round(sj)+' jours"><i style="width:'+Math.min(100,a/J30*100).toFixed(1)+'%"></i>'+(sj>0&&sj<J30?'<s style="left:'+(sj/J30*100).toFixed(1)+'%"></s>':'')+'</span><b class="jgv '+s.etat+'">'+(a>=J30*3?"+90":Math.floor(a))+'\u00a0j</b></span>':'<span class="pill mute">—</span>';
-     const cmd=dejaAF?'<span class="ac afl">dans À faire</span>':s.suggere&&s.moy>0&&(s.nextOrder==null||s.nextOrder<=14)?'<span class="ac"><span class="nw">'+(s.sub?"réassort":"commander")+' <b>'+esc(fmtQ(p,s.suggere))+'</b></span>'+(s.nextOrder!=null?" le "+esc(fmtDay(s.nextOrder).replace(/\.$/,"")):"")+(Math.round(s.couv)!==cv0?' pour '+Math.round(s.couv)+'\u00a0j':'')+'</span>':(s.enCours?'<span class="ac note">en commande</span>':'');
+     const cmd=dejaAF?'<span class="ac afl">à traiter</span>':s.suggere&&s.moy>0&&(s.nextOrder==null||s.nextOrder<=14)?'<span class="ac"><span class="nw">'+(s.sub?"réassort":"commander")+' <b>'+esc(fmtQ(p,s.suggere))+'</b></span>'+(s.nextOrder!=null?" le "+esc(fmtDay(s.nextOrder).replace(/\.$/,"")):"")+(Math.round(s.couv)!==cv0?' pour '+Math.round(s.couv)+'\u00a0j':'')+'</span>':(s.enCours?'<span class="ac note">en commande</span>':'');
      return '<details'+dk("auto-"+p.id)+'><summary>'+badge(p)+'<span class="an"><span class="anm">'+esc(p.nom)+(s.ess?' <span class="pill ess">essentiel</span>':'')+'</span><small><span class="nw">'+(!s.vu&&s.stock===0?'pas encore compté':'stock '+esc(fmtQ(p,s.stock)))+'</span>'+(cmd?' · '+cmd:'')+'</small></span>'+pill+'</summary><dl>'
       +'<dt>Stock</dt><dd>'+esc(fmtQ(p,s.stock))+(neg?' · un inventaire est nécessaire':'')+'</dd><dt>Consommation / semaine</dt><dd>'+esc(fmtQ(p,s.moy*7))+'</dd>'+(s.suggere>0?'<dt>Commande proposée</dt><dd>'+esc(fmtQ(p,s.suggere))+', '+pourJ(s)+' (délai + jusqu\'à la commande suivante, plus le stock de sécurité)</dd>':'')+'<dt>Point de commande</dt><dd>'+esc(fmtQ(p,s.pc))+'</dd><dt>Stock de sécurité</dt><dd>'+esc(fmtQ(p,s.ss))+'</dd><dt>En commande</dt><dd>'+(s.enCours?esc(fmtQ(p,s.enCours)):"—")+'</dd><dt>Délai fournisseur</dt><dd>'+s.delai+' j'+(fournNom(p)?" · "+esc(fournNom(p)):"")+'</dd></dl>'
       +'<div class="row" style="margin:0 0 12px 48px;gap:8px">'+(neg?'<button class="btn small" data-act="ctab" data-v="inv">Faire l\'inventaire</button>':'')+'<button class="btn small" data-act="fixStock" data-id="'+esc(p.id)+'">Corriger le stock</button></div></details>'})
    +'</div></div>';
   {const z=ps.map(p=>st[p.id]),nN=z.filter(x=>x.stock<0).length,nE=z.filter(x=>x.vu&&x.stock===0).length,nB=z.filter(x=>x.stock>0&&(x.etat==="crit"||x.etat==="warn")).length,nC=z.filter(x=>!x.vu&&x.stock===0).length,nO=z.length-nN-nE-nB-nC,P=[];
-   if(nN)P.push('<span class="c-crit">'+nN+' à recompter</span>');if(nE)P.push('<span class="c-crit">'+nE+' épuisé'+(nE>1?"s":"")+'</span>');if(nB)P.push('<span class="c-warn">'+nB+' bas</span>');if(nO)P.push(nO+' tranquille'+(nO>1?"s":""));if(nC)P.push(nC+' à compter');
-   R=lg("stock","sto","État du stock",P.join(" · "),A,large)+R}
+   if(nN)P.push('<span class="c-crit">'+nN+' à recompter</span>');if(nE)P.push('<span class="c-crit">'+nE+' épuisé'+(nE>1?"s":"")+'</span>');if(nB)P.push('<span class="c-warn">'+nB+' bas</span>');if(nO&&!P.length)P.push(nO===z.length?'tout va bien':nO+' tranquille'+(nO>1?"s":""));if(nC)P.push(nC+' à compter');
+   R=lg("stock","sto","Stock",P.join(", "),A,large)+R}
   if(schema)R=lg("lieux","lie","Tes stocks",VL?"affiché : "+esc(lieuNom(VL)):LL.map(l=>esc(l.nom)).join(", "),schema,!!VL)+R;
-  {const SA=saisiesActivites(),D=semaineData();if(SA)R+=lg("saisies","equ","Saisies de l\'équipe",D.n?D.n+' en 7 jours':'<span class="c-warn">aucune en 7 jours</span>',SA)}
+  {const SA=saisiesActivites(),D=semaineData();if(SA&&S.mvts.some(m=>m.type==="sortie"))R+=lg("saisies","equ","Saisies de l\'équipe",D.n?D.n+' en 7 jours':'<span class="c-warn">aucune en 7 jours</span>',SA)}
   R+=kB;
-  if(alSauv)R+=lg("sauv","sau","Sauvegarde",'<span class="c-warn">'+(cfg().derniereSauvegarde?"plus d\'un mois":"aucune pour l\'instant")+'</span>','<p class="note" style="margin:0 0 10px">'+alSauv[1]+'</p><button class="btn small" data-act="backup">'+esc(alSauv[2].l)+'</button>');
-  h+='<h2 class="blt">Le reste, si besoin</h2><div class="bls">'+R+'</div>';if(!VL)h+=etqInvite();
+  if(alSauv)R+=lg("sauv","sau","Sauvegarde",'<span class="c-warn">'+(cfg().derniereSauvegarde?"à refaire":"aucune")+'</span>','<p class="note" style="margin:0 0 10px">'+alSauv[1]+'</p><button class="btn small" data-act="backup">'+esc(alSauv[2].l)+'</button>');
+  h+='<h2 class="sr">Le reste</h2><div class="bls">'+R+'</div>';if(!VL)h+=etqInvite();
   return h;
 }
 function chart(){
