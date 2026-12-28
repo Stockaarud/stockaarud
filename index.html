@@ -71,6 +71,20 @@ button.bl::after,.bl>summary::after{content:"";flex:none;width:9px;height:9px;bo
 .aliste{margin-top:0}.aliste .alert{align-items:center;position:relative}.aliste .alert>span{font-size:.9375rem;line-height:1.4}
 .cmdb{display:block;width:100%;margin:10px 0 0;min-height:50px}@media (min-width:700px){.cmdb{width:auto}}
 .bls{margin-top:22px}.blc .pbtn{position:static!important;float:none!important;margin:0 0 10px!important}
+
+/* C'est noté */
+#okc{position:fixed;inset:0;z-index:60;display:grid;place-items:center;pointer-events:none;padding:16px 16px 18vh}
+#okc>div{display:grid;justify-items:center;gap:2px;min-width:210px;max-width:min(320px,86vw);background:var(--surface);color:var(--fg);border-radius:20px;padding:22px 26px 20px;text-align:center;box-shadow:0 14px 44px rgb(0 0 0/.38);animation:okcIn .24s cubic-bezier(.2,.9,.25,1) both}
+#okc.out>div{animation:okcOut .18s ease-in both}
+.okc-b{position:relative;margin-bottom:10px}.okc-b .badge{width:72px;height:72px;border-radius:18px}.okc-b .badge svg{width:46px;height:46px}
+.okc-v{position:absolute;right:-14px;bottom:-10px;width:40px;height:40px;border-radius:50%;border:3px solid var(--surface);box-sizing:content-box;background:var(--good)}.okc-v circle{fill:var(--good)}.okc-v path{fill:none;stroke:var(--surface);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:18;animation:okcTrait .3s .12s ease-out both}
+#okc b{font-size:1.0625rem;color:var(--good)}.okc-q{font-family:var(--display);font-size:1.75rem;font-weight:800;line-height:1.15}.okc-n{color:var(--muted);font-weight:600;overflow-wrap:anywhere}
+.okc-w{margin-top:8px;padding:4px 12px;border-radius:999px;background:var(--warn-soft);color:color-mix(in srgb,var(--warn) 55%,var(--fg));font-weight:700;font-size:.875rem}
+@keyframes okcIn{from{opacity:0;transform:scale(.86) translateY(14px)}}@keyframes okcOut{to{opacity:0;transform:scale(.96)}}@keyframes okcTrait{from{stroke-dashoffset:18}to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){#okc>div,#okc.out>div,.okc-v path{animation:none}}
+/* la bande « Annuler » ne recouvre plus les boutons du scanner */
+body.scan-on:has(.toast) #scan.voir .scn-bas{bottom:calc(116px + env(safe-area-inset-bottom,0px))}
+#scan.voir .scn-top::before{content:"";position:absolute;z-index:-1;inset:0 0 -70px;background:linear-gradient(rgb(8 14 11/.82) 45%,transparent);pointer-events:none}
 </style>
 <title>Stockaarud</title>
 <link rel="preload" as="font" type="font/woff2" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" crossorigin>
@@ -1828,6 +1842,8 @@ document.addEventListener("focusout",()=>{if(S.pendingRender)setTimeout(()=>{if(
 const PG_T={bord:"Tableau de bord",cmd:"Commandes",stats:"Statistiques",prev:"Prévisions",mvt:"Mouvements",inv:"Inventaire",reg:"Réglages"};
 function pageTitle(){const t=S.view==="coordo"?(PG_T[S.ctab||"bord"]||"Responsable stock"):"Noter une sortie";let h=document.getElementById("pgT");if(!h){h=document.createElement("h1");h.id="pgT";h.className="sr";const a=document.getElementById("app");a.parentNode.insertBefore(h,a)}if(h.textContent!==t)h.textContent=t;const d=t+" · Stockaarud";if(document.title!==d)document.title=d}
 function draw(){
+  draw0();navNote()}
+function draw0(){
   pageTitle();
   syncCats();
   const keep=document.activeElement&&document.activeElement.id,sel=keep&&document.activeElement.selectionStart;
@@ -1982,10 +1998,10 @@ function installBar(){if(estInstallee())return "";
   return ""}
 function openIosGuide(){lastFocus=keepFocus();S.iosUrl=location.href;
   // l'icône doit rouvrir l'appli déjà reliée à ce CAARUD : on met le lien d'invitation dans l'adresse le temps de l'ajout
-  try{const l=window.SKB&&window.SKB.installLink&&window.SKB.installLink();if(l){history.replaceState(null,"",l);const m=document.querySelector('link[rel="manifest"]');if(m){S.iosMan=m.getAttribute("href");m.remove()}}}catch(e){}
+  try{const l=window.SKB&&window.SKB.installLink&&window.SKB.installLink();if(l){history.replaceState(history.state,"",l);const m=document.querySelector('link[rel="manifest"]');if(m){S.iosMan=m.getAttribute("href");m.remove()}}}catch(e){}
   const SH='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path d="M12 3v12M8 7l4-4 4 4M6 11H5v9h14v-9h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',PL='<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
   $("#layer").innerHTML='<div class="sheet-back" data-act="iosClose"><div class="sheet" role="dialog" aria-modal="true" aria-label="Mettre Stockaarud sur l\'écran d\'accueil"><h2>Sur l\'écran d\'accueil, en 3 appuis</h2><ol class="iosg"><li><span class="ig">'+SH+'</span><span>En bas de Safari, touche le bouton <b>Partager</b>.</span></li><li><span class="ig">'+PL+'</span><span>Fais défiler, puis touche <b>Sur l\'écran d\'accueil</b>.</span></li><li><span class="ig tx">Ajouter</span><span>Touche <b>Ajouter</b>, en haut à droite.</span></li></ol><p class="note" style="margin:0">Laisse cette fenêtre ouverte pendant que tu le fais. La première fois, l\'icône te demandera peut-être de confirmer le code d\'équipe.</p><div class="iosarrow" aria-hidden="true">Le bouton Partager est juste là ↓</div><button class="btn" data-act="iosClose">J\'ai fini</button></div></div>';focusDialog()}
-function closeIosGuide(){try{if(S.iosUrl)history.replaceState(null,"",S.iosUrl);if(S.iosMan){const m=document.createElement("link");m.rel="manifest";m.href=S.iosMan;document.head.appendChild(m);S.iosMan=null}}catch(e){}S.iosUrl=null;$("#layer").innerHTML="";restoreFocus()}
+function closeIosGuide(){try{if(S.iosUrl)history.replaceState(history.state,"",S.iosUrl);if(S.iosMan){const m=document.createElement("link");m.rel="manifest";m.href=S.iosMan;document.head.appendChild(m);S.iosMan=null}}catch(e){}S.iosUrl=null;$("#layer").innerHTML="";restoreFocus()}
 function themeBar(){const t=ls.get("theme","auto");return '<div class="themebar"><span class="note">Affichage</span><div class="seg" role="group" aria-label="Affichage clair ou sombre">'+[["auto","Auto"],["light","Clair"],["dark","Sombre"]].map(([v,l])=>'<button data-act="theme" data-v="'+esc(v)+'" aria-pressed="'+(t===v)+'">'+l+'</button>').join("")+'</div></div>'}
 function applyTheme(){const t=ls.get("theme","auto"),H=document.documentElement;if(t==="auto")delete H.dataset.theme;else H.dataset.theme=t}
 applyTheme();
@@ -2119,8 +2135,8 @@ function focusDialog(){const d=document.querySelector("#layer [role=dialog]");if
 let lastFocusSel="";
 function keepFocus(){const a=document.activeElement;lastFocusSel="";try{if(a&&a.dataset&&a.dataset.act)lastFocusSel='[data-act="'+a.dataset.act+'"]'+(a.dataset.id?'[data-id="'+CSS.escape(a.dataset.id)+'"]':"")+(a.dataset.v?'[data-v="'+CSS.escape(a.dataset.v)+'"]':"");else if(a&&a.id)lastFocusSel="#"+CSS.escape(a.id)}catch(e){}return a}
 function restoreFocus(){if(!document.querySelector("#layer [role=dialog]"))$("#app").inert=false;let el=lastFocus&&lastFocus.isConnected?lastFocus:null;if(!el&&lastFocusSel)try{el=document.querySelector("#app "+lastFocusSel)||document.querySelector("header.top "+lastFocusSel)}catch(e){}if(el)try{el.focus({preventScroll:true})}catch(e){}lastFocus=null;lastFocusSel=""}
-let histOpen=false,histSkip=false;
-window.addEventListener("popstate",()=>{if(histSkip){histSkip=false;return}if(SCN.ram||!document.querySelector("#layer [role=dialog]"))return;histOpen=false;S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else{stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
+let histOpen=false,histSkip=false,popFait=false;
+window.addEventListener("popstate",()=>{if(histSkip){histSkip=false;popFait=true;/* sous la fiche il y avait le scanner ou une autre fenêtre : on n'y touche pas */if(!SCN.on&&!document.querySelector("#layer [role=dialog]"))navPose();return}if(SCN.ram||!document.querySelector("#layer [role=dialog]"))return;popFait=true;histOpen=false;S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else{stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
 new MutationObserver(()=>{const has=!!document.querySelector("#layer [role=dialog]");
   if(has&&!histOpen){histOpen=true;try{history.pushState({stk:"layer"},"")}catch(e){}}else if(!has&&histOpen){histOpen=false;try{if(history.state&&history.state.stk==="layer"){histSkip=true;history.back()}}catch(e){}}document.body.style.overflow=has?"hidden":"";$("#app").inert=has;const hd=document.querySelector("header.top");if(hd)hd.inert=has}).observe(document.getElementById("layer"),{childList:true});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(SCN.on&&!SCN.wait){scanClose();return}S.pendPick=null;if(sheet){closeSheet();restoreFocus()}else if(document.querySelector("#layer [role=dialog]")){stopScan();EXP=null;$("#layer").innerHTML="";S.editProd=null;restoreFocus()}});
@@ -2199,7 +2215,7 @@ async function valider(){
   else if(trans)m.vers=s.vers;else if(perte)m.motif=s.motif;else m.activite=S.activite;
   const quoi=dep?(s.aRendre?"Prêt":"Don")+" à "+(m.partenaireNom||partNom(m.partenaire))+" enregistré : ":trans?"Transfert vers "+lieuNom(s.vers)+" enregistré : ":perte?"Perte enregistrée : ":"Enregistré : ";
   if(p.kit){const k=p.kit,lot=uid(),ops=kitItems(k).map(i=>({id:uid(),m:{...m,produit:i.p,qte:s.n*num(i.q,1),kit:k.id,kitN:s.n,lot}})),ids=ops.map(o=>o.id);
-    closeSheet();flashSet(p.id,"− "+s.n+" kit"+(s.n>1?"s":""));try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+    closeSheet();flashSet(p.id,"− "+s.n+" kit"+(s.n>1?"s":""));vibOk();okCarte(p,s.n+" kit"+(s.n>1?"s":""),neg,perte?"Perte notée":dep?"Prêt ou don noté":trans?"Transfert noté":"");
     const saisi=s.n+" kit"+(s.n>1?"s":""),dest=dep?(s.aRendre?"Prêt à ":"Don à ")+(m.partenaireNom||partNom(m.partenaire)):trans?"Vers "+lieuNom(s.vers):perte?"Perte · "+motifNom(s.motif):actNom(S.activite);
     mesAdd({id:lot,t:m.t,prod:p.id,nom:k.nom,saisi,dest,qte:s.n,ret:false});
     toast(quoi+k.nom+", "+saisi+(neg?". "+NEG_TXT:""),async()=>{mesDel(lot);S.queue=S.queue.filter(o=>!ids.includes(o.path.slice(11)));ls.set("queue",S.queue);for(const iid of ids)await write("delete","mouvements/"+iid);render()});
@@ -2207,8 +2223,7 @@ async function valider(){
   ls.set("mode:"+p.id,s.mode);
   const id=uid(),lab="− "+s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n)),shEl=document.querySelector("#layer .sheet");
   if(!(S.pickFrom&&S.pickFrom.id===p.id&&vtOk()&&pickTile()&&vtMorph(shEl,()=>{sheet=null;drawSheet();flashSet(p.id,lab);draw()},pickTile))){closeSheet();flashSet(p.id,lab);render()}
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-  const saisi=s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n));
+  const saisi=s.n+" "+(s.mode==="unite"?(s.n>1?"unités":"unité"):plur(s.mode,s.n));vibOk();okCarte(p,saisi,neg,perte?"Perte notée":dep?"Prêt ou don noté":trans?"Transfert noté":"");
   const dest=dep?(s.aRendre?"Prêt à ":"Don à ")+(m.partenaireNom||partNom(m.partenaire)):trans?"Vers "+lieuNom(s.vers):perte?"Perte · "+motifNom(s.motif):actNom(S.activite);
   mesAdd({id,t:m.t,prod:p.id,nom:p.nom,saisi,dest,qte,ret:m.type==="sortie"});
   toast(quoi+p.nom+", "+saisi+(neg?". "+NEG_TXT:""),async()=>{mesDel(id);S.queue=S.queue.filter(o=>o.path!=="mouvements/"+id);ls.set("queue",S.queue);await write("delete","mouvements/"+id);render()});
@@ -2316,7 +2331,7 @@ document.addEventListener("input",e=>{if(e.target.id==="ramQ"&&ramS)ramMaj(Math.
 async function ramOk(){const r=ramS;if(!r||!r.p||!r.act||r.busy)return;ramLire();r.busy=true;const p=S.produits.get(r.p),tot=ramTot(),q=Math.min(tot,r.n*factor(p,r.mode)),id=uid();
   if(!(q>0)){r.busy=false;return}
   const m={t:Date.now(),type:"transfert",retour:true,produit:p.id,activite:r.act,lieu:"__retour",vers:r.lieu,qte:q},saisi=r.n+" "+(r.mode==="unite"?(r.n>1?"unités":"unité"):plur(r.mode,r.n)),b=ramStk(p.id,r.lieu);
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  vibOk();okCarte(p,saisi,false,"Remis au stock");
   mesAdd({id,t:m.t,prod:p.id,nom:p.nom,saisi,dest:"Ramené de "+actNom(r.act),qte:q,ret:false});
   if(r.only){ramS=null;$("#layer").innerHTML="";restoreFocus();toast("Remis au stock : "+p.nom+", "+saisi,()=>ramUndo(id));await write("set","mouvements/"+id,m);render();return}
   /* Un sac qui revient contient souvent plusieurs produits : on reste sur la liste, avec ce qui est déjà rentré */
@@ -2368,10 +2383,23 @@ function scanStopCam(){SCN.gen++;if(SCN.raf){cancelAnimationFrame(SCN.raf);SCN.r
   const v=SCN.el&&SCN.el.querySelector("video");if(v)v.srcObject=null;const l=SCN.el&&SCN.el.querySelector('[data-act="scanTorch"]');if(l){l.hidden=true;l.setAttribute("aria-pressed","false");l.classList.remove("utile");l.lastElementChild.textContent="Flash"}}
 function scanOpen(ram){if(SCN.on||!scanCan())return;stopScan();SCN.on=true;SCN.ram=ram===true;document.getElementById("layer").inert=SCN.ram;SCN.last="";SCN.n=0;SCN.t0=Date.now();SCN.vus=null;SCN.flash=false;SCN.nuit=0;scanWatch();try{history.pushState({stk:"scan"},"")}catch(e){}scanShow(false)}
 function scanClose(pop){if(!SCN.on)return;SCN.on=false;const ram=SCN.ram;SCN.ram=false;document.getElementById("layer").inert=false;SCN.wait=false;clearTimeout(SCN.sleep);clearTimeout(SCN.msgT);scanHide();if(SCN.obs){SCN.obs.disconnect();SCN.obs=null}
-  if(!pop)try{if(history.state&&history.state.stk==="scan"){if(ram)histSkip=true;history.back()}}catch(e){}
+  if(!pop)try{if(history.state&&history.state.stk==="scan"){if(ram)histSkip=true;else popFait=true;history.back()}}catch(e){}
   const f=document.querySelector('#app [data-act="scanOpen"]');if(f&&!document.querySelector("#layer [role=dialog]"))try{f.focus({preventScroll:true})}catch(e){}}
 /* Retour du téléphone : ferme le scanner au lieu de quitter l'appli */
-addEventListener("popstate",()=>{if(SCN.on&&!(history.state&&(history.state.stk==="scan"||(history.state.stk==="layer"&&!SCN.ram))))scanClose(true)});
+addEventListener("popstate",()=>{if(SCN.on&&!(history.state&&(history.state.stk==="scan"||(history.state.stk==="layer"&&!SCN.ram)))){popFait=true;scanClose(true)}});
+/* Bouton « précédent » du téléphone ou du navigateur : revient à l'écran d'avant dans l'appli (onglet, statistique, page de réglages), à la même hauteur, au lieu de quitter */
+let navCle="",navY=0;const navEtat=()=>({v:S.view,c:S.ctab||"bord",s:S.sv||"",g:S.regGrp||"",o:S.regOne||"",r:S.regSel||"",m:!!S.tabMore,w:S.view==="coordo"&&wizardNeeded()?S.wiz||1:0});
+addEventListener("click",()=>{navY=scrollY},true);addEventListener("keydown",()=>{navY=scrollY},true);
+function navPose(){try{const n=navEtat();navCle=JSON.stringify(n);history.replaceState({stk:"nav",n},"")}catch(e){}}
+function navNote(){const n=navEtat(),k=JSON.stringify(n);if(k===navCle)return;const h=history.state;
+  /* premier affichage, chargement, ou menu « Plus » qui se referme : on remplace, sans ajouter d'étape */
+  if(!navCle||S.dbState==="loading"||S.dbState==="slow"||(JSON.parse(navCle).m&&h&&h.stk==="nav")){if(h&&(h.stk==="layer"||h.stk==="scan")&&(SCN.on||document.querySelector("#layer [role=dialog]"))){navCle=k;return}navPose();return}
+  try{if(h&&h.stk==="nav")history.replaceState({...h,y:navY},"");navCle=k;history.pushState({stk:"nav",n},"")}catch(e){}}
+addEventListener("popstate",()=>{const h=history.state;if(popFait){popFait=false;return}if(SCN.on||document.querySelector("#layer [role=dialog]"))return;
+  if(!h||h.stk!=="nav"||JSON.stringify(h.n)===navCle){if(h&&h.stk)history.back();return}
+  const n=h.n;if(S.view==="ecran"){try{S.wake&&S.wake.release();if(document.fullscreenElement)document.exitFullscreen()}catch(e){}clearInterval(S.ecranT)}
+  S.view=n.v;S.ctab=n.c;S.sv=n.s;S.regGrp=n.g;S.regOne=n.o||null;S.regSel=n.r;S.tabMore=n.m;if(n.w&&wizardNeeded())S.wiz=n.w;ls.set("view",n.v==="coordo"?"coordo":"equipe");
+  navCle=JSON.stringify(n);if(raf){cancelAnimationFrame(raf);raf=0}draw();scrollTo(0,h.y||0)});
 document.addEventListener("visibilitychange",()=>{if(!SCN.on)return;if(document.hidden){clearTimeout(SCN.sleep);scanStopCam()}else if(!SCN.wait&&!SCN.stream)scanCam()});
 async function scanCam(){const g=++SCN.gen,el=scanEl(),v=el.querySelector("video");scanMsg("Ouverture de l'appareil photo…");
   try{
@@ -2482,7 +2510,7 @@ function scanHit(txt){if(!SCN.on||SCN.wait)return;const now=Date.now();
   SCN.last=txt;SCN.seenT=now;const id=prodDeCode(txt);
   if(!id){try{navigator.vibrate&&navigator.vibrate([18,70,18])}catch(e){}scanMsg("Cette étiquette ne correspond à aucun produit de ce CAARUD.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(scanInvite())},3200);scanIdle();return}
   if(SCN.ram&&!ramActs(id).length){scanMsg("Ce produit n'est pas sorti ces "+RAM_J+" derniers jours : rien à ramener.",true);clearTimeout(SCN.msgT);SCN.msgT=setTimeout(()=>{if(SCN.on&&!SCN.wait)scanMsg(SCN_VISE)},3200);scanIdle();return}
-  try{navigator.vibrate&&navigator.vibrate(14)}catch(e){}
+  okCache();try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}
   if(SCN.ram){SCN.el.classList.add("ok");SCN.wait=true;setTimeout(()=>{if(!SCN.on)return;SCN.wait=false;scanClose();ramPick(id)},130);return}
   SCN.wait=true;SCN.n++;clearTimeout(SCN.idle);clearTimeout(SCN.msgT);SCN.el.classList.add("ok");
   setTimeout(()=>{if(!SCN.on)return;SCN.el.classList.add("att");SCN.el.inert=true;S.pickFrom=null;openPick(id);if(!SCN.voir)scanVol();
@@ -2788,6 +2816,14 @@ function livTank(pid,a0,a1){el=$(".toast"),p=S.produits.get(pid);if(!el||!p||!is
   const pc=v=>Math.round(Math.max(4,Math.min(100,(isFinite(v)?Math.max(0,v):0)/90*100)))+"%",j=v=>Math.floor(Math.max(0,v))+"\u00a0j";
   const t=el.querySelector(".tcheck");const tk=document.createElement("span");tk.className="ltk";tk.setAttribute("aria-hidden","true");tk.style.setProperty("--b",pc(a0));tk.style.setProperty("--a",pc(a1));tk.innerHTML="<i></i>";
   if(t)t.replaceWith(tk);else el.prepend(tk);const m=el.querySelector("span:not(.ltk):not(.tcheck)");if(m){const sm=document.createElement("small");sm.textContent=p.nom+" : "+(isFinite(a0)?j(a0)+" → ":"")+j(a1)+" de stock";m.classList.add("ltxt");m.appendChild(sm)}}
+/* C'est noté : une vraie vibration (double, qu'on sent même avec des gants) et une grande carte au milieu, qui ne bloque rien */
+function vibOk(){try{navigator.vibrate&&navigator.vibrate([45,70,70])}catch(e){}}
+let okT=0;function okCache(){clearTimeout(okT);const c=document.getElementById("okc");if(c)c.remove()}
+function okCarte(p,saisi,neg,verbe){okCache();const vu=()=>{const t=document.querySelector('#app [data-act="pick"][data-id="'+CSS.escape(p.id)+'"]');if(!t)return false;const r=t.getBoundingClientRect();return r.top>60&&r.bottom<innerHeight-90};
+  /* hors scanner, la tuile du produit se retourne déjà : la carte n'apparaît que si on ne la voit pas */
+  if(!SCN.on&&vu())return;const c=document.createElement("div");c.id="okc";c.setAttribute("aria-hidden","true");
+  c.innerHTML='<div><span class="okc-b">'+(p.kit?'<span class="badge" style="--cat:var(--brand-2)">'+iconSvg("kit")+'</span>':badge(p))+'<svg class="okc-v" viewBox="0 0 24 24"><circle cx="12" cy="12" r="12"/><path d="M6.5 12.5l3.8 3.8L17.5 8.8"/></svg></span><b>'+esc(verbe||"C'est noté")+'</b><span class="okc-q">'+esc(saisi)+'</span><span class="okc-n">'+esc(p.kit?p.kit.nom:p.nom)+'</span>'+(neg?'<span class="okc-w">Stock négatif</span>':'')+'</div>';
+  document.body.appendChild(c);okT=setTimeout(()=>{c.classList.add("out");okT=setTimeout(okCache,200)},neg?1900:1400)}
 function toast(msg,undo){
   if(S.quiet&&Date.now()-S.quiet<1500&&/^Enregistré/.test(msg))return;
   let el=$(".toast");if(el)el.remove();clearTimeout(toastT);
@@ -2797,7 +2833,7 @@ function toast(msg,undo){
   if(okMsg)el.classList.add("ok");
   el.innerHTML=(okMsg?'<span class="tcheck" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>':'')+'<span>'+esc(msg)+'</span>'+(undo?'<button>Annuler</button>':"");
   document.body.appendChild(el);
-  if(undo)el.querySelector("button").onclick=()=>{el.remove();undo();toast("Annulé")};
+  if(undo)el.querySelector("button").onclick=()=>{el.remove();okCache();undo();toast("Annulé")};
   toastT=setTimeout(()=>{el.classList.add("out");setTimeout(()=>el.remove(),200)},Math.max(undo?6000:4000,String(msg).length*55));
 }
 
@@ -4062,6 +4098,8 @@ function reassorts(st0){const LL=lieux(),P=principal();if(LL.length<2||!P)return
     if(it.length)out.push({l,P,it:ok.sort((a,b)=>a.s.autonomie-b.s.autonomie),vide})}
   return out}
 function reaAlerts(st0){const A=[];for(const R of reassorts(st0)){
+  /* épuisé partout, ou déjà à commander : c'est dit une fois pour tout le CAARUD, on ne le répète pas pour chaque stock */
+  R.vide=R.vide.filter(x=>{const g=st0[x.p.id];return !(g&&(g.stock<=0||g.position<=g.pc))});
   if(R.vide.length)A.push([R.vide.some(x=>x.s.stock<=0||x.s.autonomie<x.s.delai)?"crit":"warn",'<b>'+esc(R.l.nom)+'</b> : '+R.vide.map(x=>'<b>'+esc(x.p.nom)+'</b> ('+(x.s.stock<=0?"épuisé":Math.floor(x.s.autonomie)+"\u00a0j")+')').join(", ")+' bientôt à court, et '+esc(R.P.nom)+' n\'en a plus : il faut une commande.',R.vide.length===1?{a:"alCmd",id:R.vide[0].p.id,l:"Voir la commande"}:{a:"ctab",v:"cmd",l:"Voir les commandes"}]);
   if(!R.it.length)continue;const urg=R.it.some(x=>x.s.stock<=0||x.s.autonomie<x.s.delai),part=R.it.filter(x=>x.q<x.need),top=R.it.slice(0,2).map(x=>'<b>'+esc(x.p.nom)+'</b> ('+(x.s.stock<=0?"épuisé":Math.floor(x.s.autonomie)+" j")+')').join(", ");
   A.push([urg?"crit":"warn",'<b>Réassort à faire : '+esc(R.l.nom)+'</b>. '+R.it.length+' produit'+(R.it.length>1?'s':'')+' à monter depuis '+esc(R.P.nom)+' : '+top+(R.it.length>2?'…':'')+'.'+(part.length?' <span class="reap">Réassort partiel pour '+part.length+' produit'+(part.length>1?'s':'')+' : '+esc(R.P.nom)+' n\'en a pas assez, la commande au fournisseur complétera.</span>':''),{a:"reaPrep",id:R.l.id,l:"Préparer le réassort"}])}return A}
@@ -4329,7 +4367,7 @@ function asaText(){const y=asaYear(),c=cfg(),rep=(c.asaRep||{})[y]||{},prev=(c.a
 const wkNow=()=>Math.floor((Date.now()/DAY+3)/7);
 function alKey(k,t,x){const b=(String(t).match(/<b>([^<]*)<\/b>/)||[])[1]||String(t).replace(/<[^>]+>/g,"").slice(0,48);return (x&&x.a||k)+"|"+b}
 function alBox([k,t,x],key,fait){const fort=k==="crit"&&/épuisé|rupture|plus de stock|à recompter/i.test(String(t).replace(/<[^>]+>/g,""));return '<div class="alert '+k+(fort?' fort':'')+(fait?' fait':'')+'">'+(key?'<button class="afait" role="checkbox" aria-checked="'+(!!fait)+'" data-act="alFait" data-v="'+esc(key)+'" aria-label="'+(fait?"Remettre dans la liste : ":"C\'est fait : ")+esc(String(t).replace(/<[^>]+>/g,"").slice(0,80))+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button>':'')+'<span>'+(k==="crit"||k==="warn"?'<span class="astat '+k+'">'+(k==="crit"?"Urgent":"À surveiller")+' : </span>':'')+t+'</span>'+(x&&!fait?'<button class="btn small" data-act="'+esc(x.a)+'"'+(x.id?' data-id="'+esc(x.id)+'"':'')+(x.v?' data-v="'+esc(x.v)+'"':'')+'>'+esc(x.l)+'</button>':'')+'</div>'}
-function aFaire(al,st){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W),done=L.filter(o=>F[o.key]===W);
+function aFaire(al,st){const F=cfg().faits||{},W=wkNow(),L=al.map(a=>({a,key:alKey(...a)})),todo=L.filter(o=>F[o.key]!==W).sort((x,y)=>(x.a[0]!=="crit")-(y.a[0]!=="crit")),done=L.filter(o=>F[o.key]===W);
   aFaire.noms=new Set(todo.map(o=>(String(o.a[1]).match(/<b>([^<]*)<\/b>/)||[])[1]).filter(Boolean));
   if(!L.length)return invDejaFait()?'<div class="alerts"><div class="alert info">Rien à faire : tout est au-dessus du point de commande.</div></div>':'';
   const mob=(window.innerWidth||0)<900,lim=mob&&todo.length>3&&!S.alAll?3:todo.length;
@@ -4782,7 +4820,7 @@ function tabReg(st){
 /* Réglages : chaque bloc se replie sous son titre ; ce qui est ouvert est retenu sur cet appareil */
 /* les rubriques, rangées sous quelques titres (les rubriques et leurs ancres ne changent pas) */
 const REG_GRP=[["L'équipe et les accès",["Inviter l'équipe","Accès et appareils","Accès responsable stock"]],["Le stock et le matériel",["Stocks et organisation","Activités","Catégories de matériel","Matériel","Kits maison","Étiquettes QR","Passages et matériel récupéré"]],["Les commandes et les alertes",["Fournisseurs","Budget annuel","Saisonnalité","Alertes par e-mail","Associations partenaires"]],["Fonctions en plus",["Fonctions en plus"]],["Avancé",["Calcul des stocks","Reprendre un historique","Partager et tester","Sauvegarde et remise à zéro"]],["Outils",["Documents et outils"]]];
-const REG_DESC={"Inviter l'équipe":"Le lien et l'affiche QR code pour le local","Accès et appareils":"Responsables stock, appareils, retirer un accès","Accès responsable stock":"Un code pour les appareils partagés","Stocks et organisation":"Le stock central et les stocks intermédiaires","Activités":"Ce que l'équipe choisit à l'étape « Où ? »","Catégories de matériel":"Couleurs, icônes et noms des catégories","Matériel":"Les produits, leurs cartons et leurs prix","Kits maison":"Les kits montés par l'équipe","Étiquettes QR":"Un QR code par produit, à scanner","Passages et matériel récupéré":"Compter les passages, et leur détail","Fournisseurs":"Délais, e-mails et rythme des commandes","Budget annuel":"Le budget matériel de l'année","Saisonnalité":"Les périodes de hausse ou de baisse","Alertes par e-mail":"Un mail quand une rupture approche","Associations partenaires":"Prêter ou donner du matériel","Calcul des stocks":"La réserve de sécurité, en direct","Reprendre un historique":"Importer les sorties passées","Partager et tester":"Modèle, catalogue, données d'exemple","Sauvegarde et remise à zéro":"Télécharger, restaurer, effacer"};
+const REG_DESC={"Inviter l'équipe":"Le lien et l'affiche QR code pour le local","Accès et appareils":"Responsables stock, appareils, retirer un accès","Accès responsable stock":"Un code pour les appareils partagés","Stocks et organisation":"Le stock central et les stocks intermédiaires","Activités":"Ce que l'équipe choisit à l'étape 1","Catégories de matériel":"Couleurs, icônes et noms des catégories","Matériel":"Les produits, leurs cartons et leurs prix","Kits maison":"Les kits montés par l'équipe","Étiquettes QR":"Un QR code par produit, à scanner","Passages et matériel récupéré":"Compter les passages, et leur détail","Fournisseurs":"Délais, e-mails et rythme des commandes","Budget annuel":"Le budget matériel de l'année","Saisonnalité":"Les périodes de hausse ou de baisse","Alertes par e-mail":"Un mail quand une rupture approche","Associations partenaires":"Prêter ou donner du matériel","Calcul des stocks":"La réserve de sécurité, en direct","Reprendre un historique":"Importer les sorties passées","Partager et tester":"Modèle, catalogue, données d'exemple","Sauvegarde et remise à zéro":"Télécharger, restaurer, effacer"};
 const regKey=el=>{const h=el.querySelector(":scope > h2, :scope > summary h2");return h?h.firstChild.textContent.trim():null};
 const regG=k=>/^À compléter/.test(k)?-1:(g=>g<0?REG_GRP.length-1:g)(REG_GRP.findIndex(([,ks])=>ks.includes(k)));
 function regOrder(t,titres){const P=[...t.content.children].filter(el=>el.classList&&el.classList.contains("panel")&&regKey(el)!=null);if(!P.length)return;
