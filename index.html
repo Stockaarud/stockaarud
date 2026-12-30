@@ -1304,6 +1304,14 @@ h2:has(>.acn){font-size:1.0625rem}
 .tk-e{font-size:.75rem}.tk-man .tk-e{color:var(--fg)}
 .cptp>.note{margin-block:6px}
 @media (min-width:900px){.cmdb,.cptp .btn.big{width:auto!important;flex:none!important;align-self:flex-start;justify-self:start;padding-inline:28px}.regnav button{min-height:40px;flex:none}}
+
+/* v89 : Prévision, la réponse d'abord */
+#pvGrp .pvbil{margin:0;padding:0;background:none;gap:4px}.pvrep{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font:800 1.75rem/1.2 var(--display)}.pvrep span{font:700 1.125rem var(--body);color:var(--muted)}
+#pvGrp>.gag{padding:4px 0}#pvGrp>.pvl0{margin-top:10px}#pvGrp>.gag .gagh span{flex:none}#pvGrp .gag .gag{padding:2px 0}
+.pvhyp{font-weight:500;min-width:0}#pvGrp .pvch{color:var(--accent);font-weight:700}.pvadj2[open] .pvch{display:none}.pvadj2[open]{padding-bottom:14px!important}
+.pvadj2 .pvh{margin:0}.pvsuite .icsrow{margin:10px 0}
+#pvGrp .gagh b{display:grid;grid-template-columns:1em minmax(0,1fr)}#pvGrp .gagh b::before{width:.7em;height:1.3em;line-height:1.3;text-align:center;transform:none;justify-self:start}#pvGrp .gag[open]>.gagh b::before{transform:rotate(90deg)}#pvGrp .gdet{margin-bottom:12px}
+#pvList .pvl2,#pvList>.why{clear:both}#pvList .pbtn{margin-top:4px}
 </style>
 </head>
 <body>
@@ -5266,18 +5274,19 @@ function tabPrev(st){
   const seg='<div class="seg" role="group">'+[["actuel","Ces 3 mois"],["an","L\'an dernier"],["pct","Autre ± %"]].map(([v,l])=>'<button data-act="pv-scen" data-v="'+esc(v)+'" aria-pressed="'+(S.prev.scen===v)+'"'+(v==="an"&&maxHist<300?' disabled title="Il faut environ un an d\'historique"':'')+'>'+l+'</button>').join("")+'</div>';
   const scLab=S.prev.scen==="actuel"?"Ces 3 mois":S.prev.scen==="an"?"L'an dernier":(S.prev.pct>0?"+":"")+S.prev.pct+" %",unLab=S.unit==="boite"?"en boîtes":S.unit==="carton"?"en cartons":"en unités";
   const scTxt=S.prev.scen==="actuel"?"Si la consommation reste celle des 3 derniers mois":S.prev.scen==="an"?"Si la consommation suit celle de l'an dernier":"Si la consommation "+(S.prev.pct>=0?"augmente de "+S.prev.pct:"baisse de "+(-S.prev.pct))+" %";
-  let h='<details class="pvadj"'+dk("pvadj")+'><summary><span class="pvsum"><b>'+esc(scTxt)+'</b>'+(cfg().saisons&&cfg().saisons.length&&S.prev.scen!=="an"?", saisons comprises":"")+' · '+esc(unLab)+'</span><span class="pvch">Changer</span></summary><div class="ctrls pvh"><span class="pvl">Hypothèse de consommation</span><span>'+seg+'</span>'+(S.prev.scen==="pct"?'<span class="row" style="flex-wrap:nowrap;gap:8px;min-width:220px;flex:1"><input type="range" id="pvPct" min="-50" max="100" step="5" value="'+esc(S.prev.pct)+'" style="flex:1;min-height:auto;padding:0;border:0" aria-label="Variation de la consommation"><b id="pvPctV" style="min-width:56px;text-align:right">'+(S.prev.pct>0?"+":"")+S.prev.pct+' %</b></span>':'')+'<span class="pvl">Compter en</span>'+unitToggle()+'</div></details>';
+  let h='';const hyp={txt:(S.prev.scen==="actuel"?"au rythme des 3 derniers mois":S.prev.scen==="an"?"au rythme de l'an dernier":"avec une consommation "+(S.prev.pct>=0?"en hausse de "+S.prev.pct:"en baisse de "+(-S.prev.pct))+"\u00a0%")+(cfg().saisons&&cfg().saisons.length&&S.prev.scen!=="an"?", saisons comprises":"")+(S.unit==="unite"?"":", "+unLab),
+   ctl:'<div class="label">Consommation</div><div class="ctrls pvh"><span>'+seg+'</span>'+(S.prev.scen==="pct"?'<span class="row" style="flex-wrap:nowrap;gap:8px;min-width:220px;flex:1"><input type="range" id="pvPct" min="-50" max="100" step="5" value="'+esc(S.prev.pct)+'" style="flex:1;min-height:auto;padding:0;border:0" aria-label="Variation de la consommation"><b id="pvPctV" style="min-width:56px;text-align:right">'+(S.prev.pct>0?"+":"")+S.prev.pct+' %</b></span>':'')+'</div><div class="label">Compter en</div>'+unitToggle()};
   if(S.prev.scen==="an"&&maxHist<300)h+='<div class="banner warn">Le scénario « comme l\'an dernier » demande environ un an d\'historique.</div>';
   const sc=S.prev.scen==="actuel"?"si la consommation reste celle des 3 derniers mois":S.prev.scen==="an"?"si la consommation suit celle de l'an dernier aux mêmes dates":"si la consommation "+(S.prev.pct>=0?"augmente de "+S.prev.pct:"baisse de "+(-S.prev.pct))+" %";
   const nOrd=sum(sims.map(x=>x.orders.length)),cost=sum(sims.map(x=>x.cost)),nRupt=sims.filter(x=>x.rupt!=null).length;
 
-  h+=groupPanel(ps,st);
+  h+=groupPanel(ps,st,hyp);
   if(0)h+='<div class="kpis"><div class="kpi"><div class="v">'+nOrd+'</div><div class="k">commande'+(nOrd>1?"s":"")+' à passer sur les 3 prochains mois, tous produits</div></div><div class="kpi"><div class="v">'+(cost>0?eur(cost):"—")+'</div><div class="k">coût estimé sur 3 mois'+(cost>0?"":" (prix à saisir)")+'</div></div><div class="kpi"><div class="v" style="color:'+(nRupt?"var(--crit)":"inherit")+'">'+nRupt+'</div><div class="k">rupture'+(nRupt>1?"s":"")+' possible'+(nRupt>1?"s":"")+'</div></div></div>';
   // graphique produit
   const ord=sim.orders[0];
   const msg=sim.B.base<=0&&S.prev.scen!=="an"?"Pas de sorties récentes : rien à prévoir pour ce produit.":(sim.rupt!=null?(sim.rupt===0?"Stock déjà insuffisant : rupture possible dès aujourd'hui.":"Rupture possible vers le "+fmtDay(sim.rupt).replace(/\.$/,"")+" (dans "+sim.rupt+" jour"+(sim.rupt>1?"s":"")+")."):(ord?(ord.d===0?"À commander dès aujourd'hui":"Prochaine commande vers le "+fmtDay(ord.d).replace(/\.$/,""))+" : "+fmtQ(sim.p,ord.q)+".":"Aucune commande nécessaire sur 3 mois."));
   const pvC=(window.innerWidth||0)<900&&!S.openD["pv-chart"];
-  h+='<div class="panel pvfold'+(pvC?' closed':'')+'" id="pvChart" style="margin-top:14px">'+((window.innerWidth||0)<900?'<button class="pvfh" data-act="pvFold" aria-expanded="'+!pvC+'"><span><b>Stock prévu, produit par produit</b><small>La courbe d\'un produit et « et si je commande… »</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':'')+'<div class="row" style="justify-content:space-between">'+((window.innerWidth||0)<900?'':'<h2>Stock prévu</h2>')+'<select id="pvProd" aria-label="Produit" style="width:auto;max-width:100%">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sim.p.id?" selected":"")+'>'+esc(p.nom)+'</option>').join("")+'</select></div>'
+  h+='<div class="panel pvfold'+(pvC?' closed':'')+'" id="pvChart" style="margin-top:14px">'+((window.innerWidth||0)<900?'<button class="pvfh" data-act="pvFold" aria-expanded="'+!pvC+'"><span><b>La courbe d\'un produit</b><small>Et si je commande plus, ou plus tard ?</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>':'')+'<div class="row" style="justify-content:space-between">'+((window.innerWidth||0)<900?'':'<h2>Stock prévu</h2>')+'<select id="pvProd" aria-label="Produit" style="width:auto;max-width:100%">'+ps.map(p=>'<option value="'+esc(p.id)+'"'+(p.id===sim.p.id?" selected":"")+'>'+esc(p.nom)+'</option>').join("")+'</select></div>'
    +'<p style="margin:8px 0 0;font-weight:600;color:'+(sim.rupt!=null?"var(--crit)":"var(--fg)")+'">'+esc(msg)+'</p>'
    +(dispDiv(sim.p)[0]===1&&S.unit!=="unite"?'<p class="note">Ce produit n\'a pas de contenance de carton ou de boîte : il s\'affiche en unités. Tu peux la renseigner dans Réglages › Matériel.</p>':'<p class="note">Quantités en '+(dispDiv(sim.p)[1]==="unite"?"unités":(dispDiv(sim.p)[1]==="carton"?"cartons de ":"boîtes de ")+dispDiv(sim.p)[0])+'.</p>')
    +(sim.B.histDays<60?'<p class="note">Moins de deux mois d\'historique pour ce produit : prévision indicative.</p>':'')
@@ -5287,7 +5296,7 @@ function tabPrev(st){
   // tableau récapitulatif
   const rows=[...sims].sort((a,b)=>(a.rupt??999)-(b.rupt??999)||(a.orders[0]?a.orders[0].d:999)-(b.orders[0]?b.orders[0].d:999));
   const nxt=x=>x.orders[0]?(x.orders[0].d===0?"à commander aujourd'hui":"à commander le "+fmtDay(x.orders[0].d).replace(/\.$/,"")):"rien à commander";
-  h+='<div class="panel" id="pvList" style="margin-top:14px"><h2>Produit par produit</h2><div class="pvl2">'
+  const plC=!S.openD["pv-list"];h+='<div class="panel pvfold'+(plC?' closed':'')+'" id="pvList" style="margin-top:14px"><button class="pvfh" data-act="pvFold" data-v="pv-list" aria-expanded="'+!plC+'"><span><b>Tous les produits</b><small>La prochaine commande de chacun</small></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button><div class="pvl2">'
    +(()=>{const urg=x=>x.rupt!=null||(x.orders[0]&&x.orders[0].d<=14)||x.p.id===sim.p.id,nU=Math.max(5,rows.filter(urg).length),card=x=>{const on=x.p.id===sim.p.id,idle=x.B.base<=0&&S.prev.scen!=="an";return '<button class="pvc'+(on?' on':'')+'" data-act="pv-prod" data-id="'+esc(x.p.id)+'"'+(on?' aria-current="true"':'')+'><span class="pvcn"><b>'+esc(x.p.nom)+'</b><small>'+(idle?"pas de sorties récentes":esc(nxt(x))+(x.orders.length>1?" · "+x.orders.length+" commandes sur 3 mois":""))+'</small></span>'+(x.rupt!=null?'<span class="pill crit">'+rDans(x.rupt)+'</span>':'<span class="pill good">ok</span>')+'</button>'},top=rows.filter((x,i)=>i<nU||x.p.id===sim.p.id),rest=rows.filter(x=>!top.includes(x));
      return top.map(card).join("")+(rest.length?'<details class="pvmore"><summary>Voir les '+rest.length+' autres produits, sans urgence</summary><div class="pvl2">'+rest.map(card).join("")+'</div></details>':'')})()
    +'</div><details class="why" style="margin-top:10px"><summary>Toutes les colonnes</summary><div class="tw"><table class="resp"><thead><tr><th>Produit</th><th class="n">Sorties prévues (3 mois)</th><th class="n">Commandes à passer (3 mois)</th><th class="n">Prochaine commande</th><th class="n">Total à commander (3 mois)</th><th class="n">Coût (3 mois)</th><th class="n">Rupture</th></tr></thead><tbody>'
@@ -5297,7 +5306,7 @@ function tabPrev(st){
 }
 /* Frise des 3 mois : vert = stock suffisant, orange = sous la sécurité, rouge = rupture, repères jaunes = commandes */
 /* Un seul graphique : combien de produits sont sous la sécurité ou en rupture, jour par jour, et combien de commandes à passer chaque semaine */
-function groupPanel(ps,st){
+function groupPanel(ps,st,hyp){
   const c=cfg(),pd=Math.round(num(c.periode,14));const G=S.prev.grp||(S.prev.grp=(()=>{const t=cmdProchaine(),t0=new Date();t0.setHours(0,0,0,0);
     return t?{d:Math.max(0,Math.min(84,Math.round((t-t0.getTime())/DAY))),per:c.cmdPlan.per>=21?28:14}:{d:0,per:pd>=21?28:14}})());
   const D=G.d,P=G.per,rev=new Set();for(let d=D;d<H_PREV;d+=P)rev.add(d);
@@ -5310,14 +5319,17 @@ function groupPanel(ps,st){
   const days=[...rev].sort((a,b)=>a-b),fd=d=>fmtDay(d).replace(/\.$/,"");
   const nR=act.filter(x=>x.rupt!=null),cost=sum(act.map(x=>x.cost));
   const opts=[[0,"Aujourd'hui"],[7,"Dans 1 sem."],[14,"Dans 2 sem."],[21,"Dans 3 sem."],[28,"Dans 4 sem."]];
-  let h='<div class="panel" id="pvGrp" style="margin-top:14px"><h2>Si je groupe mes commandes</h2><p class="note">Tous les produits commandés le même jour.</p>'
-   +'<div class="label">Prochaine commande</div><div class="chips chips-row">'+opts.map(([d,l])=>'<button class="chip" data-act="pvG" data-v="'+d+'" aria-pressed="'+(D===d)+'">'+l+'</button>').join("")+'</div>'
-   +'<div class="label">Puis</div><div class="seg" role="group">'+[[14,"Toutes les 2 semaines"],[28,"Tous les mois"]].map(([v,l])=>'<button data-act="pvGP" data-v="'+v+'" aria-pressed="'+(P===v)+'">'+l+'</button>').join("")+'</div>'
-   +(()=>{const pl=c.cmdPlan,t0=new Date();t0.setHours(0,0,0,0);const same=pl&&pl.per===P&&Math.round((cmdProchaine()-t0.getTime())/DAY)===D;
-     return '<div class="row icsrow"><button class="btn small" data-act="pvIcs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.2em"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Ajouter à mon agenda</button><span class="note">'+(same?'C\'est ton rythme enregistré. ':'')+'Un rappel la veille de chaque commande, '+(P===14?'toutes les 2 semaines':'toutes les 4 semaines')+', à partir du '+esc(fmtDate(t0.getTime()+D*DAY).replace(/\.$/,""))+'.</span></div>'})();
-  const nCmd=days.filter(d=>act.some(x=>x.orders.some(o=>o.d===d))).length;
-  h+='<div class="pvbil" aria-live="polite"><p>En groupant, <b>'+nCmd+' commande'+(nCmd>1?'s':'')+'</b> sur 3 mois'+(cost?', pour environ <b>'+eur(Math.round(cost/10)*10)+'</b>':' (prix à saisir pour le coût)')+'.</p>'
-   +(nR.length?'<p class="crit"><b>'+nR.length+' rupture'+(nR.length>1?'s':'')+' possible'+(nR.length>1?'s':'')+'</b> : '+nR.slice(0,3).map(x=>esc(x.p.nom)+' ('+(x.rupt===0?"dès aujourd'hui":"dans "+x.rupt+" j")+')').join(", ")+(nR.length>3?'…':'')+'. <button type="button" class="link" data-act="pvRow" data-id="'+esc(nR[0].p.id)+'" data-v="'+Math.floor(Math.max(0,nR[0].rupt)/7)+'">Voir le détail</button></p>':'<p class="ok"><b>Aucune rupture</b> prévue sur 3 mois.</p>')+'</div>';
+  const cmd=days.map(d=>{const it=act.map(x=>({x,o:x.orders.find(o=>o.d===d)})).filter(y=>y.o);return {d,it,c:sum(it.map(y=>y.o.q*num(y.x.p.prix)))}}),
+    liste=(q,i)=>{const rb=i===0&&q.d>0?act.filter(x=>x.rupt!=null&&x.rupt<q.d):[];return (rb.length?'<div>'+rb.map(x=>'<span class="gpill r">Rupture avant : '+esc(x.p.nom)+'</span>').join("")+'</div>':'')+(q.it.length?'<ul class="gli">'+q.it.map(y=>'<li><span>'+nomU(y.x.p.nom)+'</span><b>'+esc(fmtQ(y.x.p,y.o.q))+'</b></li>').join("")+'</ul>':'<span class="note">Rien à commander</span>')},
+    nbP=n=>n+' produit'+(n>1?'s':''),c0=cmd[0],nCmd=cmd.filter(q=>q.it.length).length;
+  let h='<div class="panel" id="pvGrp" style="margin-top:14px"><div class="pvbil" aria-live="polite"><h2>'+(D===0?"Si je commande tout aujourd'hui":"Si j'attends le "+esc(fd(D)))+'</h2><p class="pvrep">'+(c0.it.length?'<b>'+nbP(c0.it.length)+'</b>'+(c0.c?'<span>'+eur(c0.c)+'</span>':''):'<b>Rien</b>')+'</p>'
+   +(nR.length?'<p class="crit"><b>'+nR.length+' rupture'+(nR.length>1?'s':'')+' possible'+(nR.length>1?'s':'')+'</b> : '+nR.slice(0,3).map(x=>nomU(x.p.nom)+' ('+(x.rupt===0?"dès aujourd'hui":"dans "+x.rupt+" j")+')').join(", ")+(nR.length>3?'…':'.')+' <button type="button" class="link" data-act="pvRow" data-id="'+esc(nR[0].p.id)+'" data-v="'+Math.floor(Math.max(0,nR[0].rupt)/7)+'">Voir le détail</button></p>':'<p class="ok"><b>Aucune rupture</b> prévue sur 3 mois.</p>')+'</div>'
+   +(c0.it.length||(D>0&&nR.length)?'<details class="gag pvl0"'+dk("pv-cmd0")+'><summary class="gagh"><b>Voir la liste</b></summary>'+liste(c0,0)+'<p class="note">La liste peut être plus longue que dans Commandes : tout part le même jour, donc elle compte aussi ce qui manquerait avant la commande suivante.</p></details>':'')
+   +'<details class="gag pvadj2"'+dk("pvadj")+'><summary class="gagh"><b class="pvhyp">'+(P===14?"Toutes les 2 semaines":"Tous les mois")+', '+esc(hyp.txt)+'</b><span class="pvch">Changer</span></summary>'
+   +'<div class="label">Prochaine commande</div><div class="chips">'+opts.map(([d,l])=>'<button class="chip" data-act="pvG" data-v="'+d+'" aria-pressed="'+(D===d)+'">'+l+'</button>').join("")+'</div>'
+   +'<div class="label">Puis</div><div class="seg" role="group">'+[[14,"Toutes les 2 semaines"],[28,"Tous les mois"]].map(([v,l])=>'<button data-act="pvGP" data-v="'+v+'" aria-pressed="'+(P===v)+'">'+l+'</button>').join("")+'</div>'+hyp.ctl+'</details>';
+  const ics=(()=>{const pl=c.cmdPlan,t0=new Date();t0.setHours(0,0,0,0);const same=pl&&pl.per===P&&Math.round((cmdProchaine()-t0.getTime())/DAY)===D;
+     return '<div class="row icsrow"><button class="btn small" data-act="pvIcs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1.1em;height:1.1em;margin-right:6px;vertical-align:-0.2em"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v4M10 15h4"/></svg>Ajouter à mon agenda</button><span class="note">'+(same?'C\'est ton rythme enregistré. ':'')+'Un rappel la veille de chaque commande.</span></div>'})();
   let g='<div class="gg"><span></span>';
   for(let w=0;w<13;w++)g+='<span class="ggm">'+(w%2===0?'S'+isoWeek(dayDate(w*7)):'')+'</span>';
   g+='<span class="ggl">Commandes</span>';for(let w=0;w<13;w++)g+='<span class="ggo">'+(days.some(d=>Math.floor(d/7)===w)?'<i></i>':'')+'</span>';
@@ -5335,9 +5347,8 @@ function groupPanel(ps,st){
   h+='<div class="label" style="margin-top:16px">Le stock, semaine par semaine</div>'
    +'<div class="legend tll"><span><i class="tlg"></i>Stock suffisant</span><span><i class="tlo2"></i>Sous la sécurité</span><span><i class="tlr2"></i>Rupture</span><span><i class="tlc"></i>Commande groupée</span></div>'+g+det
    +(idle?'<p class="note">'+idle+' produit'+(idle>1?'s':'')+' sans sortie récente, non affiché'+(idle>1?'s':'')+'.</p>':'');
-  const ag=days.map((d,i)=>{const it=act.map(x=>({x,o:x.orders.find(o=>o.d===d)})).filter(y=>y.o),c2=sum(it.map(y=>y.o.q*num(y.x.p.prix))),rb=i===0&&d>0?act.filter(x=>x.rupt!=null&&x.rupt<d):[];
-    return '<details class="gag"'+(i===0?' open':'')+'><summary class="gagh"><b>Commande '+(d===0?"d'aujourd'hui":"du "+esc(fd(d)))+'</b><span>'+(it.length?it.length+' produit'+(it.length>1?'s':''):'rien')+(c2?' · '+eur(c2):'')+'</span></summary>'+(rb.length?'<div>'+rb.map(x=>'<span class="gpill r">Rupture avant : '+esc(x.p.nom)+'</span>').join("")+'</div>':'')+(it.length?'<ul class="gli">'+it.map(y=>'<li><span>'+esc(y.x.p.nom)+'</span><b>'+esc(fmtQ(y.x.p,y.o.q))+'</b></li>').join("")+'</ul>':'<span class="note">Rien à commander</span>')+'</details>'});
-  h+='<div class="label" style="margin-top:16px">Ce qu\'il faudra commander</div>'+ag.join("");
+  h+='<details class="gag pvsuite"'+dk("pv-suite")+'><summary class="gagh"><b>Sur 3 mois : '+nCmd+' commande'+(nCmd>1?'s':'')+'</b><span>'+(cost?'≈ '+eur(Math.round(cost/10)*10):'prix à saisir')+'</span></summary>'
+   +cmd.map((q,i)=>'<details class="gag"><summary class="gagh"><b>'+(q.d===0?"Aujourd'hui":"Le "+esc(fd(q.d)))+'</b><span>'+(q.it.length?nbP(q.it.length):'rien')+(q.c?' · '+eur(q.c):'')+'</span></summary>'+liste(q,i)+'</details>').join("")+ics+'</details>';
   return h+'</div>'}
 function aggChart(rows){const N=H_PREV,act=rows.filter(x=>!(x.B.base<=0&&S.prev.scen!=="an")),n=Math.max(1,act.length);
   const o=new Array(N).fill(0),r=new Array(N).fill(0);
@@ -5995,7 +6006,7 @@ document.addEventListener("click",async e=>{
   case "pv-reset":S.prev.ov=null;render();break;
   case "pv-prod":{const go=()=>{S.prev.prod=id;S.prev.ov=null;S.openD["pv-chart"]=true;render(true)};const c0=document.getElementById("pvChart");if(c0)c0.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
     if(vtOk()&&c0){const R=document.documentElement;setTimeout(()=>{const w=document.getElementById("pvWrap");if(w)w.style.viewTransitionName="pv-c";R.dataset.vt="pv";try{const t=document.startViewTransition(()=>{go();const w2=document.getElementById("pvWrap");if(w2)w2.style.viewTransitionName="pv-c"});t.finished.finally(()=>{delete R.dataset.vt;const w3=document.getElementById("pvWrap");if(w3)w3.style.viewTransitionName=""})}catch(e){delete R.dataset.vt;go()}},280)}else go();break}
-  case "pvFold":S.openD["pv-chart"]=!S.openD["pv-chart"];render();break;
+  case "pvFold":{const k=b.dataset.v||"pv-chart";S.openD[k]=!S.openD[k];render();break}
   case "pvG":S.prev.grp.d=+b.dataset.v;S.prev.cell=null;S.prev.vague=1;render();break;
   case "pvGP":S.prev.grp.per=+b.dataset.v;S.prev.cell=null;S.prev.vague=1;render();break;
   case "pvTous":S.prev.tous=!S.prev.tous;render();break;
