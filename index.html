@@ -1334,6 +1334,17 @@ h2:has(>.acn){font-size:1.0625rem}
   .prop.c .ph{display:contents}.prop.c .ph>.badge{grid-row:1;align-self:start}.prop.c .ph>.an{grid-column:2;grid-row:1}.prop.c .ph>.cqin{grid-column:3;grid-row:1/span 2}
   .prop.c>.why{grid-column:2;grid-row:2;margin:0}.prop.c>.why[open]{grid-column:1/-1;grid-row:3;padding-bottom:10px}
 }
+
+/* v91 : Statistiques allégées */
+.svsel{margin:10px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}.svsel>summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 14px;cursor:pointer;list-style:none}.svsel>summary::-webkit-details-marker,.svtab>summary::-webkit-details-marker{display:none}
+.svsel>summary b{flex:1;min-width:0;font-weight:800}.svsel .fch{color:var(--muted);font-size:.8125rem;flex:none}
+.svsel>summary::after,.svtab>summary::after{content:"";flex:none;width:8px;height:8px;margin:0 4px 4px 2px;border:solid currentColor;border-width:0 2.2px 2.2px 0;transform:rotate(45deg);transition:transform .2s}.svsel[open]>summary::after,.svtab[open]>summary::after{transform:translateY(4px) rotate(225deg)}
+.svlist{border-top:1px solid var(--line)}.svlist button{display:flex;flex-direction:column;width:100%;min-height:52px;justify-content:center;padding:7px 14px;text-align:left;background:none;border:0;border-top:1px solid var(--line);font:inherit;color:inherit;cursor:pointer}.svlist button:first-child{border-top:0}.svlist small{color:var(--muted);font-size:.8125rem}.svlist button[aria-pressed="true"]{background:var(--accent-soft)}.svlist b{font-weight:700}
+.svtab{border-top:1px solid var(--line);margin-top:12px;clear:both}.svtab>summary{display:flex;align-items:center;gap:10px;min-height:46px;cursor:pointer;list-style:none;font-weight:700;font-size:.9375rem}.svtab>summary small{margin-left:auto;color:var(--muted);font-weight:500;font-size:.8125rem}.svtab>summary:not(:has(small))::after{margin-left:auto}
+.svtab+.note{border-top:1px solid var(--line);padding-top:10px}
+.lgm{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 0;font-size:.8125rem}.lgm span{display:inline-flex;align-items:center;gap:6px}.lgm i{width:11px;height:11px;border-radius:3px;flex:none}.stall{margin-top:10px}
+.rkb .badge{width:34px;height:34px;border-width:1.5px;border-radius:9px}.rkb .badge svg{width:24px;height:24px}.rkb button{grid-template-columns:auto minmax(0,1.3fr) minmax(0,2fr) auto;padding-inline:0}
+@media (max-width:600px){.rkb button{grid-template-columns:auto minmax(0,1fr) auto;column-gap:10px;row-gap:3px}.rkb .badge{grid-row:1/span 2;grid-column:1}.rkb .nm{grid-column:2/-1}.rkb .tr{grid-column:2}}
 </style>
 </head>
 <body>
@@ -1728,7 +1739,6 @@ function svPassages(){const {a,b}=periodeSV(),f=S.pcAct||"",A=activitesActives()
   const nF=F.length?sum(R.filter(r=>!r.old&&fOk(r)).map(r=>r.w)):tot;
   h+='<div class="kpis" style="margin-top:12px"><div class="kpi"><div class="v">'+kIco("pers")+pcN(nF)+'</div><div class="k">'+(F.length?'passages : '+F.map(([d,v])=>esc(d.nom.toLowerCase())+' « '+esc(v)+' »').join(" et "):'passages comptés')+'</div></div></div>';
   if(F.length)h+='<div class="pcfil"><span>Croisement :</span>'+F.map(([d,v])=>'<button class="chip" data-act="pcSel" data-id="'+esc(d.id)+'" data-v="'+esc(v)+'" aria-pressed="true">'+esc(d.nom)+' : '+esc(v)+' ✕</button>').join("")+'</div>';
-  else if(D.length>1)h+='<p class="note" style="margin-top:8px">Pour croiser, touche une part : par exemple <b>Noailles</b> dans Quartier, et les autres camemberts ne comptent plus que les passages de Noailles. Tu peux en toucher plusieurs (Noailles puis Femme).</p>';
   {const t1=Math.min(...P.map(p=>p.t)),d1=new Date(t1).setHours(0,0,0,0),B0=pcBuckets(a,b),B1=B0.filter(x=>x.a>=d1&&x.b<=Date.now()),B=B1.length>=2?B1:B0.filter(x=>x.b>t1),inB=(t,x)=>t>=x.a&&t<x.b;
    const tv=B.map(x=>F.length?sum(R.filter(r=>!r.old&&fOk(r)&&inB(r.t,x)).map(r=>r.w)):sum(P.filter(p=>inB(p.t,x)).map(p=>num(p.qte,0))));
    const tvM=F.length?tv.map(v=>v>0&&v<PCMIN?null:v):tv,msk=tvM.some((v,i)=>v===null&&tv[i]>0);
@@ -1737,7 +1747,7 @@ function svPassages(){const {a,b}=periodeSV(),f=S.pcAct||"",A=activitesActives()
    if(last){const [d,v]=last,others=F.filter(([x])=>x.id!==d.id),inA=r=>!d.acts.length||d.acts.includes(r.a);
      const pv=[],sub=[];for(const x of B){const RR=R.filter(r=>!r.old&&inA(r)&&inB(r.t,x)&&others.every(([dd,vv])=>r.v[dd.id]===vv)&&r.v[d.id]!=null),den=sum(RR.map(r=>r.w)),nu=sum(RR.filter(r=>r.v[d.id]===v).map(r=>r.w));const okp=den>=PCMIN&&(nu===0||nu>=PCMIN);pv.push(okp?nu/den*100:null);sub.push(okp?nu+" sur "+den:null)}
      h+='<div class="pcard"><h3>Part de « '+esc(v)+' »'+(others.length?' parmi '+others.map(([x,vv])=>esc(vv)).join(", "):'')+'</h3><p class="note" style="margin:0">Parmi les passages où '+esc(d.nom.toLowerCase())+' est renseigné. Les périodes avec moins de 5 réponses, ou moins de 5 « '+esc(v)+' », sont laissées vides.</p>'+pcLine(B,pv,{pct:true,sub,lab:"Part de "+v})+'</div>'}
-   else if(D.length)h+='<p class="note" style="margin-top:8px">Touche une part (par exemple <b>Femme</b>) pour voir aussi l\'évolution de sa part au fil des semaines.</p>'}
+   }
   /* 2. Comparaison avec l'an dernier */
   {const t1=Math.min(...P.map(p=>p.t)),d1=new Date(t1).setHours(0,0,0,0),B0=pcBuckets(a,b),B1=B0.filter(x=>x.a>=d1&&x.b<=Date.now()),B=B1.length>=2?B1:B0.filter(x=>x.b>t1),Y1=num(S.svp||"3",3)>=12?365.25*DAY:364*DAY;
    const PP=passagesEff().filter(x=>num(x.qte,0)>0&&(!f||x.activite===f)),RP=F.length?passRecs(PP.filter(x=>x.t>=a-Y1&&x.t<b-Y1)):null;
@@ -1768,7 +1778,7 @@ function svPassages(){const {a,b}=periodeSV(),f=S.pcAct||"",A=activitesActives()
     const T=sum(rows.map(x=>x.v)),Fo=F.filter(([x])=>x.id!==d.id);
     h+='<div class="pcard"><h3>'+esc(d.nom)+(Fo.length?' <span class="note">· parmi '+Fo.map(([x,v])=>esc(v)).join(", ")+'</span>':'')+'</h3>'+(T&&T<PCMIN?'<p class="note">Moins de 5 passages : détail masqué pour qu\'on ne puisse reconnaître personne.</p>':T?pcPie(d.id,rows,T)+'<p class="note">Renseigné pour '+pcf(rens/Math.max(1,cov)*100)+' des passages'+(Fo.length?' concernés':'')+(d.acts.length?', en '+esc(d.acts.map(actNom).join(", ")):'')+'.</p>':'<p class="note">Rien de noté'+(Fo.length?' pour ce croisement':'')+'.</p>')+'</div>'}
   if(!D.length)h+='<p class="note" style="margin-top:12px">Pour avoir le détail (genre, âge, quartier…), ajoute des catégories dans Réglages › Passages. C\'est facultatif.</p>';
-  return pan("Passages","Touche une part pour croiser avec les autres catégories.",'<div class="pcwrap">'+h+'</div>')}
+  return pan("Passages",D.length?"Touche une part, par exemple Femme : tout le reste ne compte plus que ces passages. Tu peux en toucher plusieurs.":"Les personnes accueillies.",'<div class="pcwrap">'+h+'</div>')}
 function openRecup(){lastFocus=keepFocus();setTimeout(focusDialog,30);
   $("#layer").innerHTML='<div class="sheet-back" data-act="closeLayer"><div class="sheet" role="dialog" aria-modal="true" aria-label="Matériel récupéré"><h2>Matériel récupéré</h2><p class="note" style="margin:0">'+esc(actLabel(S.activite))+' · ce que les personnes ont rapporté. Une estimation suffit.</p><div class="form"><label>Seringues usagées (nombre)<input id="ruS" type="number" min="0" inputmode="numeric"></label><label>Collecteurs pleins (nombre)<input id="ruC" type="number" min="0" inputmode="numeric"></label><label>Poids de DASRI (kg)<input id="ruK" type="number" min="0" step="0.1" inputmode="decimal"></label></div><button class="btn primary big" data-act="recupOk">Enregistrer</button><button class="btn" data-act="closeLayer">Annuler</button></div></div>'}
 /* Mémo : tant que les données n'ont pas bougé, la liste et les calculs ne sont faits qu'une fois. */
@@ -4091,10 +4101,12 @@ const SV_VUES=[["conso","Consommation"],["explo","Tableau croisé"],["repart","P
 const FAM_IC={"Sorties":'<path d="M4 13v6h11v-6"/><path d="M10 15V4"/><path d="M6.5 7.5 10 4l3.5 3.5"/><path d="M14 10h6m-2.5-2.5L20 10l-2.5 2.5"/>',"Stock":'<path d="M3 20h18"/><rect x="4" y="12" width="7" height="8"/><rect x="13" y="12" width="7" height="8"/><rect x="8.5" y="4" width="7" height="8"/>',"Budget":'<circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.6a4.2 4.2 0 1 0 0 6.8"/><path d="M7 11h6M7 13.5h6"/>',"Bilan":'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4"/><path d="M9 17v-3m3 3v-6m3 6v-4"/>'};
 const SV_MAIN=new Set(["conso","act","pass","rupt","meteo","perim","budget","bilan","asa","annee"]);
 const SV_FAM=[["Sorties",["conso","explo","repart","prat","act","pass","jours","coh"]],["Stock",["rupt","meteo","perim","dorm","recup"]],["Budget",["budget","bprev","four"]],["Bilan",["bilan","asa","annee","chg"]]];
+const SV_DESC={conso:"Ce qui sort, mois par mois",act:"Ce que distribue chaque activité",pass:"Les personnes accueillies",explo:"Deux critères au choix, en tableau",repart:"Les modèles que les usagers choisissent",prat:"Chaque catégorie, au fil des mois",jours:"Les jours les plus chargés",coh:"Filtres, eau… pour 100 seringues",rupt:"Les jours où un produit a manqué",meteo:"Combien de jours tient chaque produit",perim:"Les lots à écouler à temps",dorm:"Ce qui ne sort plus",recup:"Le matériel rapporté",budget:"Dépensé depuis janvier",bprev:"Combien prévoir l'an prochain",four:"Leurs délais et leurs prix",bilan:"Tout le matériel de l'année",asa:"Le questionnaire, prérempli",annee:"Cette année et la précédente",chg:"Hausses et baisses sur 3 mois"};
 function svNav(){const cur=S.sv||"conso",fam=SV_FAM.find(f=>f[1].includes(cur))||SV_FAM[0],L=Object.fromEntries(SV_VUES);
   return '<div class="seg svfam" role="group" aria-label="Familles de graphiques">'+SV_FAM.map(([l,ks])=>'<button data-act="sv" data-v="'+ks[0]+'" aria-pressed="'+(fam===SV_FAM.find(f=>f[0]===l))+'">'+(FAM_IC[l]?'<svg class="fic" viewBox="0 0 24 24" aria-hidden="true">'+FAM_IC[l]+'</svg>':'')+'<span>'+l+'</span></button>').join("")+'</div>'
    +(()=>{const main=fam[1].filter(k=>SV_MAIN.has(k)),rest=fam[1].filter(k=>!SV_MAIN.has(k)),bt=k=>'<button data-act="sv" data-v="'+esc(k)+'" aria-pressed="'+(cur===k)+'">'+L[k]+'</button>';
      /* une seule rangée : les graphiques principaux d'abord, les autres à la suite (on fait glisser) */
+     if((window.innerWidth||0)<900)return '<details class="svsel"><summary><b>'+L[cur]+'</b><span class="fch">'+fam[1].length+' graphiques</span></summary><div class="svlist">'+main.concat(rest).map(k=>'<button data-act="sv" data-v="'+esc(k)+'" aria-pressed="'+(cur===k)+'"><b>'+L[k]+'</b><small>'+esc(SV_DESC[k]||"")+'</small></button>').join("")+'</div></details>';
      return '<div class="svnav" role="group" aria-label="Graphiques : '+fam[0]+'">'+main.map(bt).join("")+rest.map(bt).join("")+'</div>'})()}
 /* D2 : à l'ouverture d'un graphique, les chiffres défilent jusqu'à leur valeur, les courbes se tracent, les barres poussent */
 function statsFx(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const app=$("#app");if(!app)return;
@@ -5150,12 +5162,12 @@ function tabStats(){
   try{return tabStatsIn()}finally{ACT_SCOPE=[]}
 }
 function tabStatsIn(){
-  {let alt=svView();if(alt!==null){const lx=lectVue(S.sv||"conso");if(lx){const i=alt.indexOf('</h2>');if(i>0){let j=i+5;if(alt.startsWith('<p class="note"',j)){const e=alt.indexOf('</p>',j);if(e>0)j=e+4}alt=alt.slice(0,j)+lx+alt.slice(j)}}return svNav()+((S.sv||"")==="asa"?"":actScopeBar())+alt}}
+  {let alt=svView();if(alt!==null){const lx=lectVue(S.sv||"conso");if(lx){const i=alt.indexOf('</h2>');if(i>0){let j=i+5;if(alt.startsWith('<p class="note"',j)){const e=alt.indexOf('</p>',j);if(e>0)j=e+4}alt=alt.slice(0,j)+lx+alt.slice(j)}}const vv=S.sv||"conso";if((window.innerWidth||0)<900&&!["perim","dorm","recup","asa"].includes(vv)){let n=0;alt=alt.replace(/(?:<h3[^>]*>([^<]*)<\/h3>)?<div class="twx?"[^>]*><table(?: class="resp")?>[\s\S]*?<\/table><\/div>/g,(t,ti)=>{const nl=((t.split("<tbody>")[1]||"").match(/<tr/g)||[]).length;return nl<2?t:'<details class="svtab"'+dk("svt-"+vv+"-"+(n++))+'><summary>'+(ti||'Le détail en chiffres')+'<small>'+nl+' lignes</small></summary>'+t.replace(/^<h3[^>]*>[^<]*<\/h3>/,'')+'</details>'})}return svNav()+(SV_SCOPED.has(vv)?actScopeBar():"")+alt}}
   const st=S.stat,D=statData();STAT=D;
   const seg=(act,cur,opts)=>'<div class="seg" role="group">'+opts.map(([v,l])=>'<button data-act="'+esc(act)+'" data-v="'+esc(v)+'" aria-pressed="'+(cur===v)+'">'+l+'</button>').join("")+'</div>';
   let CT='<div class="ctrls"><span><span class="lbl">Par</span>'+seg("st-group",st.group,[["produit","produit"],["categorie","catégorie"]])+'</span>'
    +'<span><span class="lbl">En</span>'+seg("st-measure",st.measure,[["u","unités"],["e","euros"]])+'</span></div>';
-  let h=svNav()+actScopeBar(CT,[st.group==="produit"?"par produit":"par catégorie",st.measure==="e"?"en euros":"en unités"].map(x=>x.replace(/ /g,"\u00a0")).join("\u00a0· "));
+  let h=svNav()+actScopeBar(CT,[st.group==="produit"?"par produit":"par catégorie"].concat(st.measure==="e"?["en euros"]:[]).map(x=>x.replace(/ /g,"\u00a0")).join("\u00a0· "));
   if(!D.keys.length)return h+'<div class="empty">Aucune sortie sur cette période. Les graphiques se remplissent au fil des saisies (ou charge des données d\'exemple dans Réglages).</div>';
   const shown=D.keys.slice(0,8);
   const vis=shown.filter(k=>st.focus?k===st.focus:!st.hidden.has(k));
@@ -5163,24 +5175,24 @@ function tabStatsIn(){
   const first=Math.min(...allMvts().filter(m=>m.type==="sortie").map(m=>m.t));
   const delta=ptot>0&&first<=statBuckets(st.period,1)[0].a+7*DAY?(tot-ptot)/ptot*100:null;
   const titre=st.focus?D.name(st.focus):(vis.length===shown.length?(st.group==="produit"?"Tous les produits":"Toutes les catégories"):vis.length+" sélectionné"+(vis.length>1?"s":""));
-  h+='<div class="panel" style="margin-top:12px"><h2>Consommation · '+esc(titre)+(ACT_SCOPE.length?' · '+esc(ACT_SCOPE.map(actNom).join(" + ")):'')+'</h2><p class="note">Sorties vers les activités, prêts et dons exclus, '+(st.period==="3"?"par semaine":"par mois")+(st.measure==="e"?", au prix unitaire du catalogue":"")+'.</p>'
+  h+='<div class="panel" style="margin-top:12px"><h2>Consommation'+(st.focus?' · '+esc(titre):vis.length===shown.length?(st.group==="produit"?'':' par catégorie'):' de '+vis.length+(st.group==="produit"?' produits':' catégories'))+(ACT_SCOPE.length?' · '+esc(ACT_SCOPE.map(actNom).join(" + ")):'')+'</h2>'
    +'<div class="seg" role="group" aria-label="Période" style="margin-top:8px">'+[["3","3 mois"],["6","6 mois"],["12","1 an"]].map(([v,l])=>'<button data-act="st-period" data-v="'+v+'" aria-pressed="'+(st.period===v)+'">'+l+'</button>').join("")+'</div>'
    +lectConso(D,shown,delta,st)
-   +'<p class="totline"><b>'+fmtV(tot)+(st.measure==="e"?'':'<small>\u00a0unités</small>')+'</b><span>sur les '+(st.period==="3"?"13 dernières semaines":st.period+" derniers mois")+', du '+dateFr(D.B[0].a,{day:"numeric",month:"short",year:"numeric"})+' à aujourd\'hui'+'</span></p>'
+   +'<p class="totline"><b>'+fmtV(tot)+(st.measure==="e"?'':'<small>\u00a0unités</small>')+'</b><span>depuis le '+dateFr(D.B[0].a,{day:"numeric",month:"short",year:"numeric"})+'</span></p>'
    +'<div class="stwrap" id="stWrap">'+lineChart(D,vis)+'<div class="tip" id="stTip" hidden></div></div>'
-   +'<div class="lg">'+shown.map(k=>'<button data-act="st-toggle" data-id="'+esc(k)+'" aria-pressed="'+(st.focus?k===st.focus:!st.hidden.has(k))+'"><i style="background:'+(!st.focus&&!st.hidden.size&&vis.length>3&&D.keys.indexOf(k)>=3?"var(--muted)":D.color(k,D.keys.indexOf(k)))+'"></i>'+esc(D.name(k))+'</button>').join("")
-   +(st.focus||st.hidden.size?'<button data-act="st-all" aria-pressed="true">Tout afficher</button>':"")+'</div>'
-   +(D.keys.length>8?'<p class="note" style="margin-top:6px">Les 8 premiers ; tous dans le classement.</p>':'')+(D.B.length>2?'<p class="note" style="margin-top:4px">'+(st.period==="3"?"La semaine en cours apparaîtra une fois finie.":"Le mois en cours apparaîtra une fois fini.")+'</p>':curNote(null))+'</div>';
-  const all=D.keys.map(k=>[k,sum(D.ser[k])]),mx=Math.max(...all.map(x=>x[1]),1),T=sum(all.map(x=>x[1]));
-  const rk=([k,v])=>{const i=D.keys.indexOf(k),hl=st.focus?k===st.focus:(!st.hidden.has(k)&&(vis.length<=3||i<3));return '<button data-act="st-focus" data-id="'+esc(k)+'" aria-pressed="'+(st.focus===k)+'"><span class="nm">'+esc(D.name(k))+'</span><span class="tr"><span style="width:'+Math.max(2,Math.round(v/mx*100))+'%;background:'+(hl?D.color(k,i):"var(--muted)")+'"></span></span><span class="v">'+fmtV(v)+' <span class="note">'+pcf(v/T*100)+'</span></span></button>'};
-  h+='<div class="panel" style="margin-top:14px"><h2>Classement</h2><div class="rank">'+all.slice(0,8).map(rk).join("")+'</div>'
-   +(all.length>8?'<details class="rkmore"'+dk("rkmore")+'><summary>Voir les '+(all.length-8)+' autres</summary><div class="rank">'+all.slice(8).map(rk).join("")+'</div></details>':'')+'</div>';
+   +(st.focus||st.hidden.size?'<button class="btn small stall" data-act="st-all">Revoir toutes les courbes</button>':vis.length>3?'<p class="lgm">'+vis.slice(0,3).map(k=>'<span><i style="background:'+D.color(k,D.keys.indexOf(k))+'"></i>'+esc(D.name(k))+'</span>').join("")+'<span><i style="background:var(--line)"></i>les autres</span></p>':'')
+   +'<details class="svtab"'+dk("st-courbes")+'><summary>Choisir les courbes</summary><div class="lg">'+shown.map(k=>'<button data-act="st-toggle" data-id="'+esc(k)+'" aria-pressed="'+(st.focus?k===st.focus:!st.hidden.has(k))+'"><i style="background:'+(!st.focus&&!st.hidden.size&&vis.length>3&&D.keys.indexOf(k)>=3?"var(--muted)":D.color(k,D.keys.indexOf(k)))+'"></i>'+esc(D.name(k))+'</button>').join("")
+   +'</div></details><p class="note" style="margin-top:6px">Prêts et dons non comptés'+(st.measure==="e"?", au prix du catalogue":"")+'. '+(D.B.length>2?(st.period==="3"?"La semaine en cours apparaîtra une fois finie.":"Le mois en cours apparaîtra une fois fini."):"")+'</p>'+(D.B.length>2?"":curNote(null))+'</div>';
+  const nR=(window.innerWidth||0)<900&&D.keys.length>6?5:8;const all=D.keys.map(k=>[k,sum(D.ser[k])]),mx=Math.max(...all.map(x=>x[1]),1),T=sum(all.map(x=>x[1]));
+  const rk=([k,v])=>{const i=D.keys.indexOf(k),hl=st.focus?k===st.focus:(!st.hidden.has(k)&&(vis.length<=3||i<3));return '<button data-act="st-focus" data-id="'+esc(k)+'" aria-pressed="'+(st.focus===k)+'">'+(st.group==="produit"?badge(S.produits.get(k)||{}):'<span class="badge" style="--cat:var('+(CATCOL[k]||"--muted")+')">'+iconSvg(catIcon(k))+'</span>')+'<span class="nm">'+esc(D.name(k))+'</span><span class="tr"><span style="width:'+Math.max(2,Math.round(v/mx*100))+'%;background:'+(hl?D.color(k,i):"var(--muted)")+'"></span></span><span class="v">'+fmtV(v)+' <span class="note">'+pcf(v/T*100)+'</span></span></button>'};
+  h+='<div class="panel" style="margin-top:14px"><h2>Classement</h2><p class="note">Touche '+(st.group==="produit"?"un produit":"une catégorie")+' pour voir sa courbe.</p><div class="rank rkb">'+all.slice(0,nR).map(rk).join("")+'</div>'
+   +(all.length>nR?'<details class="rkmore"'+dk("rkmore")+'><summary>Voir les '+(all.length-nR)+' autres</summary><div class="rank rkb">'+all.slice(nR).map(rk).join("")+'</div></details>':'')+'</div>';
   return h;
 }
 /* D1 : une phrase qui lit le graphique, calculée depuis les données */
 function lectP(t,btn){return '<p class="lecture">'+t+(btn||'')+'</p>'}
 function lectConso(D,shown,delta,st){if(st.focus||st.hidden.size)return "";const per=st.period==="3"?"aux 13 semaines d\'avant":"aux "+st.period+" mois d\'avant";
-  if(delta==null)return lectP("Pas encore de période précédente complète pour comparer.");
+  if(delta==null)return "";
   const dir=Math.abs(delta)<2?"Stable":(delta>0?"En hausse":"En baisse"),cls="";
   let mv=null;for(const k of shown){const c=sum(D.ser[k]),p=D.prev[k]||0;if(p<20)continue;const g=c-p;if(!mv||Math.abs(g)>Math.abs(mv.g))mv={k,g,r:(c-p)/p*100}}
   const t='<b class="lx'+cls+'">'+dir+(Math.abs(delta)<2?"":" de "+pcf(Math.abs(delta)))+'</b> par rapport '+per+'.'+(mv&&Math.abs(mv.r)>=5?' Le plus grand changement : <b>'+esc(D.name(mv.k))+'</b> ('+pcs(mv.r)+').':'');
@@ -6024,7 +6036,7 @@ document.addEventListener("click",async e=>{
   case "st-group":S.stat.group=b.dataset.v;S.stat.hidden=new Set();S.stat.focus=null;render();break;
   case "st-measure":S.stat.measure=b.dataset.v;render();break;
   case "st-toggle":if(S.stat.focus){S.stat.focus=null;S.stat.hidden=new Set(STAT.keys.slice(0,8).filter(k=>k!==id))}else{const H=S.stat.hidden;H.has(id)?H.delete(id):H.add(id);if(H.size>=Math.min(8,STAT.keys.length))H.delete(id)}render();break;
-  case "st-focus":S.stat.focus=S.stat.focus===id?null:id;render();break;
+  case "st-focus":S.stat.focus=S.stat.focus===id?null:id;render();if(S.stat.focus)setTimeout(()=>{const w=document.getElementById("stWrap"),p=w&&w.closest(".panel");if(p&&(w.getBoundingClientRect().top<0||w.getBoundingClientRect().bottom>innerHeight))p.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"})},60);break;
   case "pv-scen":S.prev.scen=b.dataset.v;render();break;
   case "pv-open":S.prev.prod=id;S.prev.ov=null;S.prev.scen="actuel";S.ctab="prev";render();window.scrollTo({top:0,behavior:"smooth"});break;
   case "pv-reset":S.prev.ov=null;render();break;
