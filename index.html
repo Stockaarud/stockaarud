@@ -1354,6 +1354,10 @@ b,strong{font-weight:700}h1 b,h2 b,h3 b,.kpi .v b,.pvrep b{font-weight:inherit}
 .toggle button{padding-inline:6px}.toggle small{font-size:var(--t-petit);white-space:nowrap}
 .svsel>summary b{flex:1 0 auto;max-width:100%}.svsel .fch{flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tk .tkt,.alert>span{text-wrap:wrap}
+
+/* v93 : zones à toucher, focus clavier */
+@media (max-width:899px){.afait::after{inset:-11px!important}.tk-l .btn.small,.fgrp .btn.small{min-width:44px}.filt>summary{min-height:44px}}
+button.bl:focus-visible,.bl>summary:focus-visible{background:color-mix(in srgb,var(--brand,#1f4d3a) 5%,transparent)}
 </style>
 </head>
 <body>
@@ -2220,7 +2224,7 @@ function drawSheet(){
   if(dep)h+='<div class="toggle" role="group"><button data-act="pretDon" data-v="pret" aria-pressed="'+!!sheet.aRendre+'">Prêt (à rendre)</button><button data-act="pretDon" data-v="don" aria-pressed="'+!sheet.aRendre+'">Don</button></div>'
    +'<div><div class="label" style="margin-top:0">À quelle asso ?</div><div class="chips">'+cfg().partenaires.map(a=>'<button class="chip" data-act="part" data-id="'+esc(a.id)+'" aria-pressed="'+(sheet.part===a.id)+'">'+esc(a.nom)+'</button>').join("")
    +'<button class="chip ghost" data-act="part" data-id="__autre" aria-pressed="'+(sheet.part==="__autre")+'">Autre asso</button></div>'
-   +(sheet.part==="__autre"?'<input id="autreAsso" style="margin-top:8px" placeholder="Nom de l\'asso" value="'+esc(sheet.autre)+'" autocomplete="off">':'')+'</div>';
+   +(sheet.part==="__autre"?'<input id="autreAsso" aria-label="Nom de l\'asso" style="margin-top:8px" placeholder="Nom de l\'asso" value="'+esc(sheet.autre)+'" autocomplete="off">':'')+'</div>';
   if(perte)h+='<div><div class="label" style="margin-top:0">Que s\'est-il passé ?</div><div class="chips">'+MOTIFS.map(([k,l])=>'<button class="chip" data-act="motif" data-id="'+esc(k)+'" aria-pressed="'+(sheet.motif===k)+'">'+l+'</button>').join("")+'</div></div>';
   if(trans)h+='<div><div class="label" style="margin-top:0">Vers</div><div class="chips">'+lieux().filter(l=>l.id!==S.lieu).map(l=>'<button class="chip" data-act="vers" data-id="'+esc(l.id)+'" aria-pressed="'+(sheet.vers===l.id)+'">'+esc(l.nom)+'</button>').join("")+'</div></div>';
   if(!dep&&!trans&&!perte){const dj=dejaMoi(p);if(dj)h+='<div class="dejan" role="status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>'+esc(dj)+'</span></div>'}
@@ -3365,7 +3369,7 @@ function premiersPas(){
   if(!S.isAdmin||S.dbState!=="ok"||cfg().premiersPas==="fini"||ls.get("ppCache",false))return "";
   const E=ppEtapes(),n=E.filter(e=>e.ok).length,tot=E.length,i=E.findIndex(e=>!e.ok);
   if(n===tot){if(allMvts().filter(m=>!m.exemple&&m.type==="sortie").length>=20)return "";
-    return '<div class="pp"><h2>Tout est en place 🎉</h2><p class="ppmot">Stockaarud tourne pour de bon. Les alertes et les commandes vont maintenant se remplir toutes seules.</p><div class="ppbar"><span style="width:100%"></span></div><button class="btn primary" data-act="ppFin">Super !</button></div>'}
+    return '<div class="pp"><h2>Tout est en place</h2><p class="ppmot">Stockaarud tourne pour de bon. Les alertes et les commandes vont maintenant se remplir toutes seules.</p><div class="ppbar"><span style="width:100%"></span></div><button class="btn primary" data-act="ppFin">Super !</button></div>'}
   const r=tot-n,mot=r===1?"On y est presque : plus qu'un pas !":n<=1?"C'est parti : "+r+" petits pas pour que tout tourne.":"Ça avance bien : plus que "+r+" pas.";
   return '<div class="pp" role="region" aria-label="Premiers pas"><button class="x" data-act="ppCache" aria-label="Masquer les premiers pas" title="Masquer">×</button><h2>Premiers pas · '+n+'/'+tot+'</h2><p class="ppmot">'+esc(mot)+'</p><div class="ppbar" role="progressbar" aria-valuemin="0" aria-valuemax="'+tot+'" aria-valuenow="'+n+'"><span style="width:'+Math.round(100*n/tot)+'%"></span></div><ol>'
    +E.map((e,j)=>'<li class="'+(e.ok?"ok":j===i?"now":"")+'"><span class="ck" aria-hidden="true">'+(e.ok?"✓":j+1)+'</span><span class="t">'+esc(e.t)+(e.ok?'<span class="sr"> : fait</span>':'')+'</span>'+(!e.ok&&j===i?'<button class="btn small primary" data-act="'+e.a+'"'+(e.v?' data-v="'+e.v+'"':'')+'>'+esc(e.l)+'</button>':!e.ok&&!(e.a===E[i].a&&e.l===E[i].l)?'<button class="lire ppgo" data-act="'+e.a+'"'+(e.v?' data-v="'+e.v+'"':'')+' aria-label="'+esc(e.l+" : "+e.t)+'">'+esc(e.l)+' ›</button>':'')+'</li>').join("")+'</ol></div>'}
@@ -3470,7 +3474,7 @@ function viewWizard(st){
     h+='<p>Pour quelles activités l\'équipe prend-elle du matériel ? Touche celles qui existent chez toi : chacune arrive sur le dessin. Les noms se changent plus tard.</p><div class="wizacts">'
      +ACT_PRESETS.map(([n,ic])=>'<button class="wizact" data-act="wzAct" data-v="'+esc(n)+'" data-ic="'+esc(ic)+'" aria-pressed="'+have.has(norm(n))+'">'+actIcon({icone:ic},"aic big")+'<span>'+esc(n)+'</span></button>').join("")
      +c.activites.filter(a=>!a.archive&&!ACT_PRESETS.some(p=>norm(p[0])===norm(a.nom))).map(a=>'<button class="wizact" data-act="wzActDel" data-id="'+esc(a.id)+'" aria-pressed="true">'+(actIcon(a,"aic big")||'<span class="aic big"></span>')+'<span>'+esc(a.nom)+'</span></button>').join("")+'</div>'
-     +'<div class="row" style="margin-top:12px"><input id="wzA" placeholder="Autre activité…" style="flex:1;min-width:160px"><button class="btn" data-act="wzActAdd">Ajouter</button></div>'}
+     +'<div class="row" style="margin-top:12px"><input id="wzA" aria-label="Autre activité" placeholder="Autre activité…" style="flex:1;min-width:160px"><button class="btn" data-act="wzActAdd">Ajouter</button></div>'}
   if(s===3){if(!S.wizOff)S.wizOff=new Set(STARTER.map(x=>x[0]).filter(n=>!ESSENTIELS.has(n)));if(!S.wzSeen)S.wzSeen=new Set();const have=new Set([...S.produits.values()].map(p=>norm(p.nom)));
    if(S.wzTxt){h+=wzTxtView()}else if(S.wzCat&&!S.wzQ&&!S.wzList){h+=wzDeck()}else if(!S.wzQ&&!S.wzList){
     h+='<p>Le matériel est rangé en <b>paquets de cartes, un par catégorie</b>. Ouvre un paquet : les cartes sortent 5 par 5, tu touches celles que vous distribuez et tu valides. Au dos des cartes gardées, vérifie le conditionnement avec ton bon de livraison. Fais les paquets dans l\'ordre que tu veux ; une catégorie qui ne vous concerne pas se passe d\'un coup.</p>'
